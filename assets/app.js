@@ -535,3 +535,20 @@
     if (e.key === "Escape") Array.prototype.forEach.call(document.querySelectorAll(".lang-menu[open]"), function (d) { d.removeAttribute("open"); d.querySelector("summary").focus(); });
   });
 })();
+
+/* Google AdSense: loads only when a publisher ID is set at build time, never for Pro users,
+   and never on pages listed in NO_ADS_PATHS. Consent for UK/EEA visitors is handled by Google's certified CMP. */
+(function () {
+  var id = window.ETB_ADS;
+  if (id && !(window.ETBPro && ETBPro.isPro())) {
+    var s = document.createElement("script"); s.async = true; s.crossOrigin = "anonymous";
+    s.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + encodeURIComponent(id);
+    document.head.appendChild(s); document.documentElement.classList.add("has-ads");
+  }
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-cookie-settings]"); if (!btn) return;
+    window.googlefc = window.googlefc || {}; window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
+    window.googlefc.callbackQueue.push(function () { if (window.googlefc.showRevocationMessage) window.googlefc.showRevocationMessage(); });
+    if (!window.ETB_ADS || (window.ETBPro && ETBPro.isPro())) { btn.textContent = "No advertising cookies on this page"; setTimeout(function () { btn.textContent = "Cookie settings"; }, 2500); }
+  });
+})();

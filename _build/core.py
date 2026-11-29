@@ -361,6 +361,7 @@ def head(title, desc, path, extra="", body_class=""):
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/{font_pre}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{ver("style.css")}">
+{ads_head(path)}
 <script>try{{var t=localStorage.getItem("etb-theme");if(t)document.documentElement.setAttribute("data-theme",t);}}catch(e){{}}</script>
 {extra}</head>
 <body{(' class="' + body_class + '"') if body_class else ""}>
@@ -389,6 +390,22 @@ def directory():
         links = "".join(f'<li><a href="/{s}/">{n}</a></li>' for s, i, n, d in tools)
         cols.append(f'<div><h3><a href="/#{key}">{CAT_SHORT[key]}</a></h3><ul>{links}</ul></div>')
     return '<nav class="directory" aria-label="All tools">' + "".join(cols) + "</nav>"
+
+
+# ---------- Google AdSense ----------
+# Paste the publisher ID from AdSense (looks like ca-pub-1234567890123456) and rebuild. Empty = no ads anywhere.
+ADSENSE_CLIENT = os.environ.get("ETB_ADSENSE", "").strip() or ""
+# Pages that never show ads: tools that need strict browser isolation, and pages about money or legal terms.
+NO_ADS_PATHS = {"/background-remover/", "/passport-photo-maker/", "/pricing/", "/privacy/", "/terms/", "/contact/", "/web-development/", "/404"}
+
+
+def ads_head(path):
+    if not ADSENSE_CLIENT:
+        return ""
+    tag = f'<meta name="google-adsense-account" content="{ADSENSE_CLIENT}">\n'
+    if path not in NO_ADS_PATHS:
+        tag += f'<script>window.ETB_ADS="{ADSENSE_CLIENT}";</script>\n'
+    return tag
 
 
 # ---------- Featured local business (free courtesy spot; set AD_ON = False to remove) ----------
@@ -449,7 +466,7 @@ def foot(scripts=("qrcode.js",)):
   <div class="foot-bottom">
     <div class="foot-brand"><a class="logo" href="/">{LOGO}<span>e<b>tool</b>box</span></a><p>Free online tools for UK small businesses, freelancers and everyone else. Files are processed in your browser.</p>
       <p class="foot-mail">{svg("mail")} <a href="mailto:hello@etoolbox.co.uk">hello@etoolbox.co.uk</a></p></div>
-    <div class="foot-links"><a href="/web-development/">Website &amp; tool development</a><a href="/pricing/">Pricing</a><a href="/guides/">Guides</a><a href="/embed/">Free calculators for your site</a><a href="/salary-after-tax/">Salary after tax</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div>
+    <div class="foot-links"><a href="/web-development/">Website &amp; tool development</a><a href="/pricing/">Pricing</a><a href="/guides/">Guides</a><a href="/embed/">Free calculators for your site</a>{'<button type="button" class="linkish" data-cookie-settings>Cookie settings</button>' if ADSENSE_CLIENT else ""}<a href="/salary-after-tax/">Salary after tax</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div>
   </div>
   <p class="foot-copy">© {YEAR} etoolbox.co.uk · Made in the UK</p>
 </div></footer>

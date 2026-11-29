@@ -1412,3 +1412,4 @@ html[lang="ar"] .greet-h1 .h1-greet { font-weight: 700; }
 .up-in { display: flex; gap: 8px; align-items: center; } .up-in input { flex: 1; min-width: 0; font-size: 1.2rem; } .up-in span { font-weight: 600; color: #64748b; }
 .up-table td:last-child { font-weight: 600; }
 .up-table { max-width: 560px; } .up-table th, .up-table td { text-align: left !important; }
+.is-pro ins.adsbygoogle, .is-pro .google-auto-placed { display: none !important; }

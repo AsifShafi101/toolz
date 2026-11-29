@@ -55,11 +55,22 @@ pricing = head("Pricing – Free Tools & etoolbox Pro | etoolbox",
 write("/pricing/", pricing)
 
 # ---------------- Legal ----------------
+ADS_PRIVACY = """<h2>Advertising and cookies</h2>
+<p>To keep the tools free, some pages show adverts from <strong>Google AdSense</strong>. Pro members don't see adverts.</p>
+<ul>
+<li>Google and its partners use cookies and similar technology to show adverts, measure them and limit how often you see the same one. With your consent, they may also use your visits to this and other websites to show adverts based on your interests.</li>
+<li>If you're in the UK, the EEA or Switzerland, a consent message from Google (a certified consent platform) asks for your choice before any advertising cookies are set. You can change your choice at any time with <button type="button" class="linkish" data-cookie-settings>Cookie settings</button>, also in the footer of every page.</li>
+<li>If you decline, you may still see adverts, but they won't be personalised.</li>
+<li>Adverts never receive the files or text you use in our tools: those stay in your browser.</li>
+<li>Learn more in <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">how Google uses information from sites that use its services</a>, and manage personalised adverts at <a href="https://adssettings.google.com/" rel="noopener">Google My Ad Center</a>.</li>
+</ul>
+"""
+
 
 privacy = head("Privacy Policy | etoolbox", "How etoolbox handles your data.", "/privacy/") + f"""
 <div class="wrap prose" style="padding-top:36px">
 <h1>Privacy policy</h1>
-<p><em>Last updated: 2 November {YEAR}</em></p>
+<p><em>Last updated: {"29 November" if ADSENSE_CLIENT else "2 November"} {YEAR}</em></p>
 <h2>The short version</h2>
 <p>The free tools on etoolbox.co.uk run entirely in your web browser. What you type into them, including Wi-Fi passwords and contact details, is not sent to us or stored by us.</p>
 <h2>What we collect</h2>
@@ -70,7 +81,7 @@ privacy = head("Privacy Policy | etoolbox", "How etoolbox handles your data.", "
 <li><strong>Uploaded logos:</strong> if you upload a logo to the email signature generator, we store that image so it can appear in your emails. Email hello@etoolbox.co.uk to have it removed.</li>
 <li><strong>Payments:</strong> if you buy Pro, payment is handled by our payment provider (Stripe). We don't see or store your card details.</li>
 </ul>
-<h2>Your rights</h2>
+{ADS_PRIVACY if ADSENSE_CLIENT else ""}<h2>Your rights</h2>
 <p>Under UK GDPR you can ask to see, correct or delete the personal data we hold about you. Email <a data-contact href="#"></a>.</p>
 </div>
 """ + FOOT
@@ -79,7 +90,7 @@ write("/privacy/", privacy)
 terms = head("Terms of Use | etoolbox", "Terms for using etoolbox.co.uk.", "/terms/") + f"""
 <div class="wrap prose" style="padding-top:36px">
 <h1>Terms of use</h1>
-<p><em>Last updated: 2 November {YEAR}</em></p>
+<p><em>Last updated: {"29 November" if ADSENSE_CLIENT else "2 November"} {YEAR}</em></p>
 <ul>
 <li>The free tools are provided as they are, at no cost. Always test a QR code with your own phone before printing it.</li>
 <li>You're responsible for the content your QR codes link to. Don't use etoolbox for anything illegal, misleading or harmful.</li>
@@ -131,6 +142,12 @@ with open(os.path.join(OUT, "404.html"), "w") as f:
 # sitemap + robots
 import datetime
 TODAY = datetime.date.today().isoformat()
+if ADSENSE_CLIENT:  # ads.txt authorises Google to sell ad space on this site
+    with open(os.path.join(OUT, "ads.txt"), "w") as f:
+        f.write(f"google.com, {ADSENSE_CLIENT.replace('ca-', '')}, DIRECT, f08c47fec0942fa0\n")
+elif os.path.exists(os.path.join(OUT, "ads.txt")):
+    os.remove(os.path.join(OUT, "ads.txt"))
+
 paths = ["/", "/pricing/"] + [f"/{t[0]}/" for t in TOOLS] + ["/contact/", "/privacy/", "/terms/"] + EXTRA_PATHS
 with open(os.path.join(OUT, "sitemap.xml"), "w") as f:
     f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
