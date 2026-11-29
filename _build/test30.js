@@ -1,4 +1,4 @@
-// AdSense wiring. Run after building with ETB_ADSENSE=ca-pub-1234567890123456 (MODE=on), and again after a normal build (MODE=off).
+// AdSense wiring. Run after building with ETB_ADSENSE=ca-pub-4901933588397482 (MODE=on), and again after a normal build (MODE=off).
 const { chromium } = require('playwright');
 const fs = require('fs');
 const BASE = process.env.BASE || 'http://localhost:8765'; const ON = process.env.MODE !== 'off';
@@ -10,9 +10,9 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     await p.goto(BASE + u, { waitUntil: 'networkidle' }); return { p, reqs }; }
   const ctx = await b.newContext();
   if (ON) {
-    ok(fs.readFileSync(__dirname + '/../ads.txt', 'utf8') === 'google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0\n', 'ads.txt');
+    ok(fs.readFileSync(__dirname + '/../ads.txt', 'utf8') === 'google.com, pub-4901933588397482, DIRECT, f08c47fec0942fa0\n', 'ads.txt');
     for (const u of ['/', '/kg-to-stone/', '/merge-pdf/', '/es/']) { const { p, reqs } = await visit(ctx, u);
-      ok(reqs.some(r => /adsbygoogle\.js\?client=ca-pub-1234567890123456/.test(r)) && await p.$('meta[name="google-adsense-account"][content="ca-pub-1234567890123456"]'), 'ads load on ' + u); await p.close(); }
+      ok(reqs.some(r => /adsbygoogle\.js\?client=ca-pub-4901933588397482/.test(r)) && await p.$('meta[name="google-adsense-account"][content="ca-pub-4901933588397482"]'), 'ads load on ' + u); await p.close(); }
     for (const u of ['/background-remover/', '/passport-photo-maker/', '/pricing/', '/privacy/', '/web-development/']) { const { p, reqs } = await visit(ctx, u);
       ok(reqs.length === 0 && await p.$('meta[name="google-adsense-account"]'), 'no ads but verification tag on ' + u); await p.close(); }
     const e = await visit(ctx, '/embed/vat/'); ok(e.reqs.length === 0, 'embedded calculator has no ads'); await e.p.close();

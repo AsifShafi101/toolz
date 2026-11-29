@@ -394,7 +394,7 @@ def directory():
 
 # ---------- Google AdSense ----------
 # Paste the publisher ID from AdSense (looks like ca-pub-1234567890123456) and rebuild. Empty = no ads anywhere.
-ADSENSE_CLIENT = os.environ.get("ETB_ADSENSE", "").strip() or ""
+ADSENSE_CLIENT = os.environ.get("ETB_ADSENSE", "").strip() or "ca-pub-4901933588397482"
 # Pages that never show ads: tools that need strict browser isolation, and pages about money or legal terms.
 NO_ADS_PATHS = {"/background-remover/", "/passport-photo-maker/", "/pricing/", "/privacy/", "/terms/", "/contact/", "/web-development/", "/404"}
 
@@ -405,6 +405,8 @@ def ads_head(path):
     tag = f'<meta name="google-adsense-account" content="{ADSENSE_CLIENT}">\n'
     if path not in NO_ADS_PATHS:
         tag += f'<script>window.ETB_ADS="{ADSENSE_CLIENT}";</script>\n'
+    if path == "/":  # the exact snippet Google's site check looks for (other pages load it from app.js, skipping Pro users)
+        tag += f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADSENSE_CLIENT}" crossorigin="anonymous"></script>\n'
     return tag
 
 

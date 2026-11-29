@@ -540,7 +540,7 @@
    and never on pages listed in NO_ADS_PATHS. Consent for UK/EEA visitors is handled by Google's certified CMP. */
 (function () {
   var id = window.ETB_ADS;
-  if (id && !(window.ETBPro && ETBPro.isPro())) {
+  if (id && !(window.ETBPro && ETBPro.isPro()) && !document.querySelector('script[src*="adsbygoogle.js"]')) {
     var s = document.createElement("script"); s.async = true; s.crossOrigin = "anonymous";
     s.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + encodeURIComponent(id);
     document.head.appendChild(s); document.documentElement.classList.add("has-ads");
