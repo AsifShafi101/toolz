@@ -410,26 +410,6 @@ def ads_head(path):
     return tag
 
 
-# ---------- Featured local business (free courtesy spot; set AD_ON = False to remove) ----------
-AD_ON = True
-AD_ORDER = "https://smokeandpepper.3s-pos.com/"
-AD_MAP = "https://www.google.com/maps/search/?api=1&query=Smoke+%26+Pepper+2-3+Butter+Market+Reading+RG1+2DP"
-AD_IMG = "/assets/partners/smokeandpepper-burger.webp"
-AD_HTML = f"""<aside class="fad" id="fad" aria-label="Featured local business" hidden>
-  <button type="button" class="fad-x" aria-label="Hide this">×</button>
-  <span class="fad-tag">Featured local business</span>
-  <img class="fad-logo" src="/assets/partners/smokeandpepper-logo.svg" alt="Smoke &amp; Pepper" width="180" height="18">
-  <div class="fad-photo"><img src="{AD_IMG}" alt="Smoke &amp; Pepper burger" width="360" height="360" loading="lazy"></div>
-  <div class="fad-head">We’re Smokin’</div>
-  <div class="fad-new">Now open in Reading!</div>
-  <p class="fad-what">Burgers &amp; flame-grilled chicken</p>
-  <p class="fad-dish"><b>Oklahoma Burger:</b> two beef smash patties, caramelised onions, melted cheese &amp; smoky beef bacon jam</p>
-  <p class="fad-meta">100% grass-fed Aberdeen Angus British beef</p>
-  <p class="fad-addr">2–3 Butter Market, Reading RG1 2DP</p>
-  <div class="fad-btns"><a class="fad-order" href="{AD_ORDER}" target="_blank" rel="nofollow noopener">Order</a><a class="fad-dir" href="{AD_MAP}" target="_blank" rel="nofollow noopener">Directions</a></div>
-</aside>"""
-
-
 I18N_CATS = [("pdf", ["merge-pdf", "compress-pdf", "split-pdf", "jpg-to-pdf", "pdf-to-jpg"]),
              ("images", ["image-compressor", "image-resizer", "png-to-jpg"]),
              ("more", ["qr-code-generator", "bmi-calculator"])]
@@ -472,7 +452,6 @@ def foot(scripts=("qrcode.js",)):
   </div>
   <p class="foot-copy">© {YEAR} etoolbox.co.uk · Made in the UK</p>
 </div></footer>
-{AD_HTML if AD_ON else ""}
 {tags}
 </body>
 </html>

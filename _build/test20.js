@@ -14,7 +14,7 @@ async function leftover(p, lang) {
     const A = new Set(allow), E = new Set(en), bad = new Set();
     const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     let n; while ((n = w.nextNode())) {
-      const el = n.parentElement; if (!el || el.closest('script,style,code,.file-name,.img-info strong,[hidden],.fad,.search-results,.lang-menu')) continue;
+      const el = n.parentElement; if (!el || el.closest('script,style,code,.file-name,.img-info strong,[hidden],.search-results,.lang-menu')) continue;
       if (!el.offsetParent && getComputedStyle(el).position !== 'fixed') continue;
       for (const x of (n.nodeValue.match(/\p{L}+(?:'\p{L}+)?/gu) || []).filter(x => /^[A-Za-z']+$/.test(x))) {
         if (lang === 'ar' ? !A.has(x) && !/^[A-Z]+$/.test(x) : E.has(x.toLowerCase())) bad.add(x);
