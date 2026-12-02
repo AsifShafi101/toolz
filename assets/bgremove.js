@@ -132,9 +132,9 @@
         busy = true; form.setAttribute("aria-busy", "true");
         var cached = false; try { var ch = await caches.open(MODEL_CACHE); cached = !!(await ch.match(MODEL_PARTS[1])); } catch (e) { cached = false; }
         if (forData !== srcData) return false;
-        status(sessionPromise || cached ? "Finding the subject… (a few seconds)" : "Downloading the AI model (about 46 MB, one time only)…", sessionPromise || cached ? null : 0);
+        status(sessionPromise || cached ? T("Finding the subject… (a few seconds)") : T("Downloading the AI model (about 46 MB, one time only)…"), sessionPromise || cached ? null : 0);
         var t0 = performance.now();
-        aiJob = { for: forData, t0: t0, promise: predict(src, function (f) { if (aiJob && aiJob.for === srcData) status(f < 1 ? "Downloading the AI model (" + Math.round(f * 46) + " of 46 MB, one time only)…" : "Finding the subject… (a few seconds)", f < 1 ? Math.round(f * 100) : null); }) };
+        aiJob = { for: forData, t0: t0, promise: predict(src, function (f) { if (aiJob && aiJob.for === srcData) status(f < 1 ? T("Downloading the AI model ({n} of 46 MB, one time only)…", { n: Math.round(f * 46) }) : T("Finding the subject… (a few seconds)"), f < 1 ? Math.round(f * 100) : null); }) };
       }
       var job = aiJob;
       try {
@@ -144,12 +144,12 @@
           view.setAttribute("data-ai-ms", Math.round(performance.now() - job.t0));
           view._prob = prob;
           aiAlpha = maskToAlpha(prob, srcData.width, srcData.height, opts().cleanup); aiAlpha._cleanup = opts().cleanup; aiFor = srcData;
-          status("Done. Click any leftover background in the preview to remove it too.");
+          status(T("Done. Click any leftover background in the preview to remove it too."));
         }
         return true;
       } catch (err) {
         if (aiJob === job) aiJob = null;
-        if (job.for === srcData) status("The AI remover couldn't run on this device (" + (err && err.message || err) + "). Try 'Plain colour' instead.");
+        if (job.for === srcData) status(T("The AI remover couldn't run on this device ({e}). Try 'Plain colour' instead.", { e: err && err.message || err }));
         return false;
       } finally { if (job.for === srcData) { busy = false; form.removeAttribute("aria-busy"); } }
     }
@@ -190,7 +190,7 @@
     }
 
     function load(f) {
-      if (!f || !/^image\//.test(f.type)) { status("Please choose a JPG, PNG or WebP image."); return; }
+      if (!f || !/^image\//.test(f.type)) { status(T("Please choose a JPG, PNG or WebP image.")); return; }
       name = f.name.replace(/\.[^.]+$/, ""); seeds = []; aiAlpha = null; view.removeAttribute("data-ready");
       var img = new Image(), url = URL.createObjectURL(f);
       img.onload = function () {
@@ -201,7 +201,7 @@
         form.elements.bgcolour.value = rgbToHex(C.borderColour(srcData));
         render();
       };
-      img.onerror = function () { status("This image couldn't be opened."); };
+      img.onerror = function () { status(T("This image couldn't be opened.")); };
       img.src = url;
     }
 
@@ -209,7 +209,7 @@
       if (!srcData || busy) return;
       var r = view.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) * view.width / r.width), y = Math.floor((e.clientY - r.top) * view.height / r.height), p = (y * srcData.width + x) * 4;
       seeds.push([x, y, [srcData.data[p], srcData.data[p + 1], srcData.data[p + 2]]]);
-      render().then(function () { status("Removed the area you clicked. Click more areas, or use 'Undo clicks'."); });
+      render().then(function () { status(T("Removed the area you clicked. Click more areas, or use 'Undo clicks'.")); });
     });
     document.getElementById("bg-reset").addEventListener("click", function () { seeds = []; status(""); render(); });
     var orig = document.getElementById("bg-orig");

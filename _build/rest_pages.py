@@ -150,9 +150,11 @@ elif os.path.exists(os.path.join(OUT, "ads.txt")):
 
 paths = ["/", "/pricing/"] + [f"/{t[0]}/" for t in TOOLS] + ["/contact/", "/privacy/", "/terms/"] + EXTRA_PATHS
 with open(os.path.join(OUT, "sitemap.xml"), "w") as f:
-    f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
+    f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n')
     for p in paths:
-        f.write(f"  <url><loc>{SITE}{p}</loc><lastmod>{TODAY}</lastmod></url>\n")
+        alts = alternates(p)  # language versions, so Google pairs English, Spanish and Arabic pages
+        links = "".join(f'<xhtml:link rel="alternate" hreflang="{"en-GB" if c == "en" else c}" href="{SITE}{q}"/>' for c, q in alts.items()) + f'<xhtml:link rel="alternate" hreflang="x-default" href="{SITE}{alts["en"]}"/>' if alts else ""
+        f.write(f"  <url><loc>{SITE}{p}</loc><lastmod>{TODAY}</lastmod>{links}</url>\n")
     f.write("</urlset>\n")
 with open(os.path.join(OUT, "robots.txt"), "w") as f:
     f.write(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")

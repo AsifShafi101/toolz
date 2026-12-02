@@ -2,10 +2,10 @@
 (function () {
   "use strict";
 
-  function num(v) { var n = parseFloat(String(v == null ? "" : v).replace(/[£,\s%]/g, "")); return isFinite(n) ? n : NaN; }
+  function num(v) { var t = String(v == null ? "" : v); if (/^es/.test(document.documentElement.lang || "") && /,/.test(t)) t = t.replace(/\./g, "").replace(",", "."); var n = parseFloat(t.replace(/[£,\s%]/g, "")); return isFinite(n) ? n : NaN; }
   function r2(n) { return Math.round((n + Number.EPSILON) * 100) / 100; }
   function gbp(n) { return (n < 0 ? "−" : "") + "£" + Math.abs(r2(n)).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
-  function pct(n) { return (Math.round(n * 100) / 100).toLocaleString("en-GB", { maximumFractionDigits: 2 }) + "%"; }
+  function pct(n) { return NF(Math.round(n * 100) / 100, { maximumFractionDigits: 2 }) + "%"; }
 
   var calcs = {
     vat: function (v) {
@@ -49,11 +49,11 @@
     },
     percent: function (v) {
       var a = num(v.a), b = num(v.b);
-      if (isNaN(a) || isNaN(b)) return { error: "Enter both numbers." };
+      if (isNaN(a) || isNaN(b)) return { error: T("Enter both numbers.") };
       var res, label;
-      if (v.mode === "of") { res = a / 100 * b; label = pct(a) + " of " + b.toLocaleString("en-GB") + " is"; res = r2(res).toLocaleString("en-GB"); }
-      else if (v.mode === "is") { if (b === 0) return { error: "The second number can't be 0." }; label = a.toLocaleString("en-GB") + " is this percentage of " + b.toLocaleString("en-GB"); res = pct(a / b * 100); }
-      else { if (a === 0) return { error: "The starting value can't be 0." }; var ch = (b - a) / Math.abs(a) * 100; label = "Change from " + a.toLocaleString("en-GB") + " to " + b.toLocaleString("en-GB"); res = (ch > 0 ? "+" : "") + pct(ch) + (ch > 0 ? " increase" : ch < 0 ? " decrease" : ""); }
+      if (v.mode === "of") { res = a / 100 * b; label = T("{a} of {b} is", { a: pct(a), b: NF(b) }); res = NF(r2(res)); }
+      else if (v.mode === "is") { if (b === 0) return { error: T("The second number can't be 0.") }; label = T("{a} is this percentage of {b}", { a: NF(a), b: NF(b) }); res = pct(a / b * 100); }
+      else { if (a === 0) return { error: T("The starting value can't be 0.") }; var ch = (b - a) / Math.abs(a) * 100; label = T("Change from {a} to {b}", { a: NF(a), b: NF(b) }); res = (ch > 0 ? "+" : "") + pct(ch) + (ch > 0 ? T(" increase") : ch < 0 ? T(" decrease") : ""); }
       return { rows: [[label, res, true]], raw: { result: res } };
     }
   };
@@ -180,17 +180,17 @@
     },
     age: function (v) {
       var dob = d(v.dob), on = d(v.on || todayIso());
-      if (!dob) return { error: "Enter a date of birth." };
-      if (!on) return { error: "Enter a valid date." };
-      if (dob > on) return { error: "The date of birth is after the other date." };
+      if (!dob) return { error: T("Enter a date of birth.") };
+      if (!on) return { error: T("Enter a valid date.") };
+      if (dob > on) return { error: T("The date of birth is after the other date.") };
       var a = ymd(dob, on), days = Math.round((on - dob) / DAY);
       var next = new Date(Date.UTC(on.getUTCFullYear(), dob.getUTCMonth(), dob.getUTCDate()));
       if (next.getUTCMonth() !== dob.getUTCMonth()) next = new Date(Date.UTC(on.getUTCFullYear(), 2, 1)); // 29 Feb -> 1 Mar
       if (next < on) next = new Date(Date.UTC(on.getUTCFullYear() + 1, dob.getUTCMonth(), dob.getUTCDate()));
       var toNext = Math.round((next - on) / DAY);
-      return { rows: [["Age", plural(a[0], "year") + ", " + plural(a[1], "month") + ", " + plural(a[2], "day"), true],
-                      ["Total days", days.toLocaleString("en-GB")], ["Total weeks", Math.floor(days / 7).toLocaleString("en-GB")],
-                      ["Next birthday", toNext === 0 ? "Today! 🎉" : "in " + plural(toNext, "day")], ["Born on a", dob.toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" })]],
+      return { rows: [[T("Age"), TP(a[0], "year") + T(", ") + TP(a[1], "month") + T(", ") + TP(a[2], "day"), true],
+                      [T("Total days"), NF(days)], [T("Total weeks"), NF(Math.floor(days / 7))],
+                      [T("Next birthday"), toNext === 0 ? T("Today! 🎉") : T("in {x}", { x: TP(toNext, "day") })], [T("Born on a"), dob.toLocaleDateString(LOC(), { weekday: "long", timeZone: "UTC" })]],
                raw: { years: a[0], months: a[1], days: a[2], totalDays: days } };
     },
     datediff: function (v) {

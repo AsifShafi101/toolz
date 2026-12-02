@@ -112,7 +112,7 @@
       actions.hidden = false;
     }
     function load(f) {
-      if (!f || !/^image\//.test(f.type)) { msg.textContent = "Please choose a JPG, PNG or WebP image."; return; }
+      if (!f || !/^image\//.test(f.type)) { msg.textContent = T("Please choose a JPG, PNG or WebP image."); return; }
       msg.textContent = ""; name = f.name.replace(/\.[^.]+$/, ""); seeds = [];
       var img = new Image(), url = URL.createObjectURL(f);
       img.onload = function () {
@@ -120,13 +120,13 @@
         var ctx = c.getContext("2d"); ctx.clearRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0, c.width, c.height); srcData = ctx.getImageData(0, 0, c.width, c.height); URL.revokeObjectURL(url);
         form.elements.bgcolour.value = rgbToHex(borderColour(srcData)); view.hidden = false; render();
       };
-      img.onerror = function () { msg.textContent = "This image couldn't be opened."; };
+      img.onerror = function () { msg.textContent = T("This image couldn't be opened."); };
       img.src = url;
     }
     view.addEventListener("click", function (e) {
       if (!srcData) return; var r = view.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) * view.width / r.width), y = Math.floor((e.clientY - r.top) * view.height / r.height), p = (y * srcData.width + x) * 4;
       seeds.push([x, y, [srcData.data[p], srcData.data[p + 1], srcData.data[p + 2]]]);
-      render(); msg.textContent = "Removed the area you clicked. Click more areas to remove them too, or use 'Start again'.";
+      render(); msg.textContent = T("Removed the area you clicked. Click more areas to remove them too, or use 'Start again'.");
     });
     document.getElementById("bg-reset").addEventListener("click", function () { seeds = []; if (srcData) form.elements.bgcolour.value = rgbToHex(borderColour(srcData)); msg.textContent = ""; render(); });
     document.getElementById("bg-dl").addEventListener("click", function () { var a = document.createElement("a"); a.href = view.toDataURL(opts().fill === "colour" ? "image/jpeg" : "image/png", 0.92); a.download = name + (opts().fill === "colour" ? "-new-background.jpg" : "-no-background.png"); a.click(); });

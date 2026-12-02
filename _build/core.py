@@ -170,6 +170,7 @@ CATS = [
         ("working-days-calculator", "💼", "Working days calculator", "Working days between dates, skipping UK bank holidays."),
         ("digital-postcard-maker", "💌", "Digital postcard maker", "Send a free postcard from Paris, London, New York, Lahore and 23 more famous places, with your message."),
         ("age-calculator", "🎂", "Age calculator", "Exact age in years, months and days."),
+        ("hijri-date-converter", "🌙", "Hijri date converter", "Islamic to Gregorian dates and back, Umm al-Qura calendar."),
         ("days-between-dates", "📅", "Days between dates", "Count days and working days, or add days to a date."),
         ("unit-converter", "📏", "Unit converter", "Length, weight, volume, temperature and more."),
         ("bmi-calculator", "⚖️", "BMI calculator", "Body mass index with NHS categories, in metric or imperial."),
@@ -197,7 +198,7 @@ TOOLS = [t for c in CATS for t in c[3]]
 CAT_OF = {t[0]: c for c in CATS for t in c[3]}
 
 ICONS = {
-    "invoice-generator": "receipt", "regex-tester": "regex", "base64-encode-decode": "binary", "url-encode-decode": "link", "uuid-generator": "fingerprint", "hash-generator": "hash", "unix-timestamp-converter": "clock", "csv-to-json": "sheet", "sql-formatter": "database", "cron-expression-generator": "calendar-clock", "css-gradient-generator": "blend", "crop-pdf": "crop", "redact-pdf": "eye-off", "fill-pdf-form": "text-cursor-input", "pdf-header-footer": "panel-top", "flatten-pdf": "layers", "extract-images-from-pdf": "images", "n-up-pdf": "layout-grid", "pdf-booklet-maker": "book-open-text", "audio-cutter": "scissors", "mp3-to-wav": "file-music", "add-text-to-image": "type", "meme-generator": "laugh", "photo-collage-maker": "layout-grid", "social-media-image-resizer": "scaling", "instagram-grid-splitter": "grid-3x3", "favicon-generator": "app-window", "svg-to-png": "file-image", "colour-palette-from-image": "palette", "lorem-ipsum-generator": "pilcrow", "find-and-replace-text": "replace", "sort-lines-remove-duplicates": "arrow-down-a-z", "slug-generator": "link-2", "text-diff-checker": "diff", "degree-classification-calculator": "award", "final-grade-calculator": "percent", "harvard-referencing-generator": "book-open", "calorie-calculator": "flame", "body-fat-calculator": "activity", "ideal-weight-calculator": "scale", "stamp-duty-calculator": "house", "student-loan-repayment-calculator": "graduation-cap", "wheel-spinner": "disc-3", "random-name-picker": "users", "coin-flip": "coins", "dice-roller": "dice-5", "working-days-calculator": "briefcase", "countdown-timer": "hourglass", "stopwatch": "timer", "pomodoro-timer": "alarm-clock", "passport-photo-maker": "id-card", "image-cropper": "crop", "circle-crop-image": "circle-user", "delete-pdf-pages": "file-minus", "extract-pdf-pages": "file-output", "reorder-pdf-pages": "list-ordered", "pdf-to-text": "file-text", "ocr-pdf": "scan-text", "pregnancy-due-date-calculator": "baby", "ovulation-calculator": "calendar-heart", "shipping-label-maker": "package", "quote-generator": "file-pen-line", "email-signature-generator": "mail", "barcode-generator": "barcode",
+    "invoice-generator": "receipt", "hijri-date-converter": "moon-star", "regex-tester": "regex", "base64-encode-decode": "binary", "url-encode-decode": "link", "uuid-generator": "fingerprint", "hash-generator": "hash", "unix-timestamp-converter": "clock", "csv-to-json": "sheet", "sql-formatter": "database", "cron-expression-generator": "calendar-clock", "css-gradient-generator": "blend", "crop-pdf": "crop", "redact-pdf": "eye-off", "fill-pdf-form": "text-cursor-input", "pdf-header-footer": "panel-top", "flatten-pdf": "layers", "extract-images-from-pdf": "images", "n-up-pdf": "layout-grid", "pdf-booklet-maker": "book-open-text", "audio-cutter": "scissors", "mp3-to-wav": "file-music", "add-text-to-image": "type", "meme-generator": "laugh", "photo-collage-maker": "layout-grid", "social-media-image-resizer": "scaling", "instagram-grid-splitter": "grid-3x3", "favicon-generator": "app-window", "svg-to-png": "file-image", "colour-palette-from-image": "palette", "lorem-ipsum-generator": "pilcrow", "find-and-replace-text": "replace", "sort-lines-remove-duplicates": "arrow-down-a-z", "slug-generator": "link-2", "text-diff-checker": "diff", "degree-classification-calculator": "award", "final-grade-calculator": "percent", "harvard-referencing-generator": "book-open", "calorie-calculator": "flame", "body-fat-calculator": "activity", "ideal-weight-calculator": "scale", "stamp-duty-calculator": "house", "student-loan-repayment-calculator": "graduation-cap", "wheel-spinner": "disc-3", "random-name-picker": "users", "coin-flip": "coins", "dice-roller": "dice-5", "working-days-calculator": "briefcase", "countdown-timer": "hourglass", "stopwatch": "timer", "pomodoro-timer": "alarm-clock", "passport-photo-maker": "id-card", "image-cropper": "crop", "circle-crop-image": "circle-user", "delete-pdf-pages": "file-minus", "extract-pdf-pages": "file-output", "reorder-pdf-pages": "list-ordered", "pdf-to-text": "file-text", "ocr-pdf": "scan-text", "pregnancy-due-date-calculator": "baby", "ovulation-calculator": "calendar-heart", "shipping-label-maker": "package", "quote-generator": "file-pen-line", "email-signature-generator": "mail", "barcode-generator": "barcode",
     "merge-pdf": "files", "split-pdf": "scissors", "jpg-to-pdf": "file-image", "pdf-to-jpg": "image-down", "rotate-pdf": "rotate-cw",
     "add-page-numbers-to-pdf": "list-ordered", "compress-pdf": "file-down", "add-watermark-to-pdf": "stamp", "pdf-to-word": "file-type",
     "word-to-pdf": "file-output", "compare-documents": "git-compare", "image-to-text": "scan-text", "invoice-data-extractor": "file-spreadsheet",
@@ -396,7 +397,7 @@ def directory():
 # Paste the publisher ID from AdSense (looks like ca-pub-1234567890123456) and rebuild. Empty = no ads anywhere.
 ADSENSE_CLIENT = os.environ.get("ETB_ADSENSE", "").strip() or "ca-pub-4901933588397482"
 # Pages that never show ads: tools that need strict browser isolation, and pages about money or legal terms.
-NO_ADS_PATHS = {"/background-remover/", "/passport-photo-maker/", "/pricing/", "/privacy/", "/terms/", "/contact/", "/web-development/", "/404"}
+NO_ADS_PATHS = {"/background-remover/", "/es/quitar-fondo-imagen/", "/ar/background-remover/", "/passport-photo-maker/", "/pricing/", "/privacy/", "/terms/", "/contact/", "/web-development/", "/404"}
 
 
 def ads_head(path):
@@ -411,8 +412,9 @@ def ads_head(path):
 
 
 I18N_CATS = [("pdf", ["merge-pdf", "compress-pdf", "split-pdf", "jpg-to-pdf", "pdf-to-jpg"]),
-             ("images", ["image-compressor", "image-resizer", "png-to-jpg"]),
-             ("more", ["qr-code-generator", "bmi-calculator"])]
+             ("images", ["background-remover", "image-compressor", "image-resizer", "png-to-jpg"]),
+             ("maths", ["age-calculator", "hijri-date-converter", "percentage-calculator", "bmi-calculator"]),
+             ("more", ["qr-code-generator", "word-counter", "password-generator", "wheel-spinner"])]
 
 
 def foot_localized(tags):

@@ -2,6 +2,14 @@
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: credentialless
 
+/es/quitar-fondo-imagen/
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: credentialless
+
+/ar/background-remover/
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: credentialless
+
 /passport-photo-maker/
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: credentialless
@@ -56,6 +64,8 @@
 /assets/health.js
   Cache-Control: public, max-age=31536000, immutable
 /assets/heic.js
+  Cache-Control: public, max-age=31536000, immutable
+/assets/hijri.js
   Cache-Control: public, max-age=31536000, immutable
 /assets/i18n-ar.js
   Cache-Control: public, max-age=31536000, immutable

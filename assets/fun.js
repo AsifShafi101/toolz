@@ -47,19 +47,19 @@
         x.strokeStyle = "rgba(255,255,255,.85)"; x.lineWidth = 2 * dpr; x.stroke();
         x.save(); x.rotate(i * seg + seg / 2); x.textAlign = "right"; x.textBaseline = "middle"; x.fillStyle = "#fff";
         var fs = Math.max(10, Math.min(26, 360 / Math.max(6, n) + 6)) * dpr; x.font = "700 " + fs + "px system-ui, sans-serif";
-        var label = it[i] || "Add some entries", maxW = R - 50 * dpr; while (x.measureText(label).width > maxW && label.length > 2) label = label.slice(0, -2) + "…";
+        var label = it[i] || T("Add some entries"), maxW = R - 50 * dpr; while (x.measureText(label).width > maxW && label.length > 2) label = label.slice(0, -2) + "…";
         x.shadowColor = "rgba(0,0,0,.25)"; x.shadowBlur = 3 * dpr; x.fillText(label, R - 22 * dpr, 0); x.restore();
       }
       x.restore();
       x.beginPath(); x.arc(R, R, 34 * dpr, 0, Math.PI * 2); x.fillStyle = "#fff"; x.fill(); x.lineWidth = 4 * dpr; x.strokeStyle = "#0f172a"; x.stroke();
       x.beginPath(); x.moveTo(cv.width - 4 * dpr, R - 18 * dpr); x.lineTo(cv.width - 4 * dpr, R + 18 * dpr); x.lineTo(cv.width - 40 * dpr, R); x.closePath(); x.fillStyle = "#0f172a"; x.fill();
-      document.getElementById("wh-count").textContent = it.length + (it.length === 1 ? " entry" : " entries");
+      document.getElementById("wh-count").textContent = TP(it.length, "entry");
     }
     function winnerAt(a, n) { // pointer is at angle 0 (right side)
       var seg = Math.PI * 2 / n, rel = ((-a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2); return Math.floor(rel / seg) % n;
     }
     function spin() {
-      var it = items(); if (spinning || it.length < 2) { if (it.length < 2) res.innerHTML = '<span class="warn">Add at least two entries, one per line.</span>'; return; }
+      var it = items(); if (spinning || it.length < 2) { if (it.length < 2) res.innerHTML = '<span class="warn">' + T("Add at least two entries, one per line.") + '</span>'; return; }
       spinning = true; btn.disabled = true; res.textContent = "";
       var n = it.length, target = rint(n), seg = Math.PI * 2 / n, within = (0.15 + rnd() * 0.7) * seg;
       var TAU = Math.PI * 2, finalRel = target * seg + within, start = angle, turns = 5 + rint(3);
@@ -70,7 +70,7 @@
         var sIdx = Math.floor((((-angle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) / seg); if (sIdx !== lastSeg) { if (lastSeg >= 0 && E.sound.checked) tick(1000, 0.03, 0.04); lastSeg = sIdx; }
         if (p < 1) return requestAnimationFrame(f);
         var w = it[winnerAt(angle, n)]; spinning = false; btn.disabled = false; history.unshift(w);
-        res.innerHTML = '<span class="wh-label">The winner is</span><strong>' + esc(w) + "</strong>";
+        res.innerHTML = '<span class="wh-label">' + T("The winner is") + '</span><strong>' + esc(w) + "</strong>";
         hist.innerHTML = history.slice(0, 12).map(function (h) { return "<li>" + esc(h) + "</li>"; }).join(""); form.setAttribute("data-winner", w);
         if (E.sound.checked) { tick(660, 0.15, 0.08); setTimeout(function () { tick(990, 0.25, 0.08); }, 140); }
         if (!reduce) confetti(document.getElementById("wh-stage"));
@@ -84,7 +84,7 @@
     document.getElementById("wh-sort").addEventListener("click", function () { E.entries.value = items().sort(function (a, b) { return a.localeCompare(b); }).join("\n"); draw(); });
     document.getElementById("wh-share").addEventListener("click", function () {
       var b64 = btoa(unescape(encodeURIComponent(items().join("\n")))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""), url = location.origin + location.pathname + "#w=" + b64, el = this;
-      (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { el.textContent = "Link copied!"; setTimeout(function () { el.textContent = "Copy link to this wheel"; }, 1600); }, function () { prompt("Copy this link:", url); });
+      (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { el.textContent = T("Link copied!"); setTimeout(function () { el.textContent = T("Copy link to this wheel"); }, 1600); }, function () { prompt(T("Copy this link:"), url); });
     });
     form.addEventListener("submit", function (e) { e.preventDefault(); });
     draw();

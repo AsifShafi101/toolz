@@ -9,7 +9,7 @@
     var paragraphs = trimmed ? trimmed.split(/\n\s*\n/).filter(function (p) { return p.trim(); }).length : 0;
     var chars = Array.from(t).length, noSpace = Array.from(t.replace(/\s/g, "")).length;
     var mins = words / 238, speak = words / 150;
-    function dur(m) { if (!words) return "0 sec"; var s = Math.max(1, Math.round(m * 60)); return s < 60 ? s + " sec" : Math.round(s / 60) + " min"; }
+    function dur(m) { if (!words) return TP(0, "sec"); var s = Math.max(1, Math.round(m * 60)); return s < 60 ? TP(s, "sec") : TP(Math.round(s / 60), "min"); }
     return { words: words, chars: chars, noSpace: noSpace, sentences: sentences, paragraphs: paragraphs, reading: dur(mins), speaking: dur(speak) };
   }
 
@@ -48,7 +48,7 @@
   }
 
   function copy(text, btn) {
-    var done = function () { var o = btn.textContent; btn.textContent = "Copied ✓"; setTimeout(function () { btn.textContent = o; }, 1200); };
+    var done = function () { var o = btn.textContent; btn.textContent = T("Copied ✓"); setTimeout(function () { btn.textContent = o; }, 1200); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () {});
     else { var ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); done(); } catch (e) {} ta.remove(); }
   }
@@ -58,7 +58,7 @@
     function upd() {
       var s = stats(ta.value);
       out.innerHTML = [["Words", s.words], ["Characters", s.chars], ["Characters (no spaces)", s.noSpace], ["Sentences", s.sentences], ["Paragraphs", s.paragraphs], ["Reading time", s.reading], ["Speaking time", s.speaking]]
-        .map(function (r) { return '<div class="stat"><strong>' + (typeof r[1] === "number" ? r[1].toLocaleString("en-GB") : r[1]) + "</strong><span>" + r[0] + "</span></div>"; }).join("");
+        .map(function (r) { return '<div class="stat"><strong>' + (typeof r[1] === "number" ? NF(r[1]) : r[1]) + "</strong><span>" + T(r[0]) + "</span></div>"; }).join("");
       out.setAttribute("data-stats", JSON.stringify(s));
     }
     ta.addEventListener("input", upd); upd();
@@ -79,8 +79,8 @@
       var e = form.elements;
       lenOut.textContent = e.pwlen.value;
       var r = password({ length: parseInt(e.pwlen.value, 10), lower: e.lower.checked, upper: e.upper.checked, digits: e.digits.checked, symbols: e.symbols.checked, noAmbig: e.noambig.checked });
-      if (r.error) { out.value = ""; meta.textContent = r.error; return; }
-      out.value = r.value; meta.innerHTML = "Strength: <strong>" + r.strength + "</strong> (" + r.bits + " bits)";
+      if (r.error) { out.value = ""; meta.textContent = T(r.error); return; }
+      out.value = r.value; meta.innerHTML = T("Strength: <strong>{s}</strong> ({b} bits)", { s: T(r.strength), b: r.bits });
       meta.setAttribute("data-strength", r.strength);
     }
     form.addEventListener("input", gen); form.addEventListener("change", gen);
