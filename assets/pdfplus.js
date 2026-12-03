@@ -137,20 +137,20 @@
     });
     function makeSignature() {
       var m = form.elements.sigmode.value;
-      if (m === "draw") { if (!drawn) throw new Error("Draw your signature in the box first."); return trimCanvas(pad); }
-      if (m === "type") { var n = form.elements.signame.value.trim(); if (!n) throw new Error("Type your name first."); return textCanvas(n, "EtbScript, 'Brush Script MT', cursive", colour(), 120); }
-      if (!upload) throw new Error("Choose an image of your signature first."); return upload;
+      if (m === "draw") { if (!drawn) throw new Error(T("Draw your signature in the box first.")); return trimCanvas(pad); }
+      if (m === "type") { var n = form.elements.signame.value.trim(); if (!n) throw new Error(T("Type your name first.")); return textCanvas(n, "EtbScript, 'Brush Script MT', cursive", colour(), 120); }
+      if (!upload) throw new Error(T("Choose an image of your signature first.")); return upload;
     }
-    function startPlacing(canvas, kind) { pending = { canvas: canvas, kind: kind }; viewer.classList.add("placing"); msg.textContent = "Now click on the page where it should go."; }
+    function startPlacing(canvas, kind) { pending = { canvas: canvas, kind: kind }; viewer.classList.add("placing"); msg.textContent = T("Now click on the page where it should go."); }
     $("add-sig").addEventListener("click", async function () { try { await scriptFont(); startPlacing(makeSignature(), "signature"); } catch (e) { msg.textContent = e.message; } });
-    $("add-date").addEventListener("click", function () { startPlacing(textCanvas(new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }), "Helvetica, Arial, sans-serif", colour(), 64), "text"); });
-    $("add-text").addEventListener("click", function () { var t = form.elements.extratext.value.trim(); if (!t) { msg.textContent = "Type the text to add first (e.g. your name or initials)."; return; } startPlacing(textCanvas(t, "Helvetica, Arial, sans-serif", colour(), 64), "text"); });
+    $("add-date").addEventListener("click", function () { startPlacing(textCanvas(new Date().toLocaleDateString(window.LOC ? LOC() : "en-GB", { day: "numeric", month: "long", year: "numeric" }), "Helvetica, Arial, sans-serif", colour(), 64), "text"); });
+    $("add-text").addEventListener("click", function () { var t = form.elements.extratext.value.trim(); if (!t) { msg.textContent = T("Type the text to add first (e.g. your name or initials)."); return; } startPlacing(textCanvas(t, "Helvetica, Arial, sans-serif", colour(), 64), "text"); });
 
     function addItem(pg, canvas, kind, cx, cy) {
       var wrap = pg.el, W = wrap.clientWidth, w = Math.min(kind === "signature" ? W * 0.32 : W * 0.25, canvas.width), h = w * canvas.height / canvas.width;
       var el = document.createElement("div"); el.className = "sig-item"; el.tabIndex = 0;
-      var img = document.createElement("img"); img.src = canvas.toDataURL("image/png"); img.alt = kind === "signature" ? "Your signature" : "Added text"; el.appendChild(img);
-      var del = document.createElement("button"); del.type = "button"; del.className = "sig-del"; del.setAttribute("aria-label", "Remove"); del.textContent = "×"; el.appendChild(del);
+      var img = document.createElement("img"); img.src = canvas.toDataURL("image/png"); img.alt = kind === "signature" ? T("Your signature") : T("Added text"); el.appendChild(img);
+      var del = document.createElement("button"); del.type = "button"; del.className = "sig-del"; del.setAttribute("aria-label", T("Remove")); del.textContent = "×"; el.appendChild(del);
       var rs = document.createElement("span"); rs.className = "sig-resize"; rs.setAttribute("aria-hidden", "true"); el.appendChild(rs);
       var it = { page: pg.index, canvas: canvas, el: el, x: Math.max(0, Math.min(W - w, cx - w / 2)), y: Math.max(0, cy - h / 2), w: w, h: h };
       function place() { el.style.left = it.x + "px"; el.style.top = it.y + "px"; el.style.width = it.w + "px"; el.style.height = it.h + "px"; }
@@ -171,8 +171,8 @@
     }
 
     bindDrop($("drop"), input, async function (files) {
-      var f = files.find(isPdf); if (!f) { msg.textContent = "Please choose a PDF file."; return; }
-      msg.textContent = "Opening…"; viewer.innerHTML = ""; pages = []; items = []; run.disabled = true;
+      var f = files.find(isPdf); if (!f) { msg.textContent = T("Please choose a PDF file."); return; }
+      msg.textContent = T("Opening…"); viewer.innerHTML = ""; pages = []; items = []; run.disabled = true;
       try {
         bytes = await f.arrayBuffer(); file = f;
         var lib = await window.ETBPdf.pdfjs(), pdf = await lib.getDocument({ data: bytes.slice(0) }).promise;
@@ -183,18 +183,18 @@
           var wrap = document.createElement("div"); wrap.className = "sign-page"; wrap.style.width = vp.width + "px"; wrap.style.height = vp.height + "px"; wrap.setAttribute("data-page", i);
           var c = document.createElement("canvas"); c.width = Math.floor(vp.width * ratio); c.height = Math.floor(vp.height * ratio); c.style.width = vp.width + "px"; c.style.height = vp.height + "px";
           await p.render({ canvasContext: c.getContext("2d"), viewport: p.getViewport({ scale: scale * ratio }) }).promise;
-          var label = document.createElement("span"); label.className = "sign-pno"; label.textContent = "Page " + i + " of " + pdf.numPages;
+          var label = document.createElement("span"); label.className = "sign-pno"; label.textContent = T("Page") + " " + i + " of " + pdf.numPages;
           wrap.appendChild(c); wrap.appendChild(label); viewer.appendChild(wrap);
           var pg = { index: i - 1, el: wrap, vp: vp, rotate: vp.rotation }; pages.push(pg);
-          (function (pg) { pg.el.addEventListener("click", function (e) { if (!pending) return; var r = pg.el.getBoundingClientRect(); addItem(pg, pending.canvas, pending.kind, e.clientX - r.left, e.clientY - r.top); pending = null; viewer.classList.remove("placing"); msg.textContent = "Drag to move, use the corner to resize, × to remove. Add more or click Download signed PDF."; }); })(pg);
+          (function (pg) { pg.el.addEventListener("click", function (e) { if (!pending) return; var r = pg.el.getBoundingClientRect(); addItem(pg, pending.canvas, pending.kind, e.clientX - r.left, e.clientY - r.top); pending = null; viewer.classList.remove("placing"); msg.textContent = T("Drag to move, use the corner to resize, × to remove. Add more or click Download signed PDF."); }); })(pg);
         }
-        msg.textContent = "Create your signature, click 'Place signature', then click on the page.";
+        msg.textContent = T("Create your signature, click 'Place signature', then click on the page.");
         viewer.setAttribute("data-ready", "1");
-      } catch (e) { msg.textContent = /password/i.test(e.message) ? "This PDF is password-protected. Unlock it first." : "This file couldn't be opened as a PDF."; }
+      } catch (e) { msg.textContent = /password/i.test(e.message) ? T("This PDF is password-protected. Unlock it first.") : T("This file couldn't be opened as a PDF."); }
     });
 
     run.addEventListener("click", async function () {
-      if (!items.length) return; run.disabled = true; msg.textContent = "Saving…";
+      if (!items.length) return; run.disabled = true; msg.textContent = T("Saving…");
       try {
         var doc = await PDFLib.PDFDocument.load(bytes), dpages = doc.getPages();
         for (var k = 0; k < items.length; k++) {
@@ -206,7 +206,7 @@
         var res = await doc.save();
         result($("pp-out"), new Blob([res], { type: "application/pdf" }), base(file.name) + "-signed.pdf");
         msg.textContent = "";
-      } catch (err) { msg.textContent = "Couldn't save: " + err.message; }
+      } catch (err) { msg.textContent = T("Couldn't save: ") + err.message; }
       run.disabled = false;
     });
     form.addEventListener("change", function (e) { if (e.target.name === "sigmode") Array.prototype.forEach.call(form.querySelectorAll("[data-sig]"), function (el) { el.hidden = el.getAttribute("data-sig") !== form.elements.sigmode.value; }); });

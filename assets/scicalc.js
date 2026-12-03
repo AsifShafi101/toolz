@@ -48,7 +48,7 @@
       var v = comb();
       for (;;) {
         var t = peek();
-        if (t && t.t === "op" && (t.v === "*" || t.v === "/")) { next(); var r = comb(); if (t.v === "/" && r === 0) throw new Error("Can't divide by zero"); v = t.v === "*" ? v * r : v / r; }
+        if (t && t.t === "op" && (t.v === "*" || t.v === "/")) { next(); var r = comb(); if (t.v === "/" && r === 0) throw new Error(T("Can't divide by zero")); v = t.v === "*" ? v * r : v / r; }
         else if (isStart(t)) { v = v * comb(); } // implicit multiplication: 2π, 3(4), 2sin30
         else break;
       }
@@ -81,9 +81,9 @@
     }
     function primary() {
       var t = next();
-      if (!t) throw new Error("The expression isn't finished");
+      if (!t) throw new Error(T("The expression isn't finished"));
       if (t.t === "num") return t.v;
-      if (t.t === "const") { if (t.v === "pi") return Math.PI; if (t.v === "e") return Math.E; if (t.v === "Ans") return env.ans || 0; if (t.v === "x") { if (env.x === undefined) throw new Error("Use x only in the table of values"); return env.x; } }
+      if (t.t === "const") { if (t.v === "pi") return Math.PI; if (t.v === "e") return Math.E; if (t.v === "Ans") return env.ans || 0; if (t.v === "x") { if (env.x === undefined) throw new Error(T("Use x only in the table of values")); return env.x; } }
       if (t.t === "(") { var v = expr(); if (peek() && peek().t === ")") next(); return v; } // missing ) at the end is allowed
       if (t.t === "fn") {
         var arg;
@@ -91,10 +91,10 @@
         else arg = power(); // sin30, √9
         return applyFn(t.v, arg, env);
       }
-      throw new Error("Something is missing before '" + t.v + "'");
+      throw new Error(T("Something is missing before '") + t.v + "'");
     }
     var v = expr();
-    if (p < tokens.length) throw new Error("Check the brackets near '" + tokens[p].v + "'");
+    if (p < tokens.length) throw new Error(T("Check the brackets near '") + tokens[p].v + "'");
     return v;
   }
   function toRad(v, mode) { return mode === "deg" ? v * Math.PI / 180 : mode === "grad" ? v * Math.PI / 200 : v; }
@@ -113,24 +113,24 @@
       case "asinh": return Math.asinh(a); case "acosh": return Math.acosh(a); case "atanh": return Math.atanh(a);
       case "log": if (a <= 0) throw new Error("log needs a positive number"); return Math.log10(a);
       case "ln": if (a <= 0) throw new Error("ln needs a positive number"); return Math.log(a);
-      case "sqrt": if (a < 0) throw new Error("Can't take the square root of a negative number"); return Math.sqrt(a);
+      case "sqrt": if (a < 0) throw new Error(T("Can't take the square root of a negative number")); return Math.sqrt(a);
       case "cbrt": return Math.cbrt(a);
       case "abs": return Math.abs(a); case "exp": return Math.exp(a);
       case "round": return Math.round(a); case "floor": return Math.floor(a); case "ceil": return Math.ceil(a);
     }
-    throw new Error("Unknown function " + f);
+    throw new Error(T("Unknown function ") + f);
   }
   function fact(n) {
     if (n < 0 || Math.abs(n - Math.round(n)) > 1e-9) throw new Error("x! needs a whole number of 0 or more");
-    n = Math.round(n); if (n > 170) throw new Error("That factorial is too large");
+    n = Math.round(n); if (n > 170) throw new Error(T("That factorial is too large"));
     var r = 1; for (var i = 2; i <= n; i++) r *= i; return r;
   }
   function nPr(n, r) { if (r > n || r < 0 || n % 1 || r % 1) throw new Error("nPr needs whole numbers with r ≤ n"); var v = 1; for (var i = 0; i < r; i++) v *= n - i; return v; }
   function nCr(n, r) { if (r > n || r < 0 || n % 1 || r % 1) throw new Error("nCr needs whole numbers with r ≤ n"); r = Math.min(r, n - r); var v = 1; for (var i = 1; i <= r; i++) v = v * (n - r + i) / i; return Math.round(v); }
   function evaluate(expr, env) {
-    env = env || {}; var toks = tokenize(expr); if (!toks.length) throw new Error("Type a calculation");
+    env = env || {}; var toks = tokenize(expr); if (!toks.length) throw new Error(T("Type a calculation"));
     var v = parse(toks, env);
-    if (!isFinite(v)) throw new Error(isNaN(v) ? "That isn't a real number" : "The answer is too large");
+    if (!isFinite(v)) throw new Error(isNaN(v) ? T("That isn't a real number") : T("The answer is too large"));
     return v;
   }
   /* Number formatting like a calculator: 10 significant digits, ×10^n for very large/small values */
@@ -228,10 +228,10 @@
         case "AC": input.value = ""; state.lastVal = null; out.textContent = "0"; alt.textContent = ""; err.textContent = ""; input.focus(); return;
         case "DEL": var s = input.selectionStart, en = input.selectionEnd; if (s !== en) { input.value = input.value.slice(0, s) + input.value.slice(en); input.setSelectionRange(s, s); } else if (s > 0) { input.value = input.value.slice(0, s - 1) + input.value.slice(s); input.setSelectionRange(s - 1, s - 1); } state.lastVal = null; live(); input.focus(); return;
         case "SD": if (state.forms && state.lastVal !== null) { state.form = (state.form + 1) % state.forms.length; renderForm(); } return;
-        case "M+": case "M-": try { var v = state.lastVal !== null ? state.lastVal : evaluate(input.value, { mode: state.mode, ans: state.ans }); state.mem += k === "M+" ? v : -v; save(); $("sci-mem").hidden = state.mem === 0; err.textContent = "Memory: " + fmt(state.mem); } catch (e2) { err.textContent = e2.message; } return;
+        case "M+": case "M-": try { var v = state.lastVal !== null ? state.lastVal : evaluate(input.value, { mode: state.mode, ans: state.ans }); state.mem += k === "M+" ? v : -v; save(); $("sci-mem").hidden = state.mem === 0; err.textContent = T("Memory: ") + fmt(state.mem); } catch (e2) { err.textContent = e2.message; } return;
         case "MR": insert("(" + fmt(state.mem).replace("×10^", "E") + ")"); return;
-        case "MC": state.mem = 0; save(); $("sci-mem").hidden = true; err.textContent = "Memory cleared"; return;
-        case "copy": try { navigator.clipboard.writeText(out.textContent); err.textContent = "Copied " + out.textContent; } catch (e3) { /* ignore */ } return;
+        case "MC": state.mem = 0; save(); $("sci-mem").hidden = true; err.textContent = T("Memory cleared"); return;
+        case "copy": try { navigator.clipboard.writeText(out.textContent); err.textContent = T("Copied ") + out.textContent; } catch (e3) { /* ignore */ } return;
         default: insert(k);
       }
     });
@@ -320,10 +320,10 @@
 
   /* ================= Fraction calculator (exact, BigInt) ================= */
   function bgcd(a, b) { a = a < 0n ? -a : a; b = b < 0n ? -b : b; while (b) { var t = b; b = a % b; a = t; } return a; }
-  function R(n, d) { n = BigInt(n); d = BigInt(d === undefined ? 1 : d); if (d === 0n) throw new Error("Can't divide by zero"); if (d < 0n) { n = -n; d = -d; } var g = bgcd(n, d) || 1n; return { n: n / g, d: d / g }; }
+  function R(n, d) { n = BigInt(n); d = BigInt(d === undefined ? 1 : d); if (d === 0n) throw new Error(T("Can't divide by zero")); if (d < 0n) { n = -n; d = -d; } var g = bgcd(n, d) || 1n; return { n: n / g, d: d / g }; }
   var Q = {
     add: function (a, b) { return R(a.n * b.d + b.n * a.d, a.d * b.d); }, sub: function (a, b) { return R(a.n * b.d - b.n * a.d, a.d * b.d); },
-    mul: function (a, b) { return R(a.n * b.n, a.d * b.d); }, div: function (a, b) { if (b.n === 0n) throw new Error("Can't divide by zero"); return R(a.n * b.d, a.d * b.n); },
+    mul: function (a, b) { return R(a.n * b.n, a.d * b.d); }, div: function (a, b) { if (b.n === 0n) throw new Error(T("Can't divide by zero")); return R(a.n * b.d, a.d * b.n); },
     pow: function (a, e) { if (e.d !== 1n) throw new Error("Powers must be whole numbers in the fraction calculator"); var k = e.n, neg = k < 0n; if (neg) k = -k; if (k > 64n) throw new Error("That power is too large"); var r = R(1); for (var i = 0n; i < k; i++) r = Q.mul(r, a); return neg ? Q.div(R(1), r) : r; }
   };
   function decToR(s) { var m = /^(\d*)\.?(\d*)$/.exec(s); var whole = m[1] || "0", frac = m[2] || ""; return R(BigInt(whole + frac), 10n ** BigInt(frac.length)); }

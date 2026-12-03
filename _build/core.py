@@ -411,10 +411,10 @@ def ads_head(path):
     return tag
 
 
-I18N_CATS = [("pdf", ["merge-pdf", "compress-pdf", "split-pdf", "pdf-to-word", "word-to-pdf", "jpg-to-pdf", "pdf-to-jpg", "rotate-pdf"]),
-             ("images", ["background-remover", "image-to-text", "image-compressor", "image-resizer", "image-cropper", "png-to-jpg"]),
-             ("maths", ["age-calculator", "hijri-date-converter", "percentage-calculator", "unit-converter", "bmi-calculator"]),
-             ("more", ["qr-code-generator", "word-counter", "password-generator", "wheel-spinner"])]
+I18N_CATS = [("pdf", ["merge-pdf", "compress-pdf", "split-pdf", "pdf-to-word", "word-to-pdf", "sign-pdf", "jpg-to-pdf", "pdf-to-jpg", "rotate-pdf"]),
+             ("images", ["background-remover", "image-to-text", "image-compressor", "image-resizer", "image-cropper", "image-converter", "jpg-to-png", "png-to-jpg"]),
+             ("maths", ["scientific-calculator", "age-calculator", "hijri-date-converter", "percentage-calculator", "unit-converter", "bmi-calculator"]),
+             ("more", ["qr-code-generator", "wifi-qr-code-generator", "word-counter", "password-generator", "wheel-spinner"])]
 
 
 def foot_localized(tags):
