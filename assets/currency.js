@@ -4,7 +4,7 @@
   var API = "https://api.frankfurter.dev/v1/latest?base=EUR", KEY = "etb-fx-v1", MAX_AGE = 6 * 3600 * 1000;
   var POPULAR = ["GBP", "EUR", "USD", "AUD", "CAD", "JPY", "CHF", "CNY", "INR", "PLN", "SEK", "TRY", "AED"];
 
-  function names(code) { try { return new Intl.DisplayNames(["en-GB"], { type: "currency" }).of(code); } catch (e) { return code; } }
+  function names(code) { try { return new Intl.DisplayNames([window.LOC ? LOC().slice(0, 5) : "en-GB"], { type: "currency" }).of(code); } catch (e) { return code; } }
   function cached() { try { var c = JSON.parse(localStorage.getItem(KEY)); return c && c.rates ? c : null; } catch (e) { return null; } }
   function getRates() {
     var c = cached();
@@ -37,11 +37,11 @@
       data = d;
       var codes = Object.keys(d.rates).sort(function (a, b) { var pa = POPULAR.indexOf(a), pb = POPULAR.indexOf(b); return (pa < 0 ? 99 : pa) - (pb < 0 ? 99 : pb) || a.localeCompare(b); });
       var opts = codes.map(function (c) { return '<option value="' + c + '">' + c + " – " + names(c) + "</option>"; }).join("");
-      form.elements.from.innerHTML = opts; form.elements.to.innerHTML = opts; form.elements.from.value = "GBP"; form.elements.to.value = "EUR";
+      form.elements.from.innerHTML = opts; form.elements.to.innerHTML = opts; var pl = document.documentElement.lang || ""; form.elements.from.value = /^es/.test(pl) ? "EUR" : /^ar/.test(pl) ? "USD" : "GBP"; form.elements.to.value = /^es/.test(pl) ? "USD" : /^ar/.test(pl) ? "SAR" : "EUR"; if (!d.rates[form.elements.to.value]) form.elements.to.value = "EUR";
       var q = /[?&]from=([A-Z]{3}).*?[?&]?to=([A-Z]{3})/.exec(location.search); if (q && d.rates[q[1]] && d.rates[q[2]]) { form.elements.from.value = q[1]; form.elements.to.value = q[2]; }
-      info.textContent = "European Central Bank reference rates for " + new Date(d.date + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) + (d.stale ? " (offline; showing saved rates)" : "") + ". Updated every working day around 4pm CET.";
+      info.textContent = T("European Central Bank reference rates for {d}.", { d: new Date(d.date + "T12:00:00").toLocaleDateString(window.LOC ? LOC() : "en-GB", { day: "numeric", month: "long", year: "numeric" }) }) + (d.stale ? " " + T("(offline; showing saved rates)") : "") + " " + T("Updated every working day around 4pm CET.");
       upd();
-    }).catch(function () { out.innerHTML = '<p class="calc-empty">Couldn\'t load exchange rates right now. Please check your connection and try again.</p>'; });
+    }).catch(function () { out.innerHTML = '<p class="calc-empty">' + T("Couldn't load exchange rates right now. Please check your connection and try again.") + '</p>'; });
     form.addEventListener("input", upd); form.addEventListener("change", upd);
     document.getElementById("fx-swap").addEventListener("click", function () { var t = form.elements.from.value; form.elements.from.value = form.elements.to.value; form.elements.to.value = t; upd(); });
     form.addEventListener("submit", function (e) { e.preventDefault(); });

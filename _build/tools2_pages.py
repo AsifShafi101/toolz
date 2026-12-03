@@ -221,7 +221,7 @@ tool_page("unit-converter", "Unit Converter – Metric & Imperial (UK) | etoolbo
   <div class="gen">
     <form class="panel" data-units novalidate>
       <label for="cat">Type</label>
-      <select id="cat" name="cat"><option value="length">Length</option><option value="weight">Weight</option><option value="volume">Volume</option><option value="temperature">Temperature</option><option value="area">Area</option><option value="speed">Speed</option><option value="data">Data</option><option value="fuel">Fuel economy</option></select>
+      <select id="cat" name="cat"><option value="length">Length</option><option value="weight">Weight</option><option value="volume">Volume</option><option value="temperature">Temperature</option><option value="area">Area</option><option value="speed">Speed</option><option value="time">Time</option><option value="data">Data</option><option value="fuel">Fuel economy</option></select>
       <label for="value">Value</label><input type="text" id="value" name="value" inputmode="decimal" value="1">
       <div class="row"><div><label for="from">From</label><select id="from" name="from"></select></div><div><label for="to">To</label><select id="to" name="to"></select></div></div>
       <button type="button" class="btn secondary small" id="swap" style="margin-top:10px">⇅ Swap</button>

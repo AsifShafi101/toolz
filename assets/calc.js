@@ -102,7 +102,7 @@
     "2028-01-03","2028-04-14","2028-04-17","2028-05-01","2028-05-29","2028-08-28","2028-12-25","2028-12-26"];
   function d(s) { var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s || ""); return m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])) : null; }
   function iso(dt) { return dt.toISOString().slice(0, 10); }
-  function longDate(dt) { return dt.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }); }
+  function longDate(dt) { return dt.toLocaleDateString(window.LOC ? LOC() : "en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }); }
   var DAY = 86400000;
   function ymd(a, b) { // whole years, months, days from a to b (a <= b)
     var y = b.getUTCFullYear() - a.getUTCFullYear(), m = b.getUTCMonth() - a.getUTCMonth(), dd = b.getUTCDate() - a.getUTCDate();
@@ -194,30 +194,31 @@
                raw: { years: a[0], months: a[1], days: a[2], totalDays: days } };
     },
     datediff: function (v) {
+      var uk = !/^(es|ar)/.test(document.documentElement.lang || ""); // UK bank holidays only make sense on the English page
       if (v.mode === "add") {
-        var s = d(v.start), n = Math.round(num(v.n)); if (!s) return { error: "Enter a start date." }; if (isNaN(n)) return { error: "Enter a number of days." };
+        var s = d(v.start), n = Math.round(num(v.n)); if (!s) return { error: T("Enter a start date.") }; if (isNaN(n)) return { error: T("Enter a number of days.") };
         var res;
         if (v.unit === "workdays") {
           res = new Date(s); var step = n < 0 ? -1 : 1, left = Math.abs(n);
-          while (left > 0) { res = new Date(res.getTime() + step * DAY); var wd = res.getUTCDay(); if (wd && wd !== 6 && BH_EW.indexOf(iso(res)) < 0) left--; }
+          while (left > 0) { res = new Date(res.getTime() + step * DAY); var wd = res.getUTCDay(); if (wd && wd !== 6 && (!uk || BH_EW.indexOf(iso(res)) < 0)) left--; }
         } else if (v.unit === "weeks") res = new Date(s.getTime() + n * 7 * DAY);
         else if (v.unit === "months") { res = new Date(Date.UTC(s.getUTCFullYear(), s.getUTCMonth() + n, 1)); var last = new Date(Date.UTC(res.getUTCFullYear(), res.getUTCMonth() + 1, 0)).getUTCDate(); res.setUTCDate(Math.min(s.getUTCDate(), last)); }
         else res = new Date(s.getTime() + n * DAY);
-        return { rows: [["Result", longDate(res), true]], raw: { date: iso(res) } };
+        return { rows: [[T("Result"), longDate(res), true]], raw: { date: iso(res) } };
       }
       var a = d(v.start), b = d(v.end);
-      if (!a || !b) return { error: "Enter both dates." };
+      if (!a || !b) return { error: T("Enter both dates.") };
       var swap = a > b; if (swap) { var t = a; a = b; b = t; }
       var total = Math.round((b - a) / DAY) + (v.inclusive === "yes" ? 1 : 0), work = 0, hol = 0;
       for (var x = a.getTime(), endT = b.getTime() + (v.inclusive === "yes" ? DAY : 0); x < endT; x += DAY) {
         var dt = new Date(x), w = dt.getUTCDay();
-        if (w && w !== 6) { if (BH_EW.indexOf(iso(dt)) >= 0) hol++; else work++; }
+        if (w && w !== 6) { if (uk && BH_EW.indexOf(iso(dt)) >= 0) hol++; else work++; }
       }
-      var y = ymd(a, b);
-      return { rows: [["Days between", total.toLocaleString("en-GB") + " days", true], ["Weeks and days", plural(Math.floor(total / 7), "week") + ", " + plural(total % 7, "day")],
-                      ["Years, months, days", plural(y[0], "year") + ", " + plural(y[1], "month") + ", " + plural(y[2], "day")],
-                      ["Working days (Mon–Fri, excl. bank holidays)", work.toLocaleString("en-GB")], ["Bank holidays in range (England & Wales)", hol]],
-               raw: { days: total, workdays: work, holidays: hol } };
+      var y = ymd(a, b), rows = [[T("Days between"), TP(total, "day"), true], [T("Weeks and days"), TP(Math.floor(total / 7), "week") + T(", ") + TP(total % 7, "day")],
+                      [T("Years, months, days"), TP(y[0], "year") + T(", ") + TP(y[1], "month") + T(", ") + TP(y[2], "day")]];
+      if (uk) rows.push(["Working days (Mon–Fri, excl. bank holidays)", NF(work)], ["Bank holidays in range (England & Wales)", hol]);
+      else rows.push([T("Working days (Mon–Fri)"), NF(work)]);
+      return { rows: rows, raw: { days: total, workdays: work, holidays: hol } };
     }
   };
 

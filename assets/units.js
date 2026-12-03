@@ -10,6 +10,7 @@
     area: { base: "m2", units: [["cm2", "Square centimetres", 1e-4], ["m2", "Square metres", 1], ["ha", "Hectares", 10000], ["km2", "Square kilometres", 1e6], ["in2", "Square inches", 0.00064516], ["ft2", "Square feet", 0.09290304], ["yd2", "Square yards", 0.83612736], ["acre", "Acres", 4046.8564224], ["mi2", "Square miles", 2589988.110336]] },
     speed: { base: "ms", units: [["ms", "Metres per second", 1], ["kmh", "Kilometres per hour", 1 / 3.6], ["mph", "Miles per hour", 0.44704], ["kn", "Knots", 1852 / 3600]] },
     data: { base: "B", units: [["b", "Bits", 0.125], ["B", "Bytes", 1], ["KB", "Kilobytes (1000)", 1e3], ["MB", "Megabytes (1000)", 1e6], ["GB", "Gigabytes (1000)", 1e9], ["TB", "Terabytes (1000)", 1e12], ["KiB", "Kibibytes (1024)", 1024], ["MiB", "Mebibytes (1024²)", 1048576], ["GiB", "Gibibytes (1024³)", 1073741824]] },
+    time: { base: "s", units: [["ms", "Milliseconds", 0.001], ["s", "Seconds", 1], ["min", "Minutes", 60], ["h", "Hours", 3600], ["d", "Days", 86400], ["wk", "Weeks", 604800], ["mo", "Months (average)", 2629746], ["yr", "Years (365.25 days)", 31557600]] },
     fuel: { base: "mpg", units: [["mpg", "Miles per gallon (UK)"], ["usmpg", "Miles per gallon (US)"], ["l100", "Litres per 100 km"], ["kml", "Kilometres per litre"]] }
   };
 
@@ -42,7 +43,7 @@
     return parseFloat(n.toPrecision(10)).toLocaleString(window.LOC ? LOC() : "en-GB", { maximumFractionDigits: 8 });
   }
 
-  var DEFAULTS = { length: ["cm", "in"], weight: ["kg", "lb"], volume: ["l", "pt"], temperature: ["c", "f"], area: ["m2", "ft2"], speed: ["kmh", "mph"], data: ["MB", "GB"], fuel: ["mpg", "l100"] };
+  var DEFAULTS = { time: ["h", "min"], length: ["cm", "in"], weight: ["kg", "lb"], volume: ["l", "pt"], temperature: ["c", "f"], area: ["m2", "ft2"], speed: ["kmh", "mph"], data: ["MB", "GB"], fuel: ["mpg", "l100"] };
 
   function init(form) {
     var cat = form.elements.cat, from = form.elements.from, to = form.elements.to, val = form.elements.value, out = document.getElementById("unit-out"), table = document.getElementById("unit-table");

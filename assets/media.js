@@ -43,9 +43,9 @@
   /* ---------- Text to speech ---------- */
   function initTts(form) {
     var synth = window.speechSynthesis, sel = form.elements.voice, msg = document.getElementById("tts-msg");
-    if (!synth) { msg.textContent = "Sorry, your browser doesn't support text to speech. Try Chrome, Edge or Safari."; form.querySelector("#tts-play").disabled = true; return; }
+    if (!synth) { msg.textContent = T("Sorry, your browser doesn't support text to speech. Try Chrome, Edge or Safari."); form.querySelector("#tts-play").disabled = true; return; }
     function voices() {
-      var vs = synth.getVoices().slice().sort(function (a, b) { var s = function (v) { return (/en-GB/i.test(v.lang) ? 0 : /^en/i.test(v.lang) ? 1 : 2); }; return s(a) - s(b) || a.name.localeCompare(b.name); });
+      var vs = synth.getVoices().slice().sort(function (a, b) { var pl = (document.documentElement.lang || "en").slice(0, 2), s = function (v) { return pl !== "en" ? (new RegExp("^" + pl, "i").test(v.lang) ? 0 : 2) : (/en-GB/i.test(v.lang) ? 0 : /^en/i.test(v.lang) ? 1 : 2); }; return s(a) - s(b) || a.name.localeCompare(b.name); });
       if (!vs.length) return;
       var cur = sel.value;
       sel.innerHTML = vs.map(function (v) { return '<option value="' + v.name.replace(/"/g, "&quot;") + '">' + v.name + " (" + v.lang + ")</option>"; }).join("");
@@ -55,14 +55,14 @@
     function upd() { document.getElementById("rate-val").textContent = (+form.elements.rate.value).toFixed(1) + "×"; document.getElementById("pitch-val").textContent = (+form.elements.pitch.value).toFixed(1); }
     form.addEventListener("input", upd); upd();
     document.getElementById("tts-play").addEventListener("click", function () {
-      var text = form.elements.text.value.trim(); if (!text) { msg.textContent = "Type or paste some text first."; return; }
+      var text = form.elements.text.value.trim(); if (!text) { msg.textContent = T("Type or paste some text first."); return; }
       if (synth.paused) { synth.resume(); return; }
       synth.cancel();
       var u = new SpeechSynthesisUtterance(text), v = synth.getVoices().filter(function (x) { return x.name === sel.value; })[0];
       if (v) { u.voice = v; u.lang = v.lang; }
       u.rate = +form.elements.rate.value; u.pitch = +form.elements.pitch.value;
-      u.onstart = function () { msg.textContent = "Speaking…"; }; u.onend = function () { msg.textContent = ""; };
-      u.onerror = function (e) { if (e.error !== "interrupted" && e.error !== "canceled") msg.textContent = "Couldn't play: " + e.error; };
+      u.onstart = function () { msg.textContent = T("Speaking…"); }; u.onend = function () { msg.textContent = ""; };
+      u.onerror = function (e) { if (e.error !== "interrupted" && e.error !== "canceled") msg.textContent = T("Couldn't play: ") + e.error; };
       synth.speak(u);
     });
     document.getElementById("tts-pause").addEventListener("click", function () { if (synth.speaking) synth.pause(); });
@@ -72,8 +72,9 @@
 
   /* ---------- Speech to text ---------- */
   function initStt(form) {
+    var pl = document.documentElement.lang || ""; if (/^es/.test(pl)) form.elements.lang.value = "es-ES"; else if (/^ar/.test(pl)) form.elements.lang.value = "ar-SA";
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition, out = form.elements.transcript, msg = document.getElementById("stt-msg"), btn = document.getElementById("stt-start"), rec = null, on = false, base = "";
-    if (!SR) { msg.textContent = "Your browser doesn't support speech recognition. Please use Chrome, Edge or Safari."; btn.disabled = true; return; }
+    if (!SR) { msg.textContent = T("Your browser doesn't support speech recognition. Please use Chrome, Edge or Safari."); btn.disabled = true; return; }
     function stop() { on = false; btn.textContent = "🎤 Start dictating"; btn.classList.remove("rec"); if (rec) try { rec.stop(); } catch (e) {} }
     btn.addEventListener("click", function () {
       if (on) { stop(); return; }
@@ -85,11 +86,11 @@
         if (fin) { base += fin.trim() + (form.elements.punct.checked ? ". " : " "); }
         out.value = base + interim;
       };
-      rec.onerror = function (e) { msg.textContent = e.error === "not-allowed" ? "Microphone access was blocked. Allow it in your browser's address bar and try again." : e.error === "no-speech" ? "We didn't hear anything. Try again." : "Error: " + e.error; stop(); };
+      rec.onerror = function (e) { msg.textContent = e.error === "not-allowed" ? T("Microphone access was blocked. Allow it in your browser's address bar and try again.") : e.error === "no-speech" ? T("We didn't hear anything. Try again.") : T("Error: ") + e.error; stop(); };
       rec.onend = function () { if (on) try { rec.start(); } catch (e) { stop(); } };
-      try { rec.start(); on = true; btn.textContent = "■ Stop"; btn.classList.add("rec"); msg.textContent = "Listening… speak now."; } catch (e) { msg.textContent = "Couldn't start the microphone."; }
+      try { rec.start(); on = true; btn.textContent = "■ Stop"; btn.classList.add("rec"); msg.textContent = T("Listening… speak now."); } catch (e) { msg.textContent = T("Couldn't start the microphone."); }
     });
-    document.getElementById("stt-copy").addEventListener("click", function (e) { navigator.clipboard.writeText(out.value).then(function () { e.target.textContent = "Copied ✓"; setTimeout(function () { e.target.textContent = "Copy"; }, 1200); }); });
+    document.getElementById("stt-copy").addEventListener("click", function (e) { navigator.clipboard.writeText(out.value).then(function () { e.target.textContent = T("Copied ✓"); setTimeout(function () { e.target.textContent = T("Copy"); }, 1200); }); });
     document.getElementById("stt-dl").addEventListener("click", function () { var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([out.value], { type: "text/plain" })); a.download = "transcript.txt"; a.click(); });
     document.getElementById("stt-clear").addEventListener("click", function () { out.value = ""; base = ""; });
     form.addEventListener("submit", function (e) { e.preventDefault(); });

@@ -121,6 +121,8 @@
   Cache-Control: public, max-age=31536000, immutable
 /assets/text.js
   Cache-Control: public, max-age=31536000, immutable
+/assets/textclean.js
+  Cache-Control: public, max-age=31536000, immutable
 /assets/texttools.js
   Cache-Control: public, max-age=31536000, immutable
 /assets/timers.js
