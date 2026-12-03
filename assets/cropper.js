@@ -91,16 +91,16 @@
     });
 
     function load(file) {
-      if (!file || !/^image\//.test(file.type)) { msg.textContent = "Please choose an image (JPG, PNG, WebP or GIF)."; return; }
+      if (!file || !/^image\//.test(file.type)) { msg.textContent = T("Please choose an image (JPG, PNG, WebP or GIF)."); return; }
       name = file.name.replace(/\.[^.]+$/, "") || "image";
       var url = URL.createObjectURL(file), img = new Image();
       img.onload = function () {
         base = document.createElement("canvas"); base.width = img.naturalWidth; base.height = img.naturalHeight; base.getContext("2d").drawImage(img, 0, 0); URL.revokeObjectURL(url);
         rot = 0; flipH = flipV = false; document.getElementById("cr-work").hidden = false;
         if (!E.fmt.value) E.fmt.value = /png|webp|gif/.test(file.type) ? "image/png" : "image/jpeg";
-        rebuild(); form.setAttribute("data-ready", "1"); msg.textContent = "Drag the box or its corners. Drag outside the box to draw a new one.";
+        rebuild(); form.setAttribute("data-ready", "1"); msg.textContent = T("Drag the box or its corners. Drag outside the box to draw a new one.");
       };
-      img.onerror = function () { msg.textContent = "This image couldn't be opened."; };
+      img.onerror = function () { msg.textContent = T("This image couldn't be opened."); };
       img.src = url;
     }
     form.addEventListener("change", function (e) {
@@ -120,7 +120,7 @@
       c.toBlob(function (b) {
         var a = document.createElement("a"), u = URL.createObjectURL(b); a.href = u; a.download = name + "-cropped." + ({ "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" })[fmt];
         document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
-        msg.textContent = "Saved " + c.width + " × " + c.height + " px."; form.setAttribute("data-saved", c.width + "x" + c.height);
+        msg.textContent = T("Saved {w} × {h} px.", { w: c.width, h: c.height }); form.setAttribute("data-saved", c.width + "x" + c.height);
       }, fmt, 0.92);
     });
     window.addEventListener("resize", draw);

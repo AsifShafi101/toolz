@@ -39,7 +39,7 @@
     if (!isFinite(n)) return "–";
     var a = Math.abs(n);
     if (a !== 0 && (a < 1e-6 || a >= 1e15)) return n.toExponential(6).replace(/\.?0+e/, "e");
-    return parseFloat(n.toPrecision(10)).toLocaleString("en-GB", { maximumFractionDigits: 8 });
+    return parseFloat(n.toPrecision(10)).toLocaleString(window.LOC ? LOC() : "en-GB", { maximumFractionDigits: 8 });
   }
 
   var DEFAULTS = { length: ["cm", "in"], weight: ["kg", "lb"], volume: ["l", "pt"], temperature: ["c", "f"], area: ["m2", "ft2"], speed: ["kmh", "mph"], data: ["MB", "GB"], fuel: ["mpg", "l100"] };
@@ -47,18 +47,19 @@
   function init(form) {
     var cat = form.elements.cat, from = form.elements.from, to = form.elements.to, val = form.elements.value, out = document.getElementById("unit-out"), table = document.getElementById("unit-table");
     function fill(keep) {
-      var opts = U[cat.value].units.map(function (u) { return '<option value="' + u[0] + '">' + u[1] + "</option>"; }).join("");
+      var opts = U[cat.value].units.map(function (u) { return '<option value="' + u[0] + '">' + T(u[1]) + "</option>"; }).join("");
       from.innerHTML = opts; to.innerHTML = opts;
       var d = DEFAULTS[cat.value]; from.value = keep && keep[0] && find(cat.value, keep[0]) ? keep[0] : d[0]; to.value = keep && keep[1] && find(cat.value, keep[1]) ? keep[1] : d[1];
     }
     function upd() {
-      var v = parseFloat(String(val.value).replace(/,/g, ""));
-      if (isNaN(v)) { out.innerHTML = '<p class="calc-empty">Enter a number to convert.</p>'; table.innerHTML = ""; out.removeAttribute("data-result"); return; }
-      var r = convert(cat.value, from.value, to.value, v), fu = find(cat.value, from.value)[1], tu = find(cat.value, to.value)[1];
-      out.innerHTML = '<div class="calc-row big"><span>' + fmt(v) + " " + fu.toLowerCase() + " =</span><strong>" + fmt(r) + " " + tu.toLowerCase() + "</strong></div>";
+      var t = String(val.value); if (/^es/.test(document.documentElement.lang || "") && /,/.test(t)) t = t.replace(/\./g, "").replace(",", ".");
+      var v = parseFloat(t.replace(/,/g, ""));
+      if (isNaN(v)) { out.innerHTML = '<p class="calc-empty">' + T("Enter a number to convert.") + '</p>'; table.innerHTML = ""; out.removeAttribute("data-result"); return; }
+      var r = convert(cat.value, from.value, to.value, v), fu = T(find(cat.value, from.value)[1]), tu = T(find(cat.value, to.value)[1]), en = !/^(es|ar)/.test(document.documentElement.lang || "");
+      out.innerHTML = '<div class="calc-row big"><span>' + fmt(v) + " " + (en ? fu.toLowerCase() : fu) + " =</span><strong>" + fmt(r) + " " + (en ? tu.toLowerCase() : tu) + "</strong></div>";
       out.setAttribute("data-result", JSON.stringify({ value: r }));
       table.innerHTML = U[cat.value].units.filter(function (u) { return u[0] !== from.value; }).map(function (u) {
-        return '<div class="calc-row"><span>' + u[1] + "</span><strong>" + fmt(convert(cat.value, from.value, u[0], v)) + "</strong></div>";
+        return '<div class="calc-row"><span>' + T(u[1]) + "</span><strong>" + fmt(convert(cat.value, from.value, u[0], v)) + "</strong></div>";
       }).join("");
     }
     // allow ?cat=weight deep links

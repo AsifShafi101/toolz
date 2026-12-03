@@ -87,11 +87,12 @@ tool_page("image-to-text", "Image to Text (OCR) – Extract Text from Screenshot
     f"""
   <div class="gen">
     <form class="panel" data-ocr novalidate>
-      {drop("ocr-input", "Choose an image, drop it here or press Ctrl+V", "PNG, JPG or WebP screenshots and photos · English text", "image/*")}
+      {drop("ocr-input", "Choose an image, drop it here or press Ctrl+V", "PNG, JPG or WebP screenshots and photos · never uploaded", "image/*")}
+      <label for="ocr-lang">Text language</label><select id="ocr-lang" name="lang"><option value="eng">English</option><option value="spa">Spanish (Español)</option><option value="ara">Arabic (العربية)</option><option value="ara+eng">Arabic + English</option></select>
       <p id="ocr-status" class="muted" role="status" style="margin-top:10px">The text reader (about 11 MB) downloads once, the first time you use it.</p>
       <img id="ocr-preview" class="ocr-preview" alt="Your image" hidden>
     </form>
-    <div class="panel"><label for="ocr-text" style="margin-top:0">Extracted text <span class="hint">(you can edit it)</span></label><textarea id="ocr-text" class="big-text"></textarea>
+    <div class="panel"><label for="ocr-text" style="margin-top:0">Extracted text <span class="hint">(you can edit it)</span></label><textarea id="ocr-text" class="big-text" dir="auto"></textarea>
       <div class="btn-row"><button type="button" class="btn small" id="ocr-copy">Copy text</button><button type="button" class="btn secondary small" id="ocr-dl">Download .txt</button></div></div>
   </div>""",
     """<h2>Tips for accurate results</h2><ul><li>Screenshots work best, because the text is perfectly sharp.</li><li>For photos, fill the frame with the page, keep it flat and use good light.</li><li>Crop away anything that isn't text.</li></ul>""",

@@ -106,26 +106,29 @@
       if (worker && wLang === lang) return Promise.resolve(worker);
       var old = worker; worker = null; if (old) old.terminate();
       return Tesseract.createWorker(lang, 1, { workerPath: "/assets/vendor/ocr/worker.min.js", corePath: "/assets/vendor/ocr/", langPath: "/assets/vendor/ocr/", gzip: true,
-        logger: function (m) { if (m.status === "recognizing text") status.textContent = "Reading text… " + Math.round(m.progress * 100) + "%"; else if (/loading|initializ/.test(m.status)) status.textContent = "Loading the text reader (first time only)…"; } })
+        logger: function (m) { if (m.status === "recognizing text") status.textContent = T("Reading text… {n}%", { n: Math.round(m.progress * 100) }); else if (/loading|initializ/.test(m.status)) status.textContent = T("Loading the text reader (first time only)…"); } })
         .then(function (w) { worker = w; wLang = lang; return w; });
     }
+    var sel = form.elements.lang, last = null, pl = document.documentElement.lang || "";
+    if (sel) sel.value = /^ar/.test(pl) ? "ara+eng" : /^es/.test(pl) ? "spa" : "eng";
     function run(file) {
-      if (!file || !/^image\//.test(file.type)) { status.textContent = "Please choose an image (PNG, JPG, WebP) or paste a screenshot."; return; }
-      prev.src = URL.createObjectURL(file); prev.hidden = false; status.textContent = "Starting…"; out.value = "";
-      getWorker("eng").then(function (w) { return w.recognize(file); }).then(function (r) {
+      if (!file || !/^image\//.test(file.type)) { status.textContent = T("Please choose an image (PNG, JPG, WebP) or paste a screenshot."); return; }
+      last = file; prev.src = URL.createObjectURL(file); prev.hidden = false; status.textContent = T("Starting…"); out.value = "";
+      getWorker(sel ? sel.value : "eng").then(function (w) { return w.recognize(file); }).then(function (r) {
         out.value = r.data.text.replace(/\n{3,}/g, "\n\n").trim();
         var words = (out.value.match(/\S+/g) || []).length;
-        status.innerHTML = words ? "<b class=\"good\">Done.</b> " + words + " words found · confidence " + Math.round(r.data.confidence) + "%" : "No text found. Try a sharper, larger or better-lit image.";
+        status.innerHTML = words ? "<b class=\"good\">" + T("Done.") + "</b> " + T("{w} words found · confidence {c}%", { w: words, c: Math.round(r.data.confidence) }) : T("No text found. Try a sharper, larger or better-lit image.");
         form.setAttribute("data-done", "1");
-      }).catch(function (e) { status.textContent = "Sorry, the text reader couldn't start. Please refresh and try again."; });
+      }).catch(function (e) { status.textContent = T("Sorry, the text reader couldn't start. Please refresh and try again."); });
     }
+    if (sel) sel.addEventListener("change", function () { if (last) run(last); });
     var input = document.getElementById("ocr-input"), drop = document.getElementById("drop");
     input.addEventListener("change", function () { run(input.files[0]); input.value = ""; });
     ["dragenter", "dragover"].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add("over"); }); });
     ["dragleave", "drop"].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove("over"); }); });
     drop.addEventListener("drop", function (e) { run(e.dataTransfer.files[0]); });
     document.addEventListener("paste", function (e) { var it = Array.prototype.filter.call((e.clipboardData || {}).items || [], function (x) { return /^image\//.test(x.type); })[0]; if (it) { e.preventDefault(); run(it.getAsFile()); } });
-    document.getElementById("ocr-copy").addEventListener("click", function (e) { navigator.clipboard.writeText(out.value).then(function () { e.target.textContent = "Copied ✓"; setTimeout(function () { e.target.textContent = "Copy text"; }, 1200); }); });
+    document.getElementById("ocr-copy").addEventListener("click", function (e) { navigator.clipboard.writeText(out.value).then(function () { e.target.textContent = T("Copied ✓"); setTimeout(function () { e.target.textContent = T("Copy text"); }, 1200); }); });
     document.getElementById("ocr-dl").addEventListener("click", function () { dl(new Blob([out.value], { type: "text/plain" }), "extracted-text.txt"); });
     form.addEventListener("submit", function (e) { e.preventDefault(); });
   }

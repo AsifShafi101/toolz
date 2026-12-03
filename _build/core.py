@@ -411,9 +411,9 @@ def ads_head(path):
     return tag
 
 
-I18N_CATS = [("pdf", ["merge-pdf", "compress-pdf", "split-pdf", "jpg-to-pdf", "pdf-to-jpg"]),
-             ("images", ["background-remover", "image-compressor", "image-resizer", "png-to-jpg"]),
-             ("maths", ["age-calculator", "hijri-date-converter", "percentage-calculator", "bmi-calculator"]),
+I18N_CATS = [("pdf", ["merge-pdf", "compress-pdf", "split-pdf", "pdf-to-word", "word-to-pdf", "jpg-to-pdf", "pdf-to-jpg", "rotate-pdf"]),
+             ("images", ["background-remover", "image-to-text", "image-compressor", "image-resizer", "image-cropper", "png-to-jpg"]),
+             ("maths", ["age-calculator", "hijri-date-converter", "percentage-calculator", "unit-converter", "bmi-calculator"]),
              ("more", ["qr-code-generator", "word-counter", "password-generator", "wheel-spinner"])]
 
 
