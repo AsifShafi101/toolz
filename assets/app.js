@@ -260,6 +260,8 @@
   var LT = (window.ETB_I18N && window.ETB_I18N.tools) || {};
   var TOOLS = (window.ETB_TOOLS || []).map(function (t) { var o = { slug: t[0], icon: t[1], name: t[2], desc: t[3], cat: t[4], key: t[5], url: "/" + t[0] + "/", en: "" }, l = LT[t[0]]; if (l) { o.en = o.name + " " + o.desc; o.name = l[0]; o.desc = l[1]; o.url = l[2]; } return o; });
   if (window.ETB_I18N) TOOLS.sort(function (a, b) { return (LT[b.slug] ? 1 : 0) - (LT[a.slug] ? 1 : 0); });
+  // On Spanish and Arabic pages only offer tools that exist in that language (no English cards or search results)
+  if (window.ETB_I18N) TOOLS = TOOLS.filter(function (t) { return LT[t.slug]; });
   var BY = {}; TOOLS.forEach(function (t) { BY[t.slug] = t; });
 
   function initTheme() {

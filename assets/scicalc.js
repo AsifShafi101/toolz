@@ -211,7 +211,7 @@
       catch (e) { out.classList.add("preview"); }
     }
     function renderHist() {
-      hist.innerHTML = state.history.length ? state.history.map(function (h, i) { return '<li><button type="button" data-h="' + i + '"><span>' + esc(h.e) + '</span><strong>= ' + esc(h.r) + "</strong></button></li>"; }).join("") : '<li class="muted">Your calculations appear here.</li>';
+      hist.innerHTML = state.history.length ? state.history.map(function (h, i) { return '<li><button type="button" data-h="' + i + '"><span>' + esc(h.e) + '</span><strong>= ' + esc(h.r) + "</strong></button></li>"; }).join("") : '<li class="muted">' + T("Your calculations appear here.") + "</li>";
     }
     function setMode(m) { state.mode = m; root.querySelectorAll("[data-mode]").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-mode") === m ? "true" : "false"); }); $("sci-mode").textContent = m.toUpperCase(); save(); if (input.value) live(); }
     function setShift(on) { state.shift = on; root.classList.toggle("shifted", on); $("k-shift").setAttribute("aria-pressed", on ? "true" : "false"); }
