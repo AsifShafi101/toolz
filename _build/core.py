@@ -83,6 +83,8 @@ CATS = [
         ("compound-interest-calculator", "🌱", "Savings & compound interest", "See how your savings could grow."),
         ("discount-calculator", "🏷️", "Discount calculator", "Sale prices and percentage off."),
         ("percentage-calculator", "➗", "Percentage calculator", "Percentages of numbers, and percentage increases and decreases."),
+        ("zakat-calculator", "🌙", "Zakat calculator", "Zakat on cash, gold, silver and savings, with your choice of nisab."),
+        ("iva-calculator", "🇪🇸", "IVA calculator (Spain & Mexico)", "Add or remove Spanish IVA (21%, 10%, 4%) or Mexican IVA (16%, 8%)."),
         ("currency-converter", "💱", "Currency converter", "Convert pounds, euros, dollars and 30 currencies at today's ECB rates."),
     ]),
     ("qr", "QR code tools", "Menus, Wi-Fi, contact cards and more. Free codes never expire.", [
@@ -172,6 +174,7 @@ CATS = [
         ("digital-postcard-maker", "💌", "Digital postcard maker", "Send a free postcard from Paris, London, New York, Lahore and 23 more famous places, with your message."),
         ("age-calculator", "🎂", "Age calculator", "Exact age in years, months and days."),
         ("hijri-date-converter", "🌙", "Hijri date converter", "Islamic to Gregorian dates and back, Umm al-Qura calendar."),
+        ("dni-nie-validator", "🪪", "DNI & NIE validator", "Check a Spanish DNI or NIE, or find its letter."),
         ("days-between-dates", "📅", "Days between dates", "Count days and working days, or add days to a date."),
         ("unit-converter", "📏", "Unit converter", "Length, weight, volume, temperature and more."),
         ("bmi-calculator", "⚖️", "BMI calculator", "Body mass index with NHS categories, in metric or imperial."),
@@ -184,6 +187,10 @@ CATS = [
         ("webcam-mic-test", "🎥", "Webcam & mic test", "Check your camera, microphone and speakers before a call."),
         ("word-counter", "🔤", "Word counter", "Count words, characters and reading time."),
         ("case-converter", "🔠", "Case converter", "UPPER, lower, Title Case, Sentence case and more."),
+        ("number-to-words", "🔢", "Number to words", "Write numbers and amounts in words in English, Spanish or Arabic."),
+        ("arabic-keyboard-converter", "⌨️", "Arabic keyboard converter", "Fix text typed with the wrong keyboard layout, Arabic ⇄ English."),
+        ("remove-arabic-diacritics", "ـَ", "Remove Arabic diacritics", "Strip tashkeel (harakat) and tatweel from Arabic text."),
+        ("arabic-text-direction", "↔️", "Arabic text direction fixer", "Fix reversed or broken Arabic text, and add RTL marks."),
         ("remove-extra-spaces", "␣", "Remove extra spaces", "Clean up spaces, line breaks and invisible characters."),
         ("reverse-text", "🔁", "Reverse text", "Write text backwards or reverse words and lines."),
         ("lorem-ipsum-generator", "📃", "Lorem ipsum generator", "Placeholder text by paragraphs, sentences or words."),
@@ -201,7 +208,7 @@ TOOLS = [t for c in CATS for t in c[3]]
 CAT_OF = {t[0]: c for c in CATS for t in c[3]}
 
 ICONS = {
-    "invoice-generator": "receipt", "remove-extra-spaces": "remove-formatting", "reverse-text": "arrow-left-right", "html-formatter": "code-xml", "hijri-date-converter": "moon-star", "regex-tester": "regex", "base64-encode-decode": "binary", "url-encode-decode": "link", "uuid-generator": "fingerprint", "hash-generator": "hash", "unix-timestamp-converter": "clock", "csv-to-json": "sheet", "sql-formatter": "database", "cron-expression-generator": "calendar-clock", "css-gradient-generator": "blend", "crop-pdf": "crop", "redact-pdf": "eye-off", "fill-pdf-form": "text-cursor-input", "pdf-header-footer": "panel-top", "flatten-pdf": "layers", "extract-images-from-pdf": "images", "n-up-pdf": "layout-grid", "pdf-booklet-maker": "book-open-text", "audio-cutter": "scissors", "mp3-to-wav": "file-music", "add-text-to-image": "type", "meme-generator": "laugh", "photo-collage-maker": "layout-grid", "social-media-image-resizer": "scaling", "instagram-grid-splitter": "grid-3x3", "favicon-generator": "app-window", "svg-to-png": "file-image", "colour-palette-from-image": "palette", "lorem-ipsum-generator": "pilcrow", "find-and-replace-text": "replace", "sort-lines-remove-duplicates": "arrow-down-a-z", "slug-generator": "link-2", "text-diff-checker": "diff", "degree-classification-calculator": "award", "final-grade-calculator": "percent", "harvard-referencing-generator": "book-open", "calorie-calculator": "flame", "body-fat-calculator": "activity", "ideal-weight-calculator": "scale", "stamp-duty-calculator": "house", "student-loan-repayment-calculator": "graduation-cap", "wheel-spinner": "disc-3", "random-name-picker": "users", "coin-flip": "coins", "dice-roller": "dice-5", "working-days-calculator": "briefcase", "countdown-timer": "hourglass", "stopwatch": "timer", "pomodoro-timer": "alarm-clock", "passport-photo-maker": "id-card", "image-cropper": "crop", "circle-crop-image": "circle-user", "delete-pdf-pages": "file-minus", "extract-pdf-pages": "file-output", "reorder-pdf-pages": "list-ordered", "pdf-to-text": "file-text", "ocr-pdf": "scan-text", "pregnancy-due-date-calculator": "baby", "ovulation-calculator": "calendar-heart", "shipping-label-maker": "package", "quote-generator": "file-pen-line", "email-signature-generator": "mail", "barcode-generator": "barcode",
+    "invoice-generator": "receipt", "zakat-calculator": "hand-coins", "iva-calculator": "receipt-euro", "number-to-words": "spell-check", "arabic-keyboard-converter": "keyboard", "remove-arabic-diacritics": "eraser", "arabic-text-direction": "pilcrow-right", "dni-nie-validator": "id-card", "remove-extra-spaces": "remove-formatting", "reverse-text": "arrow-left-right", "html-formatter": "code-xml", "hijri-date-converter": "moon-star", "regex-tester": "regex", "base64-encode-decode": "binary", "url-encode-decode": "link", "uuid-generator": "fingerprint", "hash-generator": "hash", "unix-timestamp-converter": "clock", "csv-to-json": "sheet", "sql-formatter": "database", "cron-expression-generator": "calendar-clock", "css-gradient-generator": "blend", "crop-pdf": "crop", "redact-pdf": "eye-off", "fill-pdf-form": "text-cursor-input", "pdf-header-footer": "panel-top", "flatten-pdf": "layers", "extract-images-from-pdf": "images", "n-up-pdf": "layout-grid", "pdf-booklet-maker": "book-open-text", "audio-cutter": "scissors", "mp3-to-wav": "file-music", "add-text-to-image": "type", "meme-generator": "laugh", "photo-collage-maker": "layout-grid", "social-media-image-resizer": "scaling", "instagram-grid-splitter": "grid-3x3", "favicon-generator": "app-window", "svg-to-png": "file-image", "colour-palette-from-image": "palette", "lorem-ipsum-generator": "pilcrow", "find-and-replace-text": "replace", "sort-lines-remove-duplicates": "arrow-down-a-z", "slug-generator": "link-2", "text-diff-checker": "diff", "degree-classification-calculator": "award", "final-grade-calculator": "percent", "harvard-referencing-generator": "book-open", "calorie-calculator": "flame", "body-fat-calculator": "activity", "ideal-weight-calculator": "scale", "stamp-duty-calculator": "house", "student-loan-repayment-calculator": "graduation-cap", "wheel-spinner": "disc-3", "random-name-picker": "users", "coin-flip": "coins", "dice-roller": "dice-5", "working-days-calculator": "briefcase", "countdown-timer": "hourglass", "stopwatch": "timer", "pomodoro-timer": "alarm-clock", "passport-photo-maker": "id-card", "image-cropper": "crop", "circle-crop-image": "circle-user", "delete-pdf-pages": "file-minus", "extract-pdf-pages": "file-output", "reorder-pdf-pages": "list-ordered", "pdf-to-text": "file-text", "ocr-pdf": "scan-text", "pregnancy-due-date-calculator": "baby", "ovulation-calculator": "calendar-heart", "shipping-label-maker": "package", "quote-generator": "file-pen-line", "email-signature-generator": "mail", "barcode-generator": "barcode",
     "merge-pdf": "files", "split-pdf": "scissors", "jpg-to-pdf": "file-image", "pdf-to-jpg": "image-down", "rotate-pdf": "rotate-cw",
     "add-page-numbers-to-pdf": "list-ordered", "compress-pdf": "file-down", "add-watermark-to-pdf": "stamp", "pdf-to-word": "file-type",
     "word-to-pdf": "file-output", "compare-documents": "git-compare", "image-to-text": "scan-text", "invoice-data-extractor": "file-spreadsheet",
@@ -309,17 +316,17 @@ def alternates(path):
     """{lang: path} for a page that exists in every language, else None."""
     if len(L10N) + 1 < len(LANG_LIST):
         return None
-    for s in [""] + list(L10N["es"]["slugs"]):
-        group = {c: lpath(s, c) for c, _ in LANG_LIST}
+    for s in [""] + list(dict.fromkeys(list(L10N["es"]["slugs"]) + list(L10N["ar"]["slugs"]))):
+        group = {c: lpath(s, c) for c, _ in LANG_LIST if c == "en" or not s or s in L10N[c]["slugs"]}
         if path in group.values():
-            return group
+            return group if len(group) > 1 else None
     return None
 
 
 def lang_menu(path):
     alts = alternates(path)
     items = "".join(
-        '<li><a href="' + (alts[c] if alts else lpath("", c)) + f'" hreflang="{c}" lang="{c}"' + (' dir="rtl"' if c == "ar" else "")
+        '<li><a href="' + (alts.get(c, lpath("", c)) if alts else lpath("", c)) + f'" hreflang="{c}" lang="{c}"' + (' dir="rtl"' if c == "ar" else "")
         + (' aria-current="true"' if c == LANG else "") + f">{n}</a></li>" for c, n in LANG_LIST)
     short = {"en": "EN", "es": "ES", "ar": "عربي"}[LANG]
     return (f'<details class="lang-menu"><summary title="{CH("lang")}" aria-label="{CH("lang")}: {dict(LANG_LIST)[LANG]}">{svg("globe")}<span>{short}</span></summary>'
@@ -416,14 +423,14 @@ def ads_head(path):
 
 I18N_CATS = [("pdf", ["merge-pdf", "compress-pdf", "split-pdf", "pdf-to-word", "word-to-pdf", "sign-pdf", "jpg-to-pdf", "pdf-to-jpg", "rotate-pdf"]),
              ("images", ["background-remover", "image-to-text", "image-compressor", "image-resizer", "image-cropper", "image-converter", "jpg-to-png", "png-to-jpg"]),
-             ("maths", ["scientific-calculator", "age-calculator", "hijri-date-converter", "percentage-calculator", "unit-converter", "days-between-dates", "currency-converter", "bmi-calculator"]),
-             ("more", ["qr-code-generator", "wifi-qr-code-generator", "word-counter", "case-converter", "remove-extra-spaces", "reverse-text", "text-to-speech", "speech-to-text", "password-generator", "wheel-spinner", "json-formatter", "html-formatter"])]
+             ("maths", ["scientific-calculator", "age-calculator", "hijri-date-converter", "percentage-calculator", "unit-converter", "days-between-dates", "currency-converter", "zakat-calculator", "iva-calculator", "loan-calculator", "mortgage-calculator", "bmi-calculator"]),
+             ("more", ["qr-code-generator", "wifi-qr-code-generator", "word-counter", "case-converter", "remove-extra-spaces", "reverse-text", "text-to-speech", "speech-to-text", "password-generator", "wheel-spinner", "json-formatter", "html-formatter", "number-to-words", "arabic-keyboard-converter", "remove-arabic-diacritics", "arabic-text-direction", "dni-nie-validator"])]
 
 
 def foot_localized(tags):
     loc = L10N[LANG]; c = loc["chrome"]; P = loc["pages"]
     cols = "".join(f'<div><h3><a href="{loc["home"]}#{k}">{loc["cats"][k][0]}</a></h3><ul>'
-                   + "".join(f'<li><a href="{lpath(s, LANG)}">{P[s]["name"]}</a></li>' for s in ss) + "</ul></div>" for k, ss in I18N_CATS)
+                   + "".join(f'<li><a href="{lpath(s, LANG)}">{P[s]["name"]}</a></li>' for s in ss if s in loc["slugs"]) + "</ul></div>" for k, ss in I18N_CATS)
     return f"""</main>
 <footer class="site-footer"><div class="wrap">
   <nav class="directory" aria-label="{c["dir"]}">{cols}</nav>

@@ -116,7 +116,7 @@ def l_homepage(lang):
             "inLanguage": loc["html"], "publisher": {"@id": SITE + "/#org"}}
     sections = "".join(
         f'<section id="{k}" class="cat" data-cat="{k}"><div class="cat-title"><span class="ti c-{ {"more": "everyday"}.get(k, k) }">{svg(CAT_ICON.get(k, "sparkles"))}</span>'
-        f'<div><h2>{loc["cats"][k][0]}</h2><p class="muted">{loc["cats"][k][1]}</p></div></div><div class="grid">{"".join(l_card(s, lang) for s in ss)}</div></section>'
+        f'<div><h2>{loc["cats"][k][0]}</h2><p class="muted">{loc["cats"][k][1]}</p></div></div><div class="grid">{"".join(l_card(s, lang) for s in ss if s in loc["slugs"])}</div></section>'
         for k, ss in I18N_CATS)
     pops = "".join(f'<a class="pop" href="{lpath(s, lang)}">{tool_icon(s)}<span>{loc["pages"][s]["name"]}</span></a>'
                    for s in ("merge-pdf", "compress-pdf", "jpg-to-pdf", "image-compressor", "qr-code-generator", "bmi-calculator"))

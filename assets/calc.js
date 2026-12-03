@@ -2,9 +2,10 @@
 (function () {
   "use strict";
 
-  function num(v) { var t = String(v == null ? "" : v); if (/^es/.test(document.documentElement.lang || "") && /,/.test(t)) t = t.replace(/\./g, "").replace(",", "."); var n = parseFloat(t.replace(/[£,\s%]/g, "")); return isFinite(n) ? n : NaN; }
+  function num(v) { var t = String(v == null ? "" : v); if (/^es/.test(document.documentElement.lang || "") && (/,/.test(t) || /^\s*\d{1,3}(\.\d{3})+\s*$/.test(t))) t = t.replace(/\./g, "").replace(",", "."); var n = parseFloat(t.replace(/[£,\s%]/g, "")); return isFinite(n) ? n : NaN; }
   function r2(n) { return Math.round((n + Number.EPSILON) * 100) / 100; }
-  function gbp(n) { return (n < 0 ? "−" : "") + "£" + Math.abs(r2(n)).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function gbp(n) { var l = document.documentElement.lang || "", v = Math.abs(r2(n)).toLocaleString(LOC(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return (n < 0 ? "−" : "") + (/^es/.test(l) ? v + " €" : /^ar/.test(l) ? v : "£" + v); }
   function pct(n) { return NF(Math.round(n * 100) / 100, { maximumFractionDigits: 2 }) + "%"; }
 
   var calcs = {
@@ -121,7 +122,7 @@
       if (isNaN(apr) || apr < 0) return { error: "Enter the APR." };
       if (!n || n < 1) return { error: "Enter the loan term." };
       var r = Math.pow(1 + apr / 100, 1 / 12) - 1, pay = payment(P, r, n), total = pay * n;
-      return { rows: [["Monthly payment", gbp(pay), true], ["Total to repay", gbp(total)], ["Total interest", gbp(total - P)], ["Number of payments", n]],
+      return { rows: [["Monthly payment", gbp(pay), true], ["Total to repay", gbp(total)], ["Total interest", gbp(total - P)], ["Number of payments", NF(n)]],
                raw: { monthly: r2(pay), total: r2(total) } };
     },
     mortgage: function (v) {
@@ -133,7 +134,7 @@
       var L = price - dep, n = Math.round(years * 12), r = rate / 100 / 12;
       var pay = v.mtype === "interest" ? L * r : payment(L, r, n), total = v.mtype === "interest" ? pay * n + L : pay * n;
       return { rows: [["Monthly payment", gbp(pay), true], ["Mortgage amount", gbp(L)], ["Loan to value (LTV)", pct(L / price * 100)],
-                      ["Total repaid over " + plural(years, "year"), gbp(total)], ["Total interest", gbp(total - L)]],
+                      [T("Total repaid over {n}", { n: TP(years, "year") }), gbp(total)], ["Total interest", gbp(total - L)]],
                raw: { monthly: r2(pay), loan: r2(L), ltv: r2(L / price * 100) } };
     },
     compound: function (v) {
@@ -286,9 +287,9 @@
         var p = el.getAttribute("data-show-when").split("="); el.hidden = p[1].split("|").indexOf(v[p[0]]) < 0;
       });
       var res = calcs[kind](v);
-      if (res.error) { out.innerHTML = '<p class="calc-empty">' + res.error + "</p>"; out.removeAttribute("data-result"); return; }
+      if (res.error) { out.innerHTML = '<p class="calc-empty">' + T(res.error) + "</p>"; out.removeAttribute("data-result"); return; }
       out.innerHTML = res.rows.map(function (r) {
-        return '<div class="calc-row' + (r[2] ? " big" : "") + '"><span>' + r[0] + "</span><strong>" + r[1] + "</strong></div>";
+        return '<div class="calc-row' + (r[2] ? " big" : "") + '"><span>' + T(r[0]) + "</span><strong>" + r[1] + "</strong></div>";
       }).join("");
       out.setAttribute("data-result", JSON.stringify(res.raw));
     }
