@@ -1375,3 +1375,17 @@ html[lang="ar"] .greet-h1 .h1-greet { font-weight: 700; }
 .words-out.warn { background: transparent; border-color: var(--line); }
 .dni-res { margin-top: 12px; padding: 14px; border-radius: 10px; border: 1px solid var(--line); font-weight: 600; }
 .dni-res.valid { border-color: #22c55e; background: rgba(34,197,94,.08); } .dni-res.wrong, .dni-res.format { border-color: #ef4444; background: rgba(239,68,68,.07); } .dni-res.letter { border-color: var(--tint-line); background: var(--tint); }
+/* Invoice preview in right-to-left (Arabic) */
+[dir=rtl] .doc .n, [dir=rtl] .doc .doc-facts, [dir=rtl] .doc.bold .doc-facts dd, [dir=rtl] .doc-totals .conv-note td { text-align: left; }
+[dir=rtl] .doc-items th, [dir=rtl] .doc.bold .doc-facts { text-align: right; }
+[dir=rtl] .doc .n { direction: ltr; unicode-bidi: isolate; }
+[dir=rtl] .doc-totals { margin-left: 0; margin-right: auto; }
+[dir=rtl] .doc, [dir=rtl] .doc * { letter-spacing: 0 !important; }
+[dir=rtl] .doc.bold .dh, [dir=rtl] .doc.bold .doc-title, [dir=rtl] .doc.bold .doc-facts dt, [dir=rtl] .doc.bold .doc-items th, [dir=rtl] .doc.bold .doc-totals .grand td, [dir=rtl] .doc.bold .b-thanks em, [dir=rtl] .doc.bold .b-thanks strong { font-family: inherit; font-weight: 800; font-style: normal; }
+[dir=rtl] .doc.bold .doc-title { font-size: 44px; line-height: 1.1; }
+[dir=rtl] .doc.bold .b-band { background: linear-gradient(270deg, var(--c1) 0 62%, var(--c2) 62% 100%); }
+[dir=rtl] .doc.bold .doc-totals .grand td:first-child { border-radius: 0 6px 6px 0; box-shadow: -2px 0 0 var(--c3); }
+[dir=rtl] .doc.bold .doc-totals .grand td:last-child { border-radius: 6px 0 0 6px; }
+[dir=rtl] .doc.bold .b-terms { border-left: 0; padding-left: 0; border-right: 1.5px solid var(--c1); padding-right: 10px; }
+[dir=rtl] .doc-powered { justify-content: flex-start; }
+[dir=rtl] .pro-tag { right: auto; left: -34px; }
