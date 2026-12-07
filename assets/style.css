@@ -1389,3 +1389,5 @@ html[lang="ar"] .greet-h1 .h1-greet { font-weight: 700; }
 [dir=rtl] .doc.bold .b-terms { border-left: 0; padding-left: 0; border-right: 1.5px solid var(--c1); padding-right: 10px; }
 [dir=rtl] .doc-powered { justify-content: flex-start; }
 [dir=rtl] .pro-tag { right: auto; left: -34px; }
+.table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.loan-grid th, .loan-grid td { white-space: nowrap; }

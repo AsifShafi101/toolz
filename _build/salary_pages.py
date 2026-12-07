@@ -53,6 +53,7 @@ def salary_page(n):
         (f"How much is {N} a month after tax?", f"About {money(r['net'] / 12, True)} a month in {SAL_YEAR}, with no pension or student loan, on a standard 1257L tax code in England, Wales or Northern Ireland."),
         (f"How much tax do I pay on {N}?", f"{money(r['tax'], True)} Income Tax and {money(r['ni'], True)} National Insurance a year. That's {eff:.1f}% of your salary in total."),
         (f"What if I pay into a pension or have a student loan?", f"With a 5% workplace pension you'd take home about {money(p5['net'] / 12)} a month. With a Plan 2 student loan it's about {money(p2['net'] / 12)}. Use the calculator for your exact mix."),
+        (f"How much is {short(n)} a year an hour?", f"{money(n / 1950, True)} an hour before tax, based on 37.5 hours a week (1,950 hours a year). After tax and National Insurance it's about {money(r['net'] / 1950, True)} an hour."),
         ("Is this right for Scotland?", "No. Scotland has its own Income Tax bands, so your take-home will be different. Choose Scotland in the take-home pay calculator."),
     ]
     crumbs_ld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
@@ -97,7 +98,8 @@ def salary_page(n):
   {nav}
   <div class="page-head"><div class="ph-row">{tool_icon("take-home-pay-calculator")}<h1>{N} after tax in the UK ({SAL_YEAR})</h1></div>
   <p>On a <strong>{N}</strong> salary you take home <strong>{money(r['net'])}</strong> a year, which is <strong>{money(r['net'] / 12)} a month</strong>.
-  That's after {money(r['tax'])} Income Tax and {money(r['ni'])} National Insurance, using {SAL_YEAR} rates for England, Wales and Northern Ireland.</p></div>
+  That's after {money(r['tax'])} Income Tax and {money(r['ni'])} National Insurance, using {SAL_YEAR} rates for England, Wales and Northern Ireland.
+  {short(n)} a year is <strong>{money(n / 1950, True)} an hour</strong> before tax on a 37.5-hour week.</p></div>
   <div class="sal-stats">{stats}</div>
   <p class="note">*Based on 5 working days and 37.5 hours a week. Standard 1257L tax code, no pension or student loan.</p>
   <p><a class="btn" href="/take-home-pay-calculator/?salary={n}">Add your pension, student loan or Scotland →</a></p>

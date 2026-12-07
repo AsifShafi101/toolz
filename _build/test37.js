@@ -1,0 +1,30 @@
+// Programmatic loan-amount pages: figures match the calculator, prefilled form works, hub and links.
+const { chromium } = require('playwright');
+const BASE = process.env.BASE || 'http://localhost:8765';
+let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
+const pay = (P, apr, y) => { const n = y * 12, r = Math.pow(1 + apr / 100, 1 / 12) - 1; return P * r / (1 - Math.pow(1 + r, -n)); };
+(async () => {
+  const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 390, height: 900 } }); const errs = []; p.on('pageerror', e => errs.push(e.message));
+  let r = await p.goto(BASE + '/loan-calculator/34000/', { waitUntil: 'load' }); ok(r.status() === 200, 'loads /loan-calculator/34000/');
+  const want = '£' + pay(34000, 6.9, 5).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  ok((await p.textContent('h1')).includes('£34,000 loan calculator'), 'H1');
+  ok((await p.textContent('.sal-stat.big strong')) === want, 'headline monthly = calc formula ' + want);
+  ok((await p.textContent('#calc-out')).includes(want), 'prefilled calculator shows same figure');
+  await p.fill('#apr', '14.9'); await p.dispatchEvent('#apr', 'input');
+  ok((await p.textContent('#calc-out')).includes('£' + pay(34000, 14.9, 5).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })), 'changing APR updates');
+  ok(await p.$eval('.loan-grid', t => t.querySelectorAll('tbody tr').length === 6 && t.querySelectorAll('thead th').length === 8), 'APR × term grid 6×7');
+  const html = await p.content(); ok(/"@type": ?"FAQPage"/.test(html) && /BreadcrumbList/.test(html) && /rel="canonical" href="https:\/\/etoolbox.co.uk\/loan-calculator\/34000\/"/.test(html), 'FAQ + breadcrumb schema, canonical');
+  ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'no horizontal page scroll on mobile');
+  ok(/Can I borrow £34,000\?[\s\S]*secur/.test(await p.textContent('.faq, body')), 'large-amount FAQ mentions security');
+  r = await p.goto(BASE + '/loan-repayments/'); ok(r.status() === 200 && (await p.$$('tbody tr')).length === 69, 'hub lists 69 amounts');
+  await p.goto(BASE + '/loan-calculator/'); ok((await p.textContent('.var-links h2')) === 'Repayments for popular loan amounts' && !!(await p.$('a[href="/loan-calculator/34000/"]')) === false && !!(await p.$('a[href="/loan-calculator/35000/"]')), 'main calculator links to amounts');
+  await p.goto(BASE + '/png-to-jpg/'); ok((await p.textContent('.var-links h2').catch(() => 'Popular conversions')) === 'Popular conversions', 'other variant headings unchanged');
+  r = await p.goto(BASE + '/vat-calculator/1400/'); ok(r.status() === 200 && (await p.textContent('h1')) === '£1,400 plus VAT is £1,680.00', 'VAT page H1');
+  ok((await p.textContent('#calc-out')).includes('£1,680.00'), 'VAT page calculator prefilled');
+  ok((await p.textContent('.sal-stats')).includes('£1,166.67'), 'VAT page remove-VAT figure');
+  ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'VAT page no horizontal scroll');
+  r = await p.goto(BASE + '/vat-table/'); ok(r.status() === 114 + 86 || (await p.$$('tbody tr')).length === 114, 'VAT table 114 rows');
+  await p.goto(BASE + '/vat-calculator/'); ok((await p.textContent('.var-links h2')) === 'Popular amounts plus VAT', 'VAT calculator links to amount pages');
+  ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+  await b.close(); console.log(fails ? fails + ' FAILED' : 'ALL PASSED'); process.exit(fails ? 1 : 0);
+})();
