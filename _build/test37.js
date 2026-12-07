@@ -34,6 +34,12 @@ const pay = (P, apr, y) => { const n = y * 12, r = Math.pow(1 + apr / 100, 1 / 1
   ok((await p.textContent('#calc-out')).includes(mwant), 'link pre-fills the mortgage calculator with the same figure');
   r = await p.goto(BASE + '/mortgage-repayments/'); ok((await p.$$('tbody tr')).length === 76, 'mortgage hub 76 rows');
   r = await p.goto(BASE + '/hourly-wage/11-50/'); ok(r.status() === 200 && /£22,425/.test(await p.textContent('body')), '£11.50 an hour page (£22,425 a year)');
+  r = await p.goto(BASE + '/es/calculadora-prestamos/10000/'); ok(r.status() === 200 && /Préstamo de 10\.000 €/.test(await p.textContent('h1')), 'es loan page H1');
+  const ewant = pay(10000, 7, 5).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+  ok((await p.textContent('.sal-stat.big strong')) === ewant, 'es headline ' + ewant);
+  ok((await p.textContent('#calc-out')).includes(ewant) && /Cuota mensual/.test(await p.textContent('#calc-out')), 'es calculator prefilled in Spanish');
+  ok(await p.evaluate(() => document.documentElement.lang.startsWith('es') && document.documentElement.scrollWidth <= window.innerWidth + 1), 'es page lang + no h-scroll');
+  await p.goto(BASE + '/es/calculadora-prestamos/'); ok(!!(await p.$('a[href="/es/calculadora-prestamos/10000/"]')), 'es loan calculator links to amounts');
   ok(errs.length === 0, 'no page errors ' + errs.join('|'));
   await b.close(); console.log(fails ? fails + ' FAILED' : 'ALL PASSED'); process.exit(fails ? 1 : 0);
 })();

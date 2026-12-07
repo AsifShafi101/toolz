@@ -97,3 +97,9 @@ L10N["ar"]["pages"]["invoice-generator"] = _pg("منشئ الفواتير", "أ�
      ("أين تُحفظ بياناتي؟", "في متصفحك على هذا الجهاز فقط. تُحفظ بيانات نشاطك لتجنب إعادة كتابتها، ولا يُرفع أي شيء إلى خوادمنا."),
      ("كيف أحفظ الفاتورة بصيغة PDF؟", "اضغط «تنزيل PDF / طباعة» واختر «حفظ بتنسيق PDF» كطابعة. على الهاتف استخدم خيار المشاركة أو الطباعة."),
      ("هل يمكنني إصدار فاتورة بالدولار أو اليورو؟", "نعم. اختر من نحو 40 عملة، ويمكنك أيضًا إظهار الإجمالي بعملة ثانية.")])
+
+
+# Extra blocks on translated tool pages (links to programmatic pages)
+L_EXTRA = {("es", "loan-calculator"): '<section class="var-links"><h2>Cuotas para importes habituales</h2><div class="pops">'
+           + "".join(f'<a class="pop" href="/es/calculadora-prestamos/{n}/">Préstamo de {n:,} €</a>'.replace(",", ".") for n in (3000, 5000, 6000, 10000, 12000, 15000, 18000, 20000, 30000, 40000, 50000, 60000))
+           + "</div></section>"}
