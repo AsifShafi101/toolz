@@ -10,6 +10,7 @@
     return /^[A-Za-z0-9_-]{11}$/.test(s) ? s : null;
   }
   var SIZES = [["maxresdefault", "Full HD", "1280×720"], ["sddefault", "Standard", "640×480"], ["hqdefault", "High", "480×360"], ["mqdefault", "Medium", "320×180"]];
+  var Tx = function (x, v) { return window.T ? T(x, v) : x; };
 
   function initYt(form) {
     var out = document.getElementById("yt-out"), msg = document.getElementById("yt-msg");
@@ -17,12 +18,12 @@
       var id = ytId(form.elements.url.value);
       msg.textContent = ""; out.innerHTML = "";
       if (!form.elements.url.value.trim()) return;
-      if (!id) { msg.textContent = "That doesn't look like a YouTube link. Paste a link like youtube.com/watch?v=… or youtu.be/…"; return; }
+      if (!id) { msg.textContent = Tx("That doesn't look like a YouTube link. Paste a link like youtube.com/watch?v=… or youtu.be/…"); return; }
       out.setAttribute("data-id", id);
       out.innerHTML = SIZES.map(function (s) {
         var u = "https://i.ytimg.com/vi/" + id + "/" + s[0] + ".jpg";
-        return '<div class="yt-card" data-size="' + s[0] + '"><img src="' + u + '" alt="' + s[1] + ' thumbnail" loading="lazy"><div class="yt-meta"><strong>' + s[1] + '</strong><span class="muted">' + s[2] +
-          '</span><button type="button" class="btn small" data-dl="' + u + '" data-name="youtube-' + id + "-" + s[0] + '.jpg">Download</button><a class="btn secondary small" href="' + u + '" target="_blank" rel="noopener">Open</a></div></div>';
+        return '<div class="yt-card" data-size="' + s[0] + '"><img src="' + u + '" alt="' + Tx("{s} thumbnail", { s: Tx(s[1]) }) + '" loading="lazy"><div class="yt-meta"><strong>' + Tx(s[1]) + '</strong><span class="muted">' + s[2] +
+          '</span><button type="button" class="btn small" data-dl="' + u + '" data-name="youtube-' + id + "-" + s[0] + '.jpg">' + Tx("Download") + '</button><a class="btn secondary small" href="' + u + '" target="_blank" rel="noopener">' + Tx("Open") + "</a></div></div>";
       }).join("");
       Array.prototype.forEach.call(out.querySelectorAll("img"), function (img) {
         img.addEventListener("load", function () { if (img.naturalWidth <= 120) img.closest(".yt-card").remove(); }); // YouTube returns a 120×90 placeholder when a size doesn't exist
@@ -34,7 +35,7 @@
       var u = b.getAttribute("data-dl"), name = b.getAttribute("data-name");
       fetch(u).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (blob) {
         var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
-      }).catch(function () { window.open(u, "_blank", "noopener"); msg.textContent = "Opened the image in a new tab. Right-click (or long-press) it and choose Save image."; });
+      }).catch(function () { window.open(u, "_blank", "noopener"); msg.textContent = Tx("Opened the image in a new tab. Right-click (or long-press) it and choose Save image."); });
     });
     form.addEventListener("input", show); form.addEventListener("submit", function (e) { e.preventDefault(); show(); });
     show();

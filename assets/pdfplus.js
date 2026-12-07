@@ -16,8 +16,8 @@
   function result(out, blob, name, note) {
     out.innerHTML = "";
     var a = document.createElement("a"); a.className = "btn"; a.id = "pp-download"; a.href = URL.createObjectURL(blob); a.download = name;
-    a.textContent = "Download " + name + " (" + kb(blob.size) + ")"; out.appendChild(a);
-    if (note) { var p = document.createElement("p"); p.className = "muted"; p.textContent = note; out.appendChild(p); }
+    a.textContent = (window.T ? T("Download {f} ({s})", { f: name, s: kb(blob.size) }) : "Download " + name + " (" + kb(blob.size) + ")"); out.appendChild(a);
+    if (note) { var p = document.createElement("p"); p.className = "muted"; p.textContent = window.T ? T(note) : note; out.appendChild(p); }
     a.click();
   }
   function fileRow(list, f, extra) { list.innerHTML = "<li><span>" + esc(f.name) + "</span> <span class='muted'>· " + (extra ? extra + " · " : "") + kb(f.size) + "</span></li>"; }
@@ -216,8 +216,14 @@
 
   /* ---------------- PDF to Excel ---------------- */
   var NUM = /^\(?-?[£$€]?\s?-?\d{1,3}(,\d{3})*(\.\d+)?\)?%?$|^\(?-?[£$€]?\s?-?\d+(\.\d+)?\)?%?$/;
+  var NUM_EU = /^\(?-?\s?-?\d{1,3}(\.\d{3})*(,\d+)?\s?€?\)?%?$|^\(?-?\d+(,\d+)?\s?€?\)?%?$/;
   function toNumber(s) {
-    var t = s.trim(); if (!NUM.test(t)) return null;
+    var t = s.trim();
+    if (/^es/.test(document.documentElement.lang || "") && /,\d|\.\d{3}(\D|$)|€$/.test(t) && NUM_EU.test(t)) {
+      var nEu = /^\(.*\)$/.test(t) || /^-/.test(t), pEu = /%$/.test(t), vEu = parseFloat(t.replace(/[()€%\s-]/g, "").replace(/\./g, "").replace(",", "."));
+      if (isNaN(vEu)) return null; vEu = nEu ? -vEu : vEu; return pEu ? vEu / 100 : vEu;
+    }
+    if (!NUM.test(t)) return null;
     var neg = /^\(.*\)$/.test(t) || /^-|[£$€]\s?-/.test(t), pct = /%$/.test(t), v = parseFloat(t.replace(/[()£$€,%\s-]/g, ""));
     if (isNaN(v)) return null; v = neg ? -v : v; return pct ? v / 100 : v;
   }
@@ -306,23 +312,23 @@
   function initExcel(form) {
     var input = $("pp-input"), msg = $("pp-msg"), out = $("pp-out"), run = $("run"), list = $("file-list"), prev = $("xl-preview"), file = null, pageRows = null;
     bindDrop($("drop"), input, async function (files) {
-      var f = files.find(isPdf); if (!f) { msg.textContent = "Please choose a PDF file."; return; }
-      file = f; msg.textContent = "Reading tables…"; out.innerHTML = ""; prev.innerHTML = ""; run.disabled = true;
+      var f = files.find(isPdf); if (!f) { msg.textContent = T("Please choose a PDF file."); return; }
+      file = f; msg.textContent = T("Reading tables…"); out.innerHTML = ""; prev.innerHTML = ""; run.disabled = true;
       try {
         var lib = await window.ETBPdf.pdfjs(), pdf = await lib.getDocument({ data: await f.arrayBuffer() }).promise; pageRows = [];
         for (var i = 1; i <= pdf.numPages; i++) { var p = await pdf.getPage(i), tc = await p.getTextContent(); pageRows.push(pageToRows(tc.items, p.getViewport({ scale: 1 }).height)); }
-        fileRow(list, f, pdf.numPages + " page" + (pdf.numPages === 1 ? "" : "s"));
+        fileRow(list, f, TP(pdf.numPages, "page"));
         var total = pageRows.reduce(function (a, r) { return a + r.length; }, 0);
-        if (!total) { msg.innerHTML = 'No text found. This looks like a scanned PDF. Use <a href="/image-to-text/">Image to text (OCR)</a> first.'; return; }
+        if (!total) { msg.innerHTML = T("No text found. This looks like a scanned PDF. Use {a}Image to text (OCR){b} first.", { a: '<a href="' + ((document.documentElement.lang || "").slice(0, 2) === "es" ? "/es/imagen-a-texto/" : (document.documentElement.lang || "").slice(0, 2) === "ar" ? "/ar/image-to-text/" : "/image-to-text/") + '">', b: "</a>" }); return; }
         var first = pageRows.find(function (r) { return r.length; }), shown = first.slice(0, 25);
-        prev.innerHTML = '<table class="xl-table"><tbody>' + shown.map(function (r) { return "<tr>" + r.map(function (v) { return "<td" + (toNumber(String(v)) !== null ? ' class="num"' : "") + ">" + esc(v) + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table>" + (first.length > 25 ? '<p class="muted">Showing 25 of ' + first.length + " rows from the first page.</p>" : "");
-        msg.textContent = "Found " + total + " rows across " + pageRows.length + " page" + (pageRows.length === 1 ? "" : "s") + ".";
+        prev.innerHTML = '<table class="xl-table"><tbody>' + shown.map(function (r) { return "<tr>" + r.map(function (v) { return "<td" + (toNumber(String(v)) !== null ? ' class="num"' : "") + ">" + esc(v) + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table>" + (first.length > 25 ? '<p class="muted">' + T("Showing 25 of {n} rows from the first page.", { n: first.length }) + "</p>" : "");
+        msg.textContent = T("Found {r} across {p}.", { r: TP(total, "row"), p: TP(pageRows.length, "page") });
         run.disabled = false; prev.setAttribute("data-ready", "1");
-      } catch (e) { msg.textContent = /password/i.test(e.message) ? "This PDF is password-protected. Unlock it first." : "This file couldn't be read as a PDF."; }
+      } catch (e) { msg.textContent = T(/password/i.test(e.message) ? "This PDF is password-protected. Unlock it first." : "This file couldn't be read as a PDF."); }
     });
     run.addEventListener("click", function () {
       if (!pageRows) return; var e = form.elements, numbers = e.numbers.checked, layout = e.layout.value, fmt = e.format.value;
-      var sheets = layout === "one" ? [{ name: "PDF", rows: [].concat.apply([], pageRows.map(function (r, i) { return i && r.length ? [[]].concat(r) : r; })) }] : pageRows.map(function (r, i) { return { name: "Page " + (i + 1), rows: r }; }).filter(function (s) { return s.rows.length; });
+      var sheets = layout === "one" ? [{ name: "PDF", rows: [].concat.apply([], pageRows.map(function (r, i) { return i && r.length ? [[]].concat(r) : r; })) }] : pageRows.map(function (r, i) { return { name: T("Page {n}", { n: i + 1 }), rows: r }; }).filter(function (s) { return s.rows.length; });
       if (fmt === "csv") { var all = [].concat.apply([], sheets.map(function (s) { return s.rows; })); result(out, new Blob(["﻿" + toCsv(all)], { type: "text/csv" }), base(file.name) + ".csv"); }
       else result(out, buildXlsx(sheets, numbers), base(file.name) + ".xlsx", "Opens in Excel, Google Sheets, Numbers and LibreOffice. Check the columns, as complex layouts can need tidying.");
     });
