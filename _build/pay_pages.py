@@ -3,7 +3,9 @@
 
 NLW = 12.71  # National Living Wage (21+) from 1 April 2026 – GOV.UK press release
 MONTHLY = list(range(1000, 8001, 250))
-HOURLY = [NLW] + list(range(13, 51))
+# 10p-precision search terms ("11.50 an hour annually") → 25p steps to £30, 50p steps to £50; whole pounds keep their old URLs
+HOURLY = sorted(set([NLW] + [x / 4 for x in range(40, 121)] + [x / 2 for x in range(61, 101)]))
+HOURLY = [int(h) if h == int(h) else h for h in HOURLY]
 HOURS = 37.5
 
 
@@ -83,7 +85,10 @@ for m in MONTHLY:
 for h in HOURLY:
     g = round(h * HOURS * 52, 2); r = sal_calc(g); H = money2(h) if h != int(h) else f"£{int(h)}"
     nl = " (the National Living Wage)" if h == NLW else ""
-    near = "".join(f'<a class="pop" href="{hr_slug(x)}">{money2(x) if x != int(x) else "£" + str(int(x))} an hour</a>' for x in HOURLY if x != h and abs(x - h) <= 3)
+    _i = HOURLY.index(h)
+    _nb = HOURLY[max(0, _i - 3):_i] + HOURLY[_i + 1:_i + 4] + [x for x in HOURLY if x == int(x) and x != h and 0 < abs(x - h) <= 3 and x not in HOURLY[max(0, _i - 3):_i + 4]]
+    near = "".join(f'<a class="pop" href="{hr_slug(x)}">{money2(x) if x != int(x) else "£" + str(int(x))} an hour</a>' for x in sorted(_nb))
+    below = h < NLW
     pay_page(hr_slug(h), f"{H} an Hour Is How Much a Year? UK {SAL_YEAR} After Tax | etoolbox",
              f"{H} an hour{nl} is {money(g)} a year on 37.5 hours a week. After tax and NI you take home about {money(r['net'] / 12)} a month ({SAL_YEAR}).",
              f"{H} an hour is how much a year?",
@@ -92,19 +97,20 @@ for h in HOURLY:
              "Based on 37.5 hours a week, 52 weeks a year (paid holiday included). Standard 1257L tax code.", g,
              [(f"{H} an hour is how much a year?", f"{money(g)} on 37.5 hours a week. On 40 hours a week it's {money(h * 40 * 52)}."),
               (f"How much is {H} an hour after tax?", f"About {money2(r['net'] / 12)} a month, or {money2(r['net'] / 52)} a week, in {SAL_YEAR}."),
-              ("What's the National Living Wage?", f"From 1 April 2026 it's £12.71 an hour for workers aged 21 and over (GOV.UK).")],
+              ("What's the National Living Wage?", f"From 1 April 2026 it's £12.71 an hour for workers aged 21 and over (GOV.UK)."
+               + (f" {H} an hour is below it, so it's only legal for younger workers and apprentices, who have lower minimum rates." if below else ""))],
              f"{H} an hour", "/hourly-wage/", "Hourly wage to salary", near)
 
 # ---- Hubs ----
 _mrows = "".join(f'<tr><th><a href="{mo_slug(m)}">£{m:,}</a></th><td>{money(m * 12)}</td><td>{money2(sal_calc(m * 12)["net"] / 12)}</td></tr>' for m in MONTHLY)
-_hrows = "".join(f'<tr><th><a href="{hr_slug(h)}">{money2(h)}</a></th><td>{money(h * HOURS * 52)}</td><td>{money2(sal_calc(round(h * HOURS * 52, 2))["net"] / 12)}</td></tr>' for h in HOURLY)
+_hrows = "".join(f'<tr{" class=\"nlw\"" if h == NLW else ""}><th><a href="{hr_slug(h)}">{money2(h)}{" (NLW)" if h == NLW else ""}</a></th><td>{money(h * HOURS * 52)}</td><td>{money2(sal_calc(round(h * HOURS * 52, 2))["net"] / 12)}</td></tr>' for h in HOURLY)
 for path, title, desc, h1, lead, head_cols, rows in [
     ("/monthly-salary-after-tax/", f"Monthly Salary After Tax UK {SAL_YEAR} – £1,000 to £8,000 a Month | etoolbox",
      f"Take-home pay for monthly salaries from £1,000 to £8,000 before tax, {SAL_YEAR}.", f"Monthly salary after tax ({SAL_YEAR})",
      "Monthly take-home pay in England, Wales and Northern Ireland, after Income Tax and National Insurance. Tap a row for the full breakdown.",
      ("Gross a month", "A year", "Take-home a month"), _mrows),
-    ("/hourly-wage/", f"Hourly Wage to Annual Salary UK {SAL_YEAR} – £12.71 to £50 an Hour | etoolbox",
-     f"What an hourly wage is worth a year and a month after tax in {SAL_YEAR}, from the £12.71 National Living Wage to £50 an hour.", f"Hourly wage to salary ({SAL_YEAR})",
+    ("/hourly-wage/", f"Hourly Wage to Annual Salary UK {SAL_YEAR} – £10 to £50 an Hour | etoolbox",
+     f"What an hourly wage is worth a year and a month after tax in {SAL_YEAR}, from £10 to £50 an hour, including the £12.71 National Living Wage.", f"Hourly wage to salary ({SAL_YEAR})",
      "Yearly pay and monthly take-home for full-time hourly wages (37.5 hours a week). Tap a rate for the full breakdown.",
      ("Hourly rate", "A year (gross)", "Take-home a month"), _hrows)]:
     write(path, head(title, desc, path) + f"""

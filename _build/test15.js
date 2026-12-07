@@ -18,7 +18,7 @@ const num = (t) => parseFloat(t.replace(/[£,]/g, ''));
     const mo = num(await p.textContent('.sal-stat:nth-child(2) strong')); const js = await calc(g);
     ok(Math.abs(yr - g) <= 0.5 && Math.abs(mo - js / 12) < 0.01, `£${h}/hr → ${yr}/yr, ${mo}/month (calc ${(js / 12).toFixed(2)})`);
   }
-  await p.goto(`${BASE}/hourly-wage/`); ok((await p.$$('.sal-table tbody tr')).length === 39, 'hourly hub 39 rows');
+  await p.goto(`${BASE}/hourly-wage/`); ok((await p.$$('.sal-table tbody tr')).length === 122, 'hourly hub 122 rows (25p/50p steps)');
   await p.goto(`${BASE}/monthly-salary-after-tax/`); ok((await p.$$('.sal-table tbody tr')).length === 29, 'monthly hub 29 rows');
   const m = await b.newPage({ viewport: { width: 375, height: 800 } }); await m.goto(`${BASE}/hourly-wage/12-71/`);
   ok(await m.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no mobile overflow');

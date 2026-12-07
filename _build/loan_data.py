@@ -42,3 +42,23 @@ def vat_slug(n):
 VARIANT_HEADS["vat-calculator"] = "Popular amounts plus VAT"
 VARIANT_LINKS["vat-calculator"] = [(vat_slug(n).strip("/"), gbp0(n) + " + VAT") for n in
                                    (50, 100, 250, 500, 750, 1000, 1500, 2000, 2500, 5000, 10000, 20000)] + [("vat-table", "All amounts →")]
+
+# Programmatic "£X mortgage" pages (/mortgage-calculator/150000/). Same maths as calc.js: monthly rate = rate / 12.
+MORT_AMOUNTS = list(range(25000, 200000, 5000)) + list(range(200000, 500000, 10000)) + list(range(500000, 1000001, 50000))
+MORT_RATES = [3.5, 4.0, 4.5, 5.0, 5.5, 6.0]
+MORT_TERMS = [10, 15, 20, 25, 30, 35]
+MORT_EX_RATE = 4.5
+
+
+def mort_pay(L, rate, years):
+    n, r = years * 12, rate / 100 / 12
+    return L / n if r == 0 else L * r / (1 - (1 + r) ** -n)
+
+
+def mort_slug(n):
+    return f"/mortgage-calculator/{n}/"
+
+
+VARIANT_HEADS["mortgage-calculator"] = "Repayments for popular mortgage sizes"
+VARIANT_LINKS["mortgage-calculator"] = [(mort_slug(n).strip("/"), f"£{n // 1000}k mortgage") for n in
+                                        (50000, 100000, 125000, 150000, 175000, 200000, 250000, 300000, 350000, 400000, 500000)] + [("mortgage-repayments", "All amounts →")]

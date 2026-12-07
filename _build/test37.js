@@ -25,6 +25,15 @@ const pay = (P, apr, y) => { const n = y * 12, r = Math.pow(1 + apr / 100, 1 / 1
   ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'VAT page no horizontal scroll');
   r = await p.goto(BASE + '/vat-table/'); ok(r.status() === 114 + 86 || (await p.$$('tbody tr')).length === 114, 'VAT table 114 rows');
   await p.goto(BASE + '/vat-calculator/'); ok((await p.textContent('.var-links h2')) === 'Popular amounts plus VAT', 'VAT calculator links to amount pages');
+  r = await p.goto(BASE + '/mortgage-calculator/150000/'); ok(r.status() === 200 && (await p.textContent('h1')) === '£150,000 mortgage: monthly repayments', 'mortgage page H1');
+  const mp = (L, rate, y) => { const n = y * 12, rr = rate / 1200; return L * rr / (1 - Math.pow(1 + rr, -n)); };
+  const mwant = '£' + mp(150000, 4.5, 25).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  ok((await p.textContent('.sal-stat.big strong')) === mwant, 'mortgage headline = calc formula ' + mwant);
+  ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'mortgage page no horizontal scroll');
+  await p.click('a.btn[href*="/mortgage-calculator/?price=150000"]'); await p.waitForLoadState('load');
+  ok((await p.textContent('#calc-out')).includes(mwant), 'link pre-fills the mortgage calculator with the same figure');
+  r = await p.goto(BASE + '/mortgage-repayments/'); ok((await p.$$('tbody tr')).length === 76, 'mortgage hub 76 rows');
+  r = await p.goto(BASE + '/hourly-wage/11-50/'); ok(r.status() === 200 && /£22,425/.test(await p.textContent('body')), '£11.50 an hour page (£22,425 a year)');
   ok(errs.length === 0, 'no page errors ' + errs.join('|'));
   await b.close(); console.log(fails ? fails + ' FAILED' : 'ALL PASSED'); process.exit(fails ? 1 : 0);
 })();

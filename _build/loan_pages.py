@@ -167,3 +167,80 @@ write("/vat-table/", head("VAT Table UK – Amounts Plus 20% VAT, £10 to £100,
 """ + foot(()))
 
 EXTRA_PATHS = EXTRA_PATHS + ["/vat-table/"] + [vat_slug(n) for n in VAT_AMOUNTS]
+
+
+# ---------------- "£X mortgage" pages ----------------
+def mort_page(n):
+    path = mort_slug(n)
+    N, K = gbp0(n), f"£{n // 1000}k"
+    ex = mort_pay(n, MORT_EX_RATE, 25)
+    io = n * MORT_EX_RATE / 100 / 12
+    title = f"{N} Mortgage – Monthly Repayments Over 10 to 35 Years | etoolbox"
+    desc = (f"A {N} mortgage at an example {MORT_EX_RATE}% costs {gbp2(ex)} a month over 25 years ({gbp2(io)} interest-only). "
+            f"See repayments at 3.5% to 6% over 10 to 35 years, and the income lenders usually look for.")
+    head_row = "".join(f"<th>{t} yrs</th>" for t in MORT_TERMS)
+    grid = "".join(f"<tr><th>{a:g}%</th>" + "".join(f"<td>{gbp0(mort_pay(n, a, t))}</td>" for t in MORT_TERMS) + "</tr>" for a in MORT_RATES)
+    grid = f'<div class="table-scroll"><table class="sal-table loan-grid"><thead><tr><th>Monthly repayment</th>{head_row}</tr></thead><tbody>{grid}</tbody></table></div>'
+    cost = "".join(f"<tr><th>{t} years</th><td>{gbp2(mort_pay(n, MORT_EX_RATE, t))}</td><td>{gbp0(mort_pay(n, MORT_EX_RATE, t) * t * 12 - n)}</td></tr>" for t in MORT_TERMS)
+    cost = f'<table class="sal-table"><thead><tr><th>Term</th><th>Monthly</th><th>Total interest</th></tr></thead><tbody>{cost}</tbody></table>'
+    stats = "".join(f'<div class="sal-stat{" big" if b else ""}"><span>{l}</span><strong>{v}</strong></div>' for l, v, b in [
+        ("Monthly over 25 years", gbp2(ex), True), ("Interest-only monthly", gbp2(io), False), ("Over 30 years", gbp2(mort_pay(n, MORT_EX_RATE, 30)), False),
+        ("Over 35 years", gbp2(mort_pay(n, MORT_EX_RATE, 35)), False), ("Total interest (25 yrs)", gbp0(ex * 300 - n), False)])
+    inc45 = n / 4.5
+    faqs = [(f"How much is a {N} mortgage a month?", f"About {gbp2(ex)} a month over 25 years at an example {MORT_EX_RATE}% rate, or {gbp2(mort_pay(n, MORT_EX_RATE, 30))} over 30 years. On interest only it's {gbp2(io)} a month, but you still owe the full {N} at the end."),
+            (f"What salary do I need for a {N} mortgage?", f"Many UK lenders lend up to about 4 to 4.5 times income, so a {N} mortgage usually needs a household income of roughly {gbp0(n / 4.5)} to {gbp0(n / 4)}. Some lend more to higher earners or certain professions, after an affordability check."),
+            (f"How much does 1% on the rate change a {N} mortgage?", f"Over 25 years, going from 4.5% to 5.5% adds about {gbp2(mort_pay(n, 5.5, 25) - ex)} a month."),
+            ("Is 4.5% the rate I'll get?", "Not necessarily. It's an example. Your rate depends on the deal, your deposit (loan-to-value) and your circumstances. A mortgage adviser or broker can compare deals for you.")]
+    crumbs_ld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE + "/"},
+        {"@type": "ListItem", "position": 2, "name": "Mortgage calculator", "item": SITE + "/mortgage-calculator/"},
+        {"@type": "ListItem", "position": 3, "name": f"{N} mortgage", "item": SITE + path}]}
+    i = MORT_AMOUNTS.index(n)
+    near = MORT_AMOUNTS[max(0, i - 4):i] + MORT_AMOUNTS[i + 1:i + 5]
+    near_links = "".join(f'<a class="pop" href="{mort_slug(x)}">£{x // 1000}k</a>' for x in near)
+    page = head(title, desc, path, faq_ld(faqs) + f'<script type="application/ld+json">{json.dumps(crumbs_ld)}</script>\n') + f"""
+<div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><a href="/mortgage-calculator/">Mortgage calculator</a><span aria-hidden="true">›</span><span aria-current="page">{N} mortgage</span></nav>
+  <div class="page-head"><div class="ph-row">{tool_icon("mortgage-calculator")}<h1>{N} mortgage: monthly repayments</h1></div>
+  <p>A <strong>{N}</strong> repayment mortgage at an example <strong>{MORT_EX_RATE}%</strong> rate costs <strong>{gbp2(ex)} a month over 25 years</strong>.
+  On interest only it would be {gbp2(io)} a month. Lenders usually look for a household income of about <strong>{gbp0(inc45)}</strong> or more for a {K} mortgage.</p></div>
+  <div class="sal-stats">{stats}</div>
+  <p class="note">Example rate only, not an offer. Assumes the same rate for the whole term.</p>
+  <p><a class="btn" href="/mortgage-calculator/?price={n}&amp;deposit=0&amp;rate={MORT_EX_RATE}&amp;years=25">Add your deposit and rate in the calculator →</a></p>
+  {share_bar(path, f"{N} mortgage: {gbp2(ex)} a month over 25 years at {MORT_EX_RATE}%")}
+  <section class="prose">
+    <h2>{N} mortgage repayments by rate and term</h2>{grid}
+    <h2>Total interest at {MORT_EX_RATE}%</h2>{cost}
+    <h2>Good to know</h2><ul><li>Most UK deals are fixed for 2 to 5 years. After that you move to the lender's standard variable rate unless you remortgage.</li>
+    <li>A bigger deposit (lower loan-to-value) usually gets a better rate. 60%, 75%, 85% and 90% are common cut-offs.</li>
+    <li>Repayments don't include fees, insurance or Stamp Duty. Use the <a href="/stamp-duty-calculator/">Stamp Duty calculator</a> for that.</li></ul>
+    <p class="note">Your home may be repossessed if you don't keep up repayments on your mortgage. This is a guide, not financial advice.</p>
+  </section>
+  <section><h2>Other mortgage sizes</h2><div class="pops sal-near">{near_links}</div>
+  <p><a href="/mortgage-repayments/">See repayments for every amount from £25k to £1m →</a> · <a href="/salary-after-tax/">Salary after tax →</a></p></section>
+  {faq_html(faqs)}
+</div>
+""" + foot(())
+    write(path, page)
+
+
+for _n in MORT_AMOUNTS:
+    mort_page(_n)
+
+_rows = "".join(f'<tr><th><a href="{mort_slug(n)}">{gbp0(n)}</a></th><td>{gbp2(mort_pay(n, MORT_EX_RATE, 25))}</td><td>{gbp2(mort_pay(n, MORT_EX_RATE, 30))}</td><td>{gbp2(n * MORT_EX_RATE / 1200)}</td></tr>' for n in MORT_AMOUNTS)
+_faqs = [("Which rate is used?", f"An example {MORT_EX_RATE}%. Each amount's page shows 3.5% to 6% over 10 to 35 years.")]
+write("/mortgage-repayments/", head("Mortgage Repayment Table UK – £25k to £1m Monthly Repayments | etoolbox",
+      f"Monthly repayments for UK mortgages from £25,000 to £1,000,000 over 25 and 30 years at an example {MORT_EX_RATE}% rate, plus interest-only.",
+      "/mortgage-repayments/", faq_ld(_faqs)) + f"""
+<div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><a href="/mortgage-calculator/">Mortgage calculator</a><span aria-hidden="true">›</span><span aria-current="page">Mortgage repayment table</span></nav>
+  <div class="page-head"><div class="ph-row">{tool_icon("mortgage-calculator")}<h1>Mortgage repayment table: £25k to £1m</h1></div>
+  <p>Monthly repayments at an example {MORT_EX_RATE}% rate. Tap an amount for other rates and terms.</p></div>
+  <p><a class="btn" href="/mortgage-calculator/">Use the mortgage calculator →</a></p>
+  <section class="prose"><table class="sal-table"><thead><tr><th>Mortgage</th><th>25 years</th><th>30 years</th><th>Interest only</th></tr></thead><tbody>{_rows}</tbody></table>
+  <p class="note">Example rate only, not an offer. This isn't financial advice.</p></section>
+  {faq_html(_faqs)}
+</div>
+""" + foot(()))
+
+EXTRA_PATHS = EXTRA_PATHS + ["/mortgage-repayments/"] + [mort_slug(n) for n in MORT_AMOUNTS]
