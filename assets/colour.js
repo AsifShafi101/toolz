@@ -33,18 +33,18 @@
       if (from !== "text") text.value = hex.toUpperCase();
       document.getElementById("swatch").style.background = hex;
       var rows = [["HEX", hex.toUpperCase()], ["RGB", "rgb(" + rgb.join(", ") + ")"], ["HSL", "hsl(" + hsl[0] + ", " + hsl[1] + "%, " + hsl[2] + "%)"], ["CMYK", cmyk.join("%, ") + "%"]];
-      fmt.innerHTML = rows.map(function (r) { return '<div class="calc-row"><span>' + r[0] + '</span><strong><button type="button" class="copyable" title="Copy">' + r[1] + "</button></strong></div>"; }).join("");
+      fmt.innerHTML = rows.map(function (r) { return '<div class="calc-row"><span>' + r[0] + '</span><strong><button type="button" class="copyable" title="' + T("Copy") + '">' + r[1] + "</button></strong></div>"; }).join("");
       fmt.setAttribute("data-hex", hex);
       var steps = [95, 85, 75, 65, 55, 45, 35, 25, 15];
       shades.innerHTML = steps.map(function (l) { var c = rgbToHex(hslToRgb([hsl[0], hsl[1], l])); return '<button type="button" class="shade" style="background:' + c + ";color:" + (l > 55 ? "#111" : "#fff") + '" data-hex="' + c + '">' + c.toUpperCase() + "</button>"; }).join("");
       var w = contrast(rgb, [255, 255, 255]), b = contrast(rgb, [0, 0, 0]);
-      var badge = function (r) { return r >= 7 ? '<b class="good">AAA</b>' : r >= 4.5 ? '<b class="good">AA</b>' : r >= 3 ? '<b class="muted">AA large text only</b>' : '<b class="warn">Fail</b>'; };
-      cr.innerHTML = '<div class="cr" style="background:' + hex + ';color:#fff">White text ' + w.toFixed(2) + ":1 " + badge(w) + '</div><div class="cr" style="background:' + hex + ';color:#000">Black text ' + b.toFixed(2) + ":1 " + badge(b) + "</div>";
+      var badge = function (r) { return r >= 7 ? '<b class="good">AAA</b>' : r >= 4.5 ? '<b class="good">AA</b>' : r >= 3 ? '<b class="muted">' + T("AA large text only") + "</b>" : '<b class="warn">' + T("Fail") + "</b>"; };
+      cr.innerHTML = '<div class="cr" style="background:' + hex + ';color:#fff">' + T("White text") + " " + NF(+w.toFixed(2)) + ":1 " + badge(w) + '</div><div class="cr" style="background:' + hex + ';color:#000">' + T("Black text") + " " + NF(+b.toFixed(2)) + ":1 " + badge(b) + "</div>";
       cr.setAttribute("data-white", w.toFixed(2));
     }
     picker.addEventListener("input", function () { set(hexToRgb(picker.value), "picker"); });
-    text.addEventListener("input", function () { var r = parseAny(text.value); document.getElementById("code-msg").textContent = r ? "" : "Enter a HEX (#ff6b35), RGB or HSL colour."; if (r) set(r, "text"); });
-    fmt.addEventListener("click", function (e) { var b = e.target.closest(".copyable"); if (b) navigator.clipboard.writeText(b.textContent).then(function () { var t = b.textContent; b.textContent = "Copied ✓"; setTimeout(function () { b.textContent = t; }, 900); }); });
+    text.addEventListener("input", function () { var r = parseAny(text.value); document.getElementById("code-msg").textContent = r ? "" : T("Enter a HEX (#ff6b35), RGB or HSL colour."); if (r) set(r, "text"); });
+    fmt.addEventListener("click", function (e) { var b = e.target.closest(".copyable"); if (b) navigator.clipboard.writeText(b.textContent).then(function () { var t = b.textContent; b.textContent = T("Copied ✓"); setTimeout(function () { b.textContent = t; }, 900); }); });
     shades.addEventListener("click", function (e) { var b = e.target.closest(".shade"); if (b) set(hexToRgb(b.getAttribute("data-hex"))); });
     var eye = document.getElementById("eyedropper");
     if (window.EyeDropper) eye.addEventListener("click", function () { new EyeDropper().open().then(function (r) { set(hexToRgb(r.sRGBHex)); }).catch(function () {}); });

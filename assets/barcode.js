@@ -1,6 +1,7 @@
 /* etoolbox barcode generator — Code 128 (B/C), EAN-13, UPC-A. */
 (function () {
   "use strict";
+  var Tx = function (x, v) { return window.T ? T(x, v) : x.replace(/\{(\w+)\}/g, function (_, k) { return v && v[k] != null ? v[k] : ""; }); };
 
   var C128 = ["212222","222122","222221","121223","121322","131222","122213","122312","132212","221213","221312","231212","112232","122132","122231","113222","123122","123221","223211","221132","221231","213212","223112","312131","311222","321122","321221","312212","322112","322211","212123","212321","232121","111323","131123","131321","112313","132113","132311","211313","231113","231311","112133","112331","132131","113123","113321","133121","313121","211331","231131","213113","213311","213131","311123","311321","331121","312113","312311","332111","314111","221411","431111","111224","111422","121124","121421","141122","141221","112214","112412","122114","122411","142112","142211","241211","221114","413111","241112","134111","111242","121142","121241","114212","124112","124211","411212","421112","421211","212141","214121","412121","111143","111341","131141","114113","114311","411113","411311","113141","114131","311141","411131","211412","211214","211232","2331112"];
   var L = ["0001101","0011001","0010011","0111101","0100011","0110001","0101111","0111011","0110111","0001011"];
@@ -12,8 +13,8 @@
 
   // Code 128: uses set C for all-digit strings of even length >= 4, otherwise set B.
   function code128(text) {
-    if (!text) throw new Error("Enter some text or numbers.");
-    for (var i = 0; i < text.length; i++) { var c = text.charCodeAt(i); if (c < 32 || c > 126) throw new Error("Code 128 here supports standard keyboard characters only."); }
+    if (!text) throw new Error(Tx("Enter some text or numbers."));
+    for (var i = 0; i < text.length; i++) { var c = text.charCodeAt(i); if (c < 32 || c > 126) throw new Error(Tx("Code 128 here supports standard keyboard characters only.")); }
     var vals;
     if (/^\d+$/.test(text) && text.length >= 4 && text.length % 2 === 0) { vals = [105]; for (i = 0; i < text.length; i += 2) vals.push(parseInt(text.substr(i, 2), 10)); }
     else { vals = [104]; for (i = 0; i < text.length; i++) vals.push(text.charCodeAt(i) - 32); }
@@ -26,13 +27,13 @@
 
   function ean13(input, isUpc) {
     var d = String(input).replace(/\s|-/g, "");
-    if (!/^\d+$/.test(d)) throw new Error("Use digits only.");
+    if (!/^\d+$/.test(d)) throw new Error(Tx("Use digits only."));
     var need = isUpc ? 11 : 12;
     if (d.length === need) d += isUpc ? eanCheck("0" + d) : eanCheck(d);
     else if (d.length === need + 1) {
       var exp = isUpc ? eanCheck("0" + d.slice(0, 11)) : eanCheck(d.slice(0, 12));
-      if (+d[d.length - 1] !== exp) throw new Error("The check digit should be " + exp + ". Enter the first " + need + " digits and we'll add it.");
-    } else throw new Error((isUpc ? "UPC-A" : "EAN-13") + " needs " + need + " digits (we add the check digit) or " + (need + 1) + " including it.");
+      if (+d[d.length - 1] !== exp) throw new Error(Tx("The check digit should be {c}. Enter the first {n} digits and we'll add it.", { c: exp, n: need }));
+    } else throw new Error(Tx("{t} needs {n} digits (we add the check digit) or {m} including it.", { t: isUpc ? "UPC-A" : "EAN-13", n: need, m: need + 1 }));
     var full = isUpc ? "0" + d : d, bits = "101", par = PAR[+full[0]];
     for (var i = 1; i <= 6; i++) bits += (par[i - 1] === "L" ? L : G)[+full[i]];
     bits += "01010";
@@ -76,12 +77,12 @@
     var host = document.getElementById("bc-canvas"), warn = document.getElementById("bc-warn"), actions = document.getElementById("bc-actions"), cur = null;
     function upd() {
       var e = form.elements, o = { module: parseInt(e.module.value, 10), height: parseInt(e.bh.value, 10), showText: e.showtext.checked };
-      var hint = { code128: "Any text or numbers, e.g. SKU-10045", ean13: "12 digits, e.g. 501234567890 (check digit added)", upca: "11 digits, e.g. 03600029145" }[e.btype.value];
+      var hint = Tx({ code128: "Any text or numbers, e.g. SKU-10045", ean13: "12 digits, e.g. 501234567890 (check digit added)", upca: "11 digits, e.g. 03600029145" }[e.btype.value]);
       e.data.placeholder = hint;
       warn.textContent = "";
-      if (!e.data.value.trim()) { host.innerHTML = '<div class="empty">Your barcode will appear here.</div>'; actions.hidden = true; cur = null; return; }
+      if (!e.data.value.trim()) { host.innerHTML = '<div class="empty">' + Tx("Your barcode will appear here.") + "</div>"; actions.hidden = true; cur = null; return; }
       try { var enc = encode(e.btype.value, e.data.value.trim()); cur = { enc: enc, o: o }; host.innerHTML = ""; var c = draw(enc, o); c.id = "bc-img"; c.setAttribute("data-text", enc.digits || enc.text); host.appendChild(c); actions.hidden = false; }
-      catch (err) { warn.textContent = err.message; host.innerHTML = '<div class="empty">Your barcode will appear here.</div>'; actions.hidden = true; cur = null; }
+      catch (err) { warn.textContent = err.message; host.innerHTML = '<div class="empty">' + Tx("Your barcode will appear here.") + "</div>"; actions.hidden = true; cur = null; }
     }
     function dl(href, name) { var a = document.createElement("a"); a.href = href; a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
     document.getElementById("bc-png").addEventListener("click", function () { if (cur) dl(draw(cur.enc, cur.o).toDataURL("image/png"), "barcode.png"); });
