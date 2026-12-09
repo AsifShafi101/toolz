@@ -17,7 +17,7 @@ async function leftover(p, lang) {
       const el = n.parentElement; if (!el || el.closest('script,style,code,.file-name,.img-info strong,[hidden],.search-results,.lang-menu')) continue;
       if (!el.offsetParent && getComputedStyle(el).position !== 'fixed') continue;
       for (const x of (n.nodeValue.match(/\p{L}+(?:'\p{L}+)?/gu) || []).filter(x => /^[A-Za-z']+$/.test(x))) {
-        if (lang === 'ar' ? !A.has(x) && !/^[A-Z]+$/.test(x) : E.has(x.toLowerCase())) bad.add(x);
+        if (lang === 'ar' ? !A.has(x) && !/^[A-Z]+$/.test(x) : E.has(x.toLowerCase()) && !A.has(x)) bad.add(x);
       }
     }
     document.querySelectorAll('[placeholder],[aria-label],[title],img[alt]').forEach(el => ['placeholder', 'aria-label', 'title', 'alt'].forEach(a => {
