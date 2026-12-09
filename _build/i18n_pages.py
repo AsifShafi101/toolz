@@ -35,7 +35,7 @@ def tr_html(src, lang):
     def attr(m):
         k = _norm(m.group(2))
         return f'{m.group(1)}="{html.escape(_re.sub("<[^>]+>", "", D[k]))}"' if k in D else m.group(0)
-    return _re.sub(r'\b(placeholder|aria-label|title|alt)="([^"]*)"', attr, src)
+    return _re.sub(r'\b(placeholder|aria-label|title|alt|data-tr-value)="([^"]*)"', attr, src)
 
 
 def leftovers(page, where):

@@ -34,7 +34,7 @@ gen_page(
 <label for="business">Business name <span class="hint">(shown on the table card)</span></label>
 <input type="text" id="business" name="business" placeholder="e.g. The Corner Café" maxlength="40">
 <div class="row">
-  <div><label for="heading">Card heading</label><input type="text" id="heading" name="heading" value="Scan to view our menu" maxlength="32"></div>
+  <div><label for="heading">Card heading</label><input type="text" id="heading" name="heading" value="Scan to view our menu" data-tr-value="Scan to view our menu" maxlength="32"></div>
   <div><label for="accent">Card colour</label><input type="color" id="accent" name="accent" value="#ff6b35" style="width:100%;height:46px"></div>
 </div>
 <label for="caption">Small print <span class="hint">(optional)</span></label>

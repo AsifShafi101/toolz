@@ -22,6 +22,8 @@
     var d = String(raw || "").replace(/[^\d+]/g, "");
     if (d.indexOf("+") === 0) d = d.slice(1);
     else if (d.indexOf("00") === 0) d = d.slice(2);
+    else if (/^es/.test(document.documentElement.lang || "") && /^[6789]\d{8}$/.test(d)) d = "34" + d;   // Spanish 9-digit number -> +34
+    else if (/^ar/.test(document.documentElement.lang || "")) { if (d.charAt(0) === "0") return ""; }  // Arabic pages: country code needed
     else if (d.charAt(0) === "0") d = "44" + d.slice(1);        // UK local number -> +44
     d = d.replace(/\D/g, "");
     return d;
@@ -67,7 +69,7 @@
     },
     whatsapp: function (v) {
       var n = normalisePhone(v.phone);
-      if (n.length < 8) return { error: "Enter a full phone number, e.g. 07700 900123 or +44 7700 900123." };
+      if (n.length < 8) return { error: { es: "Enter a full phone number, e.g. 612 345 678 or +34 612 345 678.", ar: "Enter the number with the country code, e.g. +966 50 123 4567." }[(document.documentElement.lang || "").slice(0, 2)] || "Enter a full phone number, e.g. 07700 900123 or +44 7700 900123." };
       var s = "https://wa.me/" + n;
       if (v.message) s += "?text=" + encodeURIComponent(v.message);
       return { data: s };
@@ -140,7 +142,7 @@
   var MONO = new Image(); MONO.src = "/assets/logo-face.svg";
   // "Powered by [logo] etoolbox.co.uk" – same footer as invoices and quotes
   function drawPowered(ctx, cx, y, size, font) {
-    var a = "Powered by", b = "etoolbox.co.uk", g = size * 0.45, logo = size * 1.5;
+    var a = window.T ? T("Powered by") : "Powered by", b = "etoolbox.co.uk", g = size * 0.45, logo = size * 1.5;
     ctx.font = "400 " + size + "px Arial, Helvetica, sans-serif"; var wa = ctx.measureText(a).width;
     ctx.font = "700 " + size + "px Arial, Helvetica, sans-serif"; var wb = ctx.measureText(b).width;
     var hasLogo = MONO.complete && MONO.naturalWidth > 0, total = wa + g + (hasLogo ? logo + g : 0) + wb, x = cx - total / 2;
@@ -159,11 +161,11 @@
     ctx.fillStyle = opts.accent; ctx.fillRect(0, 0, W, 300);
     ctx.textAlign = "center"; ctx.fillStyle = "#ffffff";
     ctx.font = "800 96px " + font;
-    var nameLines = wrapText(ctx, opts.name || "Our menu", W - 160).slice(0, 2);
+    var nameLines = wrapText(ctx, opts.name || (window.T ? T("Our menu") : "Our menu"), W - 160).slice(0, 2);
     if (nameLines.length > 1) ctx.font = "800 76px " + font;
     nameLines.forEach(function (l, i) { ctx.fillText(l, W / 2, nameLines.length > 1 ? 130 + i * 90 : 185); });
     ctx.fillStyle = "#14213d"; ctx.font = "700 72px " + font;
-    ctx.fillText(opts.heading || "Scan to view our menu", W / 2, 430);
+    ctx.fillText(opts.heading || (window.T ? T("Scan to view our menu") : "Scan to view our menu"), W / 2, 430);
     var q = document.createElement("canvas");
     drawQr(q, qr, 860, "#000000", "#ffffff", 2);
     ctx.drawImage(q, (W - 860) / 2, 490);
@@ -175,6 +177,9 @@
 
   /* ---------- Page wiring ---------- */
 
+  document.addEventListener("DOMContentLoaded", function () {
+    Array.prototype.forEach.call(document.querySelectorAll("input[data-tr-value]"), function (el) { if (el.value === el.defaultValue) el.value = el.defaultValue = el.getAttribute("data-tr-value"); });
+  });
   function formValues(form) {
     var v = {};
     Array.prototype.forEach.call(form.elements, function (el) {
@@ -197,7 +202,7 @@
       warn.textContent = "";
       if (res.error) {
         current = null; canvas.hidden = true; empty.hidden = false; actions.hidden = true;
-        if (touched) warn.textContent = res.error;
+        if (touched) warn.textContent = window.T ? T(res.error) : res.error;
         return;
       }
       try { current = { qr: makeQr(res.data, ecc), data: res.data, fg: fg, bg: bg, v: v }; }
