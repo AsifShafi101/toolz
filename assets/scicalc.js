@@ -324,7 +324,7 @@
   var Q = {
     add: function (a, b) { return R(a.n * b.d + b.n * a.d, a.d * b.d); }, sub: function (a, b) { return R(a.n * b.d - b.n * a.d, a.d * b.d); },
     mul: function (a, b) { return R(a.n * b.n, a.d * b.d); }, div: function (a, b) { if (b.n === 0n) throw new Error(T("Can't divide by zero")); return R(a.n * b.d, a.d * b.n); },
-    pow: function (a, e) { if (e.d !== 1n) throw new Error("Powers must be whole numbers in the fraction calculator"); var k = e.n, neg = k < 0n; if (neg) k = -k; if (k > 64n) throw new Error("That power is too large"); var r = R(1); for (var i = 0n; i < k; i++) r = Q.mul(r, a); return neg ? Q.div(R(1), r) : r; }
+    pow: function (a, e) { if (e.d !== 1n) throw new Error(T("Powers must be whole numbers in the fraction calculator")); var k = e.n, neg = k < 0n; if (neg) k = -k; if (k > 64n) throw new Error(T("That power is too large")); var r = R(1); for (var i = 0n; i < k; i++) r = Q.mul(r, a); return neg ? Q.div(R(1), r) : r; }
   };
   function decToR(s) { var m = /^(\d*)\.?(\d*)$/.exec(s); var whole = m[1] || "0", frac = m[2] || ""; return R(BigInt(whole + frac), 10n ** BigInt(frac.length)); }
   function fracEval(src) {
@@ -339,16 +339,16 @@
       if ((m = /^\d+\.?\d*|^\.\d+/.exec(rest))) { toks.push({ t: "num", v: decToR(m[0]) }); i += m[0].length; continue; }
       if (s[i] === ":") { toks.push({ t: "/" }); i++; continue; }
       if ("+-*/^()".indexOf(s[i]) >= 0) { toks.push({ t: s[i] }); i++; continue; }
-      throw new Error("I don't understand '" + s[i] + "'");
+      throw new Error(T("I don't understand '{c}'", { c: s[i] }));
     }
-    if (!toks.length) throw new Error("Type a calculation, e.g. 1/2 + 3/4");
+    if (!toks.length) throw new Error(T("Type a calculation, e.g. 1/2 + 3/4"));
     var p = 0;
     function expr() { var v = term(); while (toks[p] && (toks[p].t === "+" || toks[p].t === "-")) { var o = toks[p++].t; v = o === "+" ? Q.add(v, term()) : Q.sub(v, term()); } return v; }
     function term() { var v = un(); while (toks[p] && (toks[p].t === "*" || toks[p].t === "/" || toks[p].t === "(" || toks[p].t === "num")) { var t = toks[p]; if (t.t === "*" || t.t === "/") { p++; v = t.t === "*" ? Q.mul(v, un()) : Q.div(v, un()); } else v = Q.mul(v, un()); } return v; }
     function un() { if (toks[p] && toks[p].t === "-") { p++; var v = un(); return R(-v.n, v.d); } if (toks[p] && toks[p].t === "+") { p++; return un(); } return pw(); }
     function pw() { var b = prim(); if (toks[p] && toks[p].t === "^") { p++; return Q.pow(b, un()); } return b; }
-    function prim() { var t = toks[p++]; if (!t) throw new Error("The calculation isn't finished"); if (t.t === "num") return t.v; if (t.t === "(") { var v = expr(); if (toks[p] && toks[p].t === ")") p++; return v; } throw new Error("Something is missing near '" + t.t + "'"); }
-    var v = expr(); if (p < toks.length) throw new Error("Check the brackets"); return v;
+    function prim() { var t = toks[p++]; if (!t) throw new Error(T("The calculation isn't finished")); if (t.t === "num") return t.v; if (t.t === "(") { var v = expr(); if (toks[p] && toks[p].t === ")") p++; return v; } throw new Error("Something is missing near '" + t.t + "'"); }
+    var v = expr(); if (p < toks.length) throw new Error(T("Check the brackets")); return v;
   }
   function rText(r) { return r.d === 1n ? r.n.toString() : r.n.toString() + "/" + r.d.toString(); }
   function rMixed(r) { var neg = r.n < 0n, n = neg ? -r.n : r.n; if (r.d === 1n || n < r.d) return null; var w = n / r.d, rem = n % r.d; return (neg ? "-" : "") + w.toString() + (rem ? " " + rem.toString() + "/" + r.d.toString() : ""); }
@@ -357,12 +357,12 @@
     var outBox = $("fr-out"), msg = $("fr-msg");
     function run() {
       msg.textContent = ""; var e = form.elements.fexpr.value;
-      if (!e.trim()) { outBox.innerHTML = '<p class="calc-empty">Type a calculation, e.g. 1 1/2 + 3/4</p>'; return; }
+      if (!e.trim()) { outBox.innerHTML = '<p class="calc-empty">' + T("Type a calculation, e.g. 1 1/2 + 3/4") + "</p>"; return; }
       try {
-        var r = fracEval(e), mixed = rMixed(r), rows = [["Answer (simplified)", rText(r)]];
-        if (mixed) rows.push(["Mixed number", mixed]);
-        rows.push(["Decimal", rDec(r)]);
-        var pct = Number(r.n) * 100 / Number(r.d); rows.push(["Percentage", fmt(pct) + "%"]);
+        var r = fracEval(e), mixed = rMixed(r), rows = [[T("Answer (simplified)"), rText(r)]];
+        if (mixed) rows.push([T("Mixed number"), mixed]);
+        rows.push([T("Decimal"), rDec(r)]);
+        var pct = Number(r.n) * 100 / Number(r.d); rows.push([T("Percentage"), fmt(pct) + "%"]);
         outBox.innerHTML = rows.map(function (x, i) { return '<div class="calc-row' + (i ? "" : " big") + '"><span>' + x[0] + "</span><strong>" + esc(x[1]) + "</strong></div>"; }).join("") + steps(e);
         outBox.setAttribute("data-answer", rText(r));
       } catch (er) { msg.textContent = er.message; }
@@ -374,11 +374,11 @@
       if (b === 0n || d === 0n) return "";
       if (op === "+" || op === "-" || op === "−") {
         var l = b * d / bgcd(b, d), A = a * (l / b), C = c * (l / d), N = op === "+" ? A + C : A - C;
-        lines.push("Common denominator: " + l); lines.push(a + "/" + b + " = " + A + "/" + l + ",  " + c + "/" + d + " = " + C + "/" + l);
-        lines.push((op === "+" ? "Add" : "Subtract") + " the tops: " + A + (op === "+" ? " + " : " − ") + C + " = " + N); lines.push("= " + N + "/" + l + " → simplify → " + rText(R(N, l)));
-      } else if (op === "×" || op === "*") { lines.push("Multiply tops and bottoms: (" + a + "×" + c + ")/(" + b + "×" + d + ") = " + (a * c) + "/" + (b * d)); lines.push("Simplify → " + rText(R(a * c, b * d))); }
-      else { if (c === 0n) return ""; lines.push("Flip the second fraction and multiply: " + a + "/" + b + " × " + d + "/" + c); lines.push("= " + (a * d) + "/" + (b * c) + " → simplify → " + rText(R(a * d, b * c))); }
-      return '<div class="steps"><h3>Working</h3><ol>' + lines.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ol></div>";
+        lines.push(T("Common denominator:") + " " + l); lines.push(a + "/" + b + " = " + A + "/" + l + ",  " + c + "/" + d + " = " + C + "/" + l);
+        lines.push(T(op === "+" ? "Add the tops:" : "Subtract the tops:") + " " + A + (op === "+" ? " + " : " − ") + C + " = " + N); lines.push("= " + N + "/" + l + " → " + T("simplify") + " → " + rText(R(N, l)));
+      } else if (op === "×" || op === "*") { lines.push(T("Multiply tops and bottoms:") + " (" + a + "×" + c + ")/(" + b + "×" + d + ") = " + (a * c) + "/" + (b * d)); lines.push(T("Simplify") + " → " + rText(R(a * c, b * d))); }
+      else { if (c === 0n) return ""; lines.push(T("Flip the second fraction and multiply:") + " " + a + "/" + b + " × " + d + "/" + c); lines.push("= " + (a * d) + "/" + (b * c) + " → " + T("simplify") + " → " + rText(R(a * d, b * c))); }
+      return '<div class="steps"><h3>' + T("Working") + "</h3><ol>" + lines.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ol></div>";
     }
     form.addEventListener("input", run); form.addEventListener("submit", function (e) { e.preventDefault(); run(); });
     form.querySelectorAll("[data-ins]").forEach(function (b) { b.addEventListener("click", function () { var f = form.elements.fexpr; f.value += b.getAttribute("data-ins"); f.focus(); run(); }); });

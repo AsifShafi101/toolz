@@ -101,8 +101,9 @@
       if (!cs.length) { out.innerHTML = '<p class="muted">' + T("Enter the first day of your last period.") + '</p>'; return; }
       var c0 = cs.filter(function (c) { return c.fertileEnd >= today(); })[0] || cs[0];
       var kind = function (t) { for (var i = 0; i < cs.length; i++) { var c = cs[i]; if (t === c.ovulation) return "ov"; if (t >= c.fertileStart && t <= c.fertileEnd) return "fe"; if (t >= c.start && t <= c.periodEnd) return "pe"; } return ""; };
-      var first = new Date(cs[0].start), months = [];
-      for (var m = 0; m < 3; m++) months.push(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + m, 1));
+      var first = new Date(cs[0].start), lastOv = new Date(cs[cs.length - 1].ovulation), months = [];
+      var span = Math.min(4, (lastOv.getUTCFullYear() - first.getUTCFullYear()) * 12 + lastOv.getUTCMonth() - first.getUTCMonth() + 1);
+      for (var m = 0; m < Math.max(3, span); m++) months.push(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + m, 1));
       var cal = months.map(function (ms) {
         var dt = new Date(ms), y = dt.getUTCFullYear(), mo = dt.getUTCMonth(), dim = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate(), lead = (dt.getUTCDay() + 6) % 7, cells = "";
         for (var i = 0; i < lead; i++) cells += "<span></span>";

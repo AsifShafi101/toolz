@@ -154,7 +154,7 @@
       if (isNaN(price) || price <= 0) return { error: "Enter the original price." };
       if (v.mode === "find") {
         var sale = num(v.sale); if (isNaN(sale)) return { error: "Enter the sale price." };
-        return { rows: [["Discount", pct((price - sale) / price * 100) + " off", true], ["You save", gbp(price - sale)]], raw: { pct: r2((price - sale) / price * 100) } };
+        return { rows: [["Discount", T("{p} off", { p: pct((price - sale) / price * 100) }), true], ["You save", gbp(price - sale)]], raw: { pct: r2((price - sale) / price * 100) } };
       }
       var off = num(v.off); if (isNaN(off) || off < 0 || off > 100) return { error: "Enter a discount between 0 and 100%." };
       var extra = num(v.extra) || 0, after = price * (1 - off / 100) * (1 - extra / 100);

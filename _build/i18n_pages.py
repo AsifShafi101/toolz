@@ -34,6 +34,8 @@ def tr_html(src, lang):
 
     def attr(m):
         k = _norm(m.group(2))
+        if k not in D and k.startswith("e.g. ") and not _re.search(r"[A-Za-z]{2}", k[5:]):  # "e.g. 25" -> "p. ej. 25" / "مثلًا 25"
+            return f'{m.group(1)}="{ {"es": "p. ej. ", "ar": "مثلًا "}.get(lang, "e.g. ") + k[5:]}"'
         return f'{m.group(1)}="{html.escape(_re.sub("<[^>]+>", "", D[k]))}"' if k in D else m.group(0)
     return _re.sub(r'\b(placeholder|aria-label|title|alt|data-tr-value)="([^"]*)"', attr, src)
 

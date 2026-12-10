@@ -95,10 +95,10 @@
   function initPicker(form) {
     var E = form.elements, out = document.getElementById("np-out"), picked = [];
     function pool() { var all = lines(E.names.value); return E.norepeat.checked ? all.filter(function (n) { return picked.indexOf(n) < 0; }) : all; }
-    function updCount() { var all = lines(E.names.value).length, left = pool().length; document.getElementById("np-count").textContent = all + " names" + (E.norepeat.checked && picked.length ? " · " + left + " not picked yet" : ""); }
+    function updCount() { var all = lines(E.names.value).length, left = pool().length; document.getElementById("np-count").textContent = TP(all, "name") + (E.norepeat.checked && picked.length ? " · " + T("{n} not picked yet", { n: left }) : ""); }
     function pick() {
       var p = pool(), k = Math.max(1, Math.min(+E.howmany.value || 1, p.length));
-      if (!p.length) { out.innerHTML = '<p class="warn">' + (lines(E.names.value).length ? "Everyone has been picked. Press Reset to start again." : "Add some names, one per line.") + "</p>"; return; }
+      if (!p.length) { out.innerHTML = '<p class="warn">' + T(lines(E.names.value).length ? "Everyone has been picked. Press Reset to start again." : "Add some names, one per line.") + "</p>"; return; }
       var chosen = shuffle(p).slice(0, k), box = document.createElement("div"); box.className = "np-big"; out.innerHTML = ""; out.appendChild(box);
       var frames = reduce ? 1 : 16, f = 0;
       (function roll() {
@@ -112,12 +112,12 @@
       })();
     }
     function makeTeams() {
-      var names = lines(E.names.value); if (names.length < 2) { out.innerHTML = '<p class="warn">Add at least two names.</p>'; return; }
+      var names = lines(E.names.value); if (names.length < 2) { out.innerHTML = '<p class="warn">' + T("Add at least two names.") + '</p>'; return; }
       var t = teams(names, +E.tn.value || 2, E.tby.value);
-      out.innerHTML = '<div class="np-teams">' + t.map(function (g, i) { return '<div class="np-team" style="--tc:' + COLS[i % COLS.length] + '"><h4>Team ' + (i + 1) + ' <span class="muted">(' + g.length + ")</span></h4><ol>" + g.map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("") + "</ol></div>"; }).join("") +
-        '</div><div class="actions"><button type="button" class="btn secondary" id="np-copy">Copy teams</button></div>';
+      out.innerHTML = '<div class="np-teams">' + t.map(function (g, i) { return '<div class="np-team" style="--tc:' + COLS[i % COLS.length] + '"><h4>' + T("Team {n}", { n: i + 1 }) + ' <span class="muted">(' + g.length + ")</span></h4><ol>" + g.map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("") + "</ol></div>"; }).join("") +
+        '</div><div class="actions"><button type="button" class="btn secondary" id="np-copy">' + T("Copy teams") + '</button></div>';
       form.setAttribute("data-teams", JSON.stringify(t));
-      document.getElementById("np-copy").addEventListener("click", function () { var txt = t.map(function (g, i) { return "Team " + (i + 1) + ": " + g.join(", "); }).join("\n"), b = this; (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { b.textContent = "Copied!"; }); });
+      document.getElementById("np-copy").addEventListener("click", function () { var txt = t.map(function (g, i) { return T("Team {n}", { n: i + 1 }) + ": " + g.join(", "); }).join("\n"), b = this; (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { b.textContent = T("Copied!"); }); });
     }
     document.getElementById("np-pick").addEventListener("click", pick);
     document.getElementById("np-teams").addEventListener("click", makeTeams);
