@@ -46,9 +46,9 @@ home = head("Free Online Tools – PDF, Image & Calculators, No Sign-up | etoolb
             "/", faq_ld(HOME_FAQ) + '<script type="application/ld+json">' + json.dumps(ORG) + "</script>\n", "home") + f"""
 <div class="hero-band dark-band">
 <canvas id="net-bg" class="net-bg" aria-hidden="true"></canvas>
+{stat_bar("en", len(TOOLS))}
 <div class="wrap hero hero-split">
  <div class="hero-copy">
-  <span class="pill">{svg("sparkles")} {len(TOOLS)} free tools · No sign-up · Files stay on your device</span>
   <h1 class="brand-h1"><span class="h1-main"><span class="h1-logo">{LOGO}<span class="h1-word">e<b>tool</b>box</span></span> has everything for you and your business</span><span class="h1-sub">Free online tools for PDFs, images, calculators and more</span></h1>
   <p class="lead">Merge and compress PDFs, remove photo backgrounds with AI, add watermarks, make invoices, and check your BMI or UK take-home pay. Everything runs in your browser, so nothing is uploaded.</p>
   <div class="search hero-search" role="search"><label for="hero-search" class="sr-only">Search all tools</label>

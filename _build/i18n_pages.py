@@ -128,9 +128,9 @@ def l_homepage(lang):
     page = head(hm["title"], hm["desc"], path, faq_ld(hm["faqs"]) + f'<script type="application/ld+json">{json.dumps(site, ensure_ascii=False)}</script>\n', "home") + f"""
 <div class="hero-band dark-band">
 <canvas id="net-bg" class="net-bg" aria-hidden="true"></canvas>
+{stat_bar(lang, len(loc["slugs"]))}
 <div class="wrap hero hero-split">
  <div class="hero-copy">
-  <span class="pill">{svg("sparkles")} {hm["pill"]}</span>
   <h1 class="brand-h1 greet-h1"><span class="h1-greet"><span class="wave" aria-hidden="true">👋</span>{hm["greet"]}</span><span class="h1-main">{hm["h1"]} <span class="h1-logo">{LOGO}<span class="h1-word" dir="ltr">e<b>tool</b>box</span></span></span><span class="h1-sub">{hm["sub"]}</span></h1>
   <p class="lead">{hm["lead"]}</p>
   <div class="search hero-search" role="search"><label for="hero-search" class="sr-only">{hm["search_label"]}</label>

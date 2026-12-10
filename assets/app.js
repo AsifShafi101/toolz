@@ -388,6 +388,21 @@
   markPro(); document.addEventListener("etb-pro-change", markPro);
 
 
+  /* ---------- Homepage stats bar: numbers count up once when they come into view ---------- */
+  function countUp(el) {
+    var to = +el.getAttribute("data-count") || 0, nf = window.NF || function (n) { return String(n); };
+    if (!to || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { el.textContent = nf(to); return; }
+    var t0 = 0, dur = 1200;
+    function step(ts) { if (!t0) t0 = ts; var k = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = nf(Math.round(to * e)); if (k < 1) requestAnimationFrame(step); }
+    requestAnimationFrame(step);
+  }
+  function initStats() {
+    var els = document.querySelectorAll(".sb-bar .sbi:not([hidden]) [data-count]"); if (!els.length) return;
+    if (!("IntersectionObserver" in window)) return;
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); countUp(e.target); } }); }, { threshold: .4 });
+    els.forEach(function (el) { io.observe(el); });
+  }
+
   /* ---------- Usage counter & feedback ---------- */
   function initUsage() {
     var CFG2 = window.ETB_CONFIG || {}, head = document.querySelector(".page-head[data-slug]"), isHome = !!document.getElementById("my-tools");
@@ -399,8 +414,8 @@
     var stats = null;
     fetch("/api/stats?tool=" + slug).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
       if (!j) return; stats = j;
-      var pill = document.querySelector(".hero .pill");
-      if (isHome && pill && j.total >= (CFG2.showSiteCounterFrom || 1000)) pill.insertAdjacentHTML("beforeend", ' · <span id="site-count">' + T("Used {n} times", { n: fmt(j.total) }) + "</span>");
+      var used = document.getElementById("stat-used");
+      if (isHome && used && j.total >= (CFG2.showSiteCounterFrom || 1000)) { var un = used.querySelector("[data-count]"); un.setAttribute("data-count", j.total); un.textContent = window.NF ? NF(j.total) : fmt(j.total); used.hidden = false; countUp(un); }
       if (head && j.toolUses >= (CFG2.showToolCounterFrom || 100)) { var t = head.querySelector(".privacy-tag"); if (t) t.insertAdjacentHTML("afterend", ' <span class="privacy-tag use-count">✓ ' + T("Used {n} times", { n: fmt(j.toolUses) }) + "</span>"); }
       renderRating();
     }).catch(function () {});
@@ -477,7 +492,7 @@
   document.addEventListener("DOMContentLoaded", function () {
     var form = document.getElementById("qr-form");
     if (form) initGenerator(form);
-    initProLinks(); initTheme(); initSearch(); initTabs(); initFavRecent(); initProBox(); initUsage();
+    initProLinks(); initTheme(); initSearch(); initTabs(); initFavRecent(); initProBox(); initUsage(); initStats();
   });
 })();
 

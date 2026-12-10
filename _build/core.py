@@ -10,6 +10,27 @@ LOGO = ('<span class="logo-mark cube3d" aria-hidden="true"><span class="cube3d-i
         + "".join(f'<i class="cf cf{i}"></i>' for i in range(1, 7)) + '</span></span>')
 
 
+STAT_TXT = {
+    "en": {"aria": "etoolbox in numbers", "tools": ("Free tools", "PDFs, images & more"), "langs": ("Languages", "EN · ES · عربي"),
+           "up": ("Files uploaded", "Runs on your device"), "free": ("Free", "No sign-up needed"), "used": ("Times used", "and counting")},
+    "es": {"aria": "etoolbox en cifras", "tools": ("Herramientas gratis", "PDF, imágenes y más"), "langs": ("Idiomas", "EN · ES · عربي"),
+           "up": ("Archivos subidos", "Todo en tu dispositivo"), "free": ("Gratis", "Sin registro"), "used": ("Usos", "y subiendo")},
+    "ar": {"aria": "etoolbox بالأرقام", "tools": ("أداة مجانية", "PDF وصور والمزيد"), "langs": ("لغات", "EN · ES · عربي"),
+           "up": ("ملفات تُرفع", "كل شيء على جهازك"), "free": ("مجاني", "بدون تسجيل"), "used": ("مرة استخدام", "والعدد في ازدياد")},
+}
+
+
+def stat_bar(lang, n_tools):
+    t = STAT_TXT[lang]
+    def tile(num, key, suffix="", extra=""):
+        a, b = t[key]
+        return (f'<li class="sbi sb-{key}"{extra}><span class="sb-cube">{LOGO}</span><div class="sb-txt">'
+                f'<strong class="sb-n" dir="ltr"><span data-count="{num}">{num}</span>{f"<b>{suffix}</b>" if suffix else ""}</strong>'
+                f'<span class="sb-l">{a}</span><span class="sb-s">{b}</span></div></li>')
+    return (f'<div class="wrap sb-wrap"><ul class="sb-bar" aria-label="{t["aria"]}">' + tile(n_tools, "tools")
+            + tile(3, "langs") + tile(0, "up") + tile(100, "free", "%") + tile(0, "used", "", ' id="stat-used" hidden') + "</ul></div>")
+
+
 def big_cube():
     """Hero 3x3x3 cube made of small cubes in the logo colours; the top layer twists like a puzzle cube."""
     accents = {(0, 0, 2): "o", (2, 0, 2): "w", (0, 2, 2): "w", (2, 2, 2): "o", (1, 1, 2): "n",
