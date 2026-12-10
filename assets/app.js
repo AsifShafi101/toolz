@@ -242,13 +242,39 @@
     update();
   }
 
+  /* ---------- Live settings from /admin/ (payment links, prices, contact, notice) ---------- */
+  function initSettings() {
+    var K = "etb-set", s = null;
+    try { var c = JSON.parse(sessionStorage.getItem(K) || "null"); if (c && Date.now() - c.t < 300000) s = c.s; } catch (e) {}
+    function apply(set) {
+      set = set || {};
+      Object.keys(set).forEach(function (k) { if (set[k]) CFG[k] = set[k]; });
+      initProLinks();
+      document.querySelectorAll("[data-paypal]").forEach(function (a) { if (CFG.paypalProUrl) { a.href = CFG.paypalProUrl; a.target = "_blank"; a.hidden = false; } });
+      document.querySelectorAll("[data-donate]").forEach(function (a) { if (CFG.paypalDonateUrl) { a.href = CFG.paypalDonateUrl; a.target = "_blank"; a.hidden = false; } });
+      if (CFG.notice && !document.querySelector(".site-notice") && !/^\/admin\//.test(location.pathname)) {
+        var n = document.createElement(CFG.noticeUrl ? "a" : "div"); n.className = "site-notice"; n.textContent = CFG.notice;
+        if (CFG.noticeUrl) n.href = CFG.noticeUrl;
+        document.body.insertBefore(n, document.body.firstChild);
+      }
+    }
+    if (s) return apply(s);
+    initProLinks();
+    fetch("/api/settings").then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) {
+      try { sessionStorage.setItem(K, JSON.stringify({ t: Date.now(), s: j })); } catch (e) {}
+      apply(j);
+    }).catch(function () {});
+  }
+
   function initProLinks() {
     Array.prototype.forEach.call(document.querySelectorAll("[data-plan]"), function (a) {
       var plan = a.getAttribute("data-plan");
       var url = plan === "yearly" ? CFG.proYearlyCheckoutUrl : CFG.proMonthlyCheckoutUrl;
-      if (url) { a.href = url; return; }
-      if (plan === "yearly") { a.hidden = true; return; } // one early-access button is enough until checkout exists
-      a.textContent = "Join early access";
+      if (!a.getAttribute("data-label")) a.setAttribute("data-label", a.textContent);
+      if (url) { a.href = url; a.textContent = a.getAttribute("data-label"); a.hidden = false; return; }
+      // No checkout link: with PayPal set, PayPal is the way to pay; otherwise one early-access button.
+      if (plan === "yearly" || CFG.paypalProUrl) { a.hidden = true; return; }
+      a.hidden = false; a.textContent = "Join early access";
       a.href = "mailto:" + (CFG.contactEmail || "") + "?subject=" + encodeURIComponent("etoolbox Pro early access") +
         "&body=" + encodeURIComponent("Hi, I'd like early access to etoolbox Pro (dynamic QR codes).\n\nBusiness name:\nWhat I'd use it for:\n");
     });
@@ -496,7 +522,7 @@
     (function () { var h = document.querySelector(".site-header"); if (!h) return; var on = false;
       function f() { var v = window.scrollY > 8; if (v !== on) { on = v; h.classList.toggle("scrolled", v); } }
       window.addEventListener("scroll", f, { passive: true }); f(); })();
-    initProLinks(); initTheme(); initSearch(); initTabs(); initFavRecent(); initProBox(); initUsage(); initStats();
+    initSettings(); initTheme(); initSearch(); initTabs(); initFavRecent(); initProBox(); initUsage(); initStats();
   });
 })();
 

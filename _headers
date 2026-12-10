@@ -1,3 +1,10 @@
+/admin/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+
 /background-remover/
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: credentialless
@@ -26,6 +33,8 @@
 
 # BEGIN versioned assets (generated)
 /assets/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/admin.js
   Cache-Control: public, max-age=31536000, immutable
 /assets/app.js
   Cache-Control: public, max-age=31536000, immutable

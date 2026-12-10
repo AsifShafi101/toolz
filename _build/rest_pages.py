@@ -42,6 +42,7 @@ pricing = head("Pricing – Free Tools & etoolbox Pro | etoolbox",
       </ul>
       <a class="btn" data-plan="monthly" href="#">Go Pro monthly</a>
       <a class="btn secondary" data-plan="yearly" href="#" style="margin-top:10px">Go Pro yearly</a>
+      <a class="btn paypal-btn" data-paypal href="#" hidden style="margin-top:10px" rel="noopener">Pay with PayPal</a>
     </div>
   </div>
   <div class="panel" id="pro-box" style="max-width:760px;margin:24px auto 0">
@@ -206,3 +207,52 @@ about = head("About etoolbox – Free, Private Online Tools Made in the UK", "Wh
 </div>
 """ + FOOT
 write("/about/", about)
+
+# ---------- /admin/: private settings + dashboard (no index, no ads, not in the sitemap) ----------
+ADMIN_CSS = """
+body.adm { background: var(--bg); } .adm-wrap { max-width: 1040px; margin: 0 auto; padding: 28px 20px 60px; }
+.adm-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 22px; }
+.adm-top .logo { font-size: 1.15rem; } .adm-top .logo small { font-weight: 600; color: var(--ink-soft); margin-left: 6px; }
+.adm-login { max-width: 420px; margin: 8vh auto 0; }
+.adm-tabs { display: flex; gap: 6px; margin-bottom: 18px; } .adm-tabs button { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 8px 16px; font: inherit; font-weight: 700; cursor: pointer; }
+.adm-tabs button[aria-selected="true"] { background: var(--ink); color: var(--card); border-color: var(--ink); }
+.adm-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 14px; }
+.adm-card, .adm-panel, .adm-group { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; box-shadow: var(--shadow); }
+.adm-card span { color: var(--ink-soft); font-size: .85rem; font-weight: 600; } .adm-card strong { display: block; font-size: 1.9rem; letter-spacing: -.03em; margin: 4px 0; } .adm-card small { color: var(--ink-soft); }
+.adm-panel { margin-bottom: 14px; } .adm-panel h2 { font-size: 1rem; margin: 0 0 12px; }
+.adm-chart { display: flex; align-items: flex-end; gap: 6px; height: 160px; padding-bottom: 18px; }
+.adm-bar { flex: 1; height: 100%; position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 2px; }
+.adm-bar i { display: block; width: 42%; border-radius: 4px 4px 0 0; min-height: 2px; } .adm-bar span { position: absolute; bottom: -18px; font-size: .7rem; color: var(--ink-soft); }
+.v { background: #c9d1e3; } .u { background: var(--brand); } .adm-key { font-size: .82rem; margin: 10px 0 0; } .adm-key i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin: 0 4px 0 10px; vertical-align: -1px; }
+.adm-two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } @media (max-width: 760px) { .adm-two { grid-template-columns: 1fr; } }
+.adm-table { width: 100%; border-collapse: collapse; font-size: .9rem; } .adm-table td { padding: 7px 0; border-bottom: 1px solid var(--line); } .adm-table td:last-child { text-align: right; font-weight: 700; }
+.adm-comments { list-style: none; padding: 0; margin: 0; font-size: .9rem; } .adm-comments li { padding: 8px 0; border-bottom: 1px solid var(--line); } .adm-comments li > span { display: block; margin-bottom: 2px; }
+.adm-group { margin: 0 0 14px; } .adm-group legend { font-weight: 800; padding: 0 6px; }
+.adm-field { display: block; margin: 10px 0 14px; } .adm-field span { display: block; font-weight: 700; margin-bottom: 6px; } .adm-field small { display: block; color: var(--ink-soft); margin-top: 5px; }
+.adm-field input.bad { border-color: #d64545; box-shadow: 0 0 0 3px rgba(214,69,69,.15); }
+.adm-save { position: sticky; bottom: 0; background: color-mix(in srgb, var(--bg) 92%, transparent); padding: 12px 0; display: flex; gap: 14px; align-items: center; backdrop-filter: blur(6px); }
+"""
+admin_html = f"""<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin · etoolbox</title><meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="{ver('style.css')}"><style>{ADMIN_CSS}</style></head>
+<body class="adm"><div class="adm-wrap">
+<div class="adm-top"><a class="logo" href="/">{LOGO}<span>e<b>tool</b>box</span><small>admin</small></a><button type="button" class="btn secondary" id="adm-logout">Sign out</button></div>
+<section id="adm-login" class="adm-login panel">
+  <h1 style="font-size:1.4rem;margin:0 0 6px">Sign in</h1><p class="muted" style="margin:0 0 16px">Enter the admin key you saved in Cloudflare as <code>ADMIN_TOKEN</code>. It stays in this tab only.</p>
+  <form id="adm-login-form"><label for="adm-key" style="font-weight:700">Admin key</label>
+  <input type="password" id="adm-key" autocomplete="current-password" style="margin:6px 0 14px">
+  <button class="btn" type="submit" style="width:100%">Sign in</button><p id="adm-login-msg" class="warn" role="status" style="margin:10px 0 0"></p></form>
+</section>
+<div id="adm-app" hidden>
+  <div class="adm-tabs" role="tablist"><button type="button" role="tab" data-adm-tab="dash" aria-selected="true">Dashboard</button><button type="button" role="tab" data-adm-tab="set" aria-selected="false">Payments &amp; settings</button></div>
+  <div id="adm-tab-dash"><div style="display:flex;justify-content:flex-end;margin-bottom:10px"><button type="button" class="btn secondary" id="adm-refresh">Refresh</button></div><div id="adm-dash"></div></div>
+  <form id="adm-tab-set" hidden novalidate><div id="adm-fields"></div>
+    <div class="adm-save"><button class="btn" type="submit">Save changes</button><span id="adm-save-msg" class="muted" role="status"></span></div></form>
+</div>
+</div>
+<script>try{{var t=localStorage.getItem("etb-theme");if(t)document.documentElement.setAttribute("data-theme",t);}}catch(e){{}}</script>
+<script src="{ver('admin.js')}"></script>
+</body></html>
+"""
+write("/admin/", admin_html)

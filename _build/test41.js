@@ -1,0 +1,34 @@
+// Admin area + live settings (needs `wrangler dev` on :8787 with a local D1 and ADMIN_TOKEN in .dev.vars; token passed via env ADM).
+const { chromium } = require('playwright');
+const BASE = process.env.BASE || 'http://localhost:8787', TOK = process.env.ADM || '';
+let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
+(async () => {
+  const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1200, height: 900 } }); const errs = [];
+  await ctx.route(/googlesyndication|fundingchoices/, r => r.abort());
+  const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message));
+  await p.goto(BASE + '/admin/'); ok(await p.isVisible('#adm-login') && !(await p.isVisible('#adm-app')), 'admin shows sign-in first');
+  ok(/noindex/.test(await p.getAttribute('meta[name=robots]', 'content')), 'admin page is noindex');
+  await p.fill('#adm-key', 'too-short'); await p.click('#adm-login-form button'); ok(/at least 16/.test(await p.textContent('#adm-login-msg')), 'short key rejected in page');
+  await p.fill('#adm-key', TOK); await p.click('#adm-login-form button'); await p.waitForSelector('#adm-app:not([hidden])', { timeout: 8000 });
+  await p.waitForSelector('.adm-card'); ok((await p.$$('.adm-card')).length === 4 && (await p.$$('.adm-bar')).length === 14, 'dashboard: 4 cards, 14-day chart');
+  await p.screenshot({ path: '/tmp/aud/admin-dash.png' });
+  await p.click('[data-adm-tab=set]');
+  await p.fill('#f-paypalProUrl', 'https://www.paypal.com/ncp/payment/TESTLINK'); await p.fill('#f-paypalDonateUrl', 'https://paypal.me/example');
+  await p.fill('#f-proMonthlyCheckoutUrl', ''); await p.fill('#f-notice', 'New: 12 more tools in Spanish and Arabic'); await p.fill('#f-noticeUrl', 'not a link');
+  await p.click('#adm-tab-set button[type=submit]'); await p.waitForTimeout(800);
+  ok(/Please check: noticeUrl/.test(await p.textContent('#adm-save-msg')) && await p.$eval('#f-noticeUrl', e => e.classList.contains('bad')), 'bad link flagged');
+  await p.fill('#f-noticeUrl', 'https://etoolbox.co.uk/es/'); await p.click('#adm-tab-set button[type=submit]'); await p.waitForTimeout(800);
+  ok(/Saved/.test(await p.textContent('#adm-save-msg')), 'settings saved');
+  await p.screenshot({ path: '/tmp/aud/admin-set.png', fullPage: true });
+  const q = await ctx.newPage(); q.on('pageerror', e => errs.push(e.message));
+  await q.goto(BASE + '/pricing/'); await q.waitForTimeout(1200);
+  ok(await q.isVisible('[data-paypal]') && await q.getAttribute('[data-paypal]', 'href') === 'https://www.paypal.com/ncp/payment/TESTLINK', 'pricing shows PayPal button with the saved link');
+  ok(!(await q.isVisible('[data-plan=monthly]')) && !(await q.isVisible('[data-plan=yearly]')), 'early-access buttons hidden when PayPal is the payment');
+  ok(await q.isVisible('.site-notice') && await q.getAttribute('.site-notice', 'href') === 'https://etoolbox.co.uk/es/', 'notice bar with link');
+  ok(await q.isVisible('footer [data-donate]') && await q.getAttribute('footer [data-donate]', 'href') === 'https://paypal.me/example', 'footer Support link');
+  await q.screenshot({ path: '/tmp/aud/pricing-paypal.png' });
+  await p.click('#adm-logout'); ok(await p.isVisible('#adm-login'), 'sign out');
+  const r = await (await fetch(BASE + '/api/admin/settings')).status; ok(r === 401, 'API refuses without key');
+  ok(errs.length === 0, 'no page errors ' + errs.join('|'));
+  await b.close(); console.log(fails ? fails + ' FAILED' : 'ALL PASS'); process.exit(fails ? 1 : 0);
+})();

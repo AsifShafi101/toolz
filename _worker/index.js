@@ -186,6 +186,7 @@ const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS feedback (id INTEGER PRIMARY KEY AUTOINCREMENT, tool TEXT NOT NULL, vote INTEGER NOT NULL, comment TEXT, ts INTEGER NOT NULL, ipday TEXT)",
   "CREATE INDEX IF NOT EXISTS fb_tool ON feedback(tool, ts)",
   "CREATE INDEX IF NOT EXISTS fb_ipday ON feedback(ipday, tool)",
+  "CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated INTEGER)",
 ];
 let schemaReady = null;
 function ensureSchema(env) { if (!schemaReady) schemaReady = env.DB.batch(SCHEMA.map(q => env.DB.prepare(q))).catch(e => { schemaReady = null; throw e; }); return schemaReady; }
@@ -205,7 +206,7 @@ async function hit(request, env) {
   if (!SLUG.test(tool)) return json(400, { error: "bad tool" });
   await ensureSchema(env);
   const now = Date.now(), up = "INSERT INTO counters (key, n, updated) VALUES (?1, 1, ?2) ON CONFLICT(key) DO UPDATE SET n = n + 1, updated = ?2";
-  await env.DB.batch([env.DB.prepare(up).bind("all", now), env.DB.prepare(up).bind("all:" + kind, now), env.DB.prepare(up).bind("tool:" + tool + ":" + kind, now)]);
+  await env.DB.batch([env.DB.prepare(up).bind("all", now), env.DB.prepare(up).bind("all:" + kind, now), env.DB.prepare(up).bind("tool:" + tool + ":" + kind, now), env.DB.prepare(up).bind("day:" + new Date(now).toISOString().slice(0, 10) + ":" + kind, now)]);
   return json(200, { ok: true, counted: true });
 }
 async function stats(url, env, ctx) {
@@ -272,6 +273,88 @@ async function indexNow(env) {
   return { status: r.status, urls: urlList.length };
 }
 
+// ---------- Site settings (payment links, prices, contact) and a small admin API ----------
+// Each setting: kind decides validation. Only these keys can be stored or shown.
+const SETTINGS = {
+  paypalProUrl: "url", paypalDonateUrl: "url", proMonthlyCheckoutUrl: "url", proYearlyCheckoutUrl: "url",
+  proMonthlyPrice: "short", proYearlyPrice: "short", contactEmail: "email", notice: "text", noticeUrl: "url",
+};
+function cleanSetting(kind, v) {
+  v = String(v == null ? "" : v).trim();
+  if (!v) return "";
+  if (kind === "url") { try { const u = new URL(v); if (u.protocol !== "https:") return null; return u.href; } catch { return null; } }
+  if (kind === "email") return /^[^\s@<>"]{1,64}@[a-z0-9.-]{1,190}\.[a-z]{2,}$/i.test(v) ? v : null;
+  if (kind === "short") return v.length <= 20 && !/[<>]/.test(v) ? v : null;
+  return v.length <= 200 && !/[<>]/.test(v) ? v : null;
+}
+async function readSettings(env) {
+  await ensureSchema(env);
+  const r = await env.DB.prepare("SELECT key, value, updated FROM settings").all(), out = {};
+  for (const row of r.results || []) if (row.key in SETTINGS) out[row.key] = row.value;
+  return out;
+}
+const SETTINGS_CACHE = "https://cache.etoolbox/settings-v1";
+async function publicSettings(env) {
+  if (!env.DB) return json(200, {});
+  const hitc = await caches.default.match(SETTINGS_CACHE); if (hitc) return hitc;
+  const res = new Response(JSON.stringify(await readSettings(env)), { headers: { "content-type": "application/json", "cache-control": "public, max-age=60" } });
+  await caches.default.put(SETTINGS_CACHE, res.clone());
+  return res;
+}
+async function sha(s) { return new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s))); }
+async function adminAuth(request, env) {
+  const tok = String(env.ADMIN_TOKEN || "");
+  if (tok.length < 16) return json(503, { error: "Admin isn't set up yet. Add a secret called ADMIN_TOKEN (16+ characters) to the toolz Worker in Cloudflare." });
+  if (!env.DB) return json(503, { error: "Database isn't connected." });
+  await ensureSchema(env);
+  const failKey = "adminfail:" + (await ipDay(request)), fails = await env.DB.prepare("SELECT n FROM counters WHERE key = ?1").bind(failKey).first();
+  if (fails && fails.n >= 10) return json(429, { error: "Too many wrong keys from this connection today. Try again tomorrow." });
+  const h = request.headers.get("authorization") || "", given = h.startsWith("Bearer ") ? h.slice(7) : "";
+  const [a, b] = await Promise.all([sha(given), sha(tok)]);
+  if (!crypto.subtle.timingSafeEqual(a, b)) {
+    await env.DB.prepare("INSERT INTO counters (key, n, updated) VALUES (?1, 1, ?2) ON CONFLICT(key) DO UPDATE SET n = n + 1, updated = ?2").bind(failKey, Date.now()).run();
+    return json(401, { error: "Wrong admin key." });
+  }
+  return null;
+}
+async function admin(request, env, url) {
+  const denied = await adminAuth(request, env); if (denied) return denied;
+  const path = url.pathname.slice("/api/admin/".length);
+  if (path === "settings" && request.method === "GET") return json(200, await readSettings(env));
+  if (path === "settings" && request.method === "POST") {
+    const b = await readBody(request), bad = [], stmts = [], now = Date.now();
+    for (const [k, kind] of Object.entries(SETTINGS)) {
+      if (!(k in b)) continue;
+      const v = cleanSetting(kind, b[k]);
+      if (v === null) { bad.push(k); continue; }
+      stmts.push(v ? env.DB.prepare("INSERT INTO settings (key, value, updated) VALUES (?1, ?2, ?3) ON CONFLICT(key) DO UPDATE SET value = ?2, updated = ?3").bind(k, v, now)
+                   : env.DB.prepare("DELETE FROM settings WHERE key = ?1").bind(k));
+    }
+    if (bad.length) return json(400, { error: "Please check: " + bad.join(", "), fields: bad });
+    if (stmts.length) { await env.DB.batch(stmts); await caches.default.delete(SETTINGS_CACHE); }
+    return json(200, await readSettings(env));
+  }
+  if (path === "dashboard" && request.method === "GET") {
+    const days = []; for (let i = 13; i >= 0; i--) days.push(new Date(Date.now() - i * 864e5).toISOString().slice(0, 10));
+    const [tot, top, daily, fb, recent] = await env.DB.batch([
+      env.DB.prepare("SELECT key, n FROM counters WHERE key IN ('all', 'all:visit', 'all:use')"),
+      env.DB.prepare("SELECT key, n FROM counters WHERE key LIKE 'tool:%:use' ORDER BY n DESC LIMIT 15"),
+      env.DB.prepare("SELECT key, n FROM counters WHERE key >= ?1 AND key < 'day;'").bind("day:" + days[0]),
+      env.DB.prepare("SELECT COUNT(*) AS n, SUM(vote = 1) AS up, SUM(vote = -1) AS down FROM feedback"),
+      env.DB.prepare("SELECT tool, vote, comment, ts FROM feedback WHERE comment IS NOT NULL AND comment != '' ORDER BY ts DESC LIMIT 20"),
+    ]);
+    const t = Object.fromEntries((tot.results || []).map(r => [r.key, r.n])), d = Object.fromEntries((daily.results || []).map(r => [r.key, r.n]));
+    return json(200, {
+      totals: { all: t.all || 0, visits: t["all:visit"] || 0, uses: t["all:use"] || 0 },
+      top: (top.results || []).map(r => ({ tool: r.key.slice(5, -4), uses: r.n })),
+      daily: days.map(day => ({ day, visits: d["day:" + day + ":visit"] || 0, uses: d["day:" + day + ":use"] || 0 })),
+      feedback: { total: fb.results[0].n || 0, up: fb.results[0].up || 0, down: fb.results[0].down || 0 },
+      comments: recent.results || [],
+    });
+  }
+  return json(404, { error: "Not found" });
+}
+
 export default {
   async scheduled(event, env, ctx) { ctx.waitUntil(indexNow(env)); },
   async fetch(request, env, ctx) {
@@ -283,6 +366,8 @@ export default {
     if (url.pathname === "/api/hit") return hit(request, env);
     if (url.pathname === "/api/stats") return stats(url, env, ctx);
     if (url.pathname === "/api/feedback") return feedback(request, env);
+    if (url.pathname === "/api/settings") return publicSettings(env);
+    if (url.pathname.startsWith("/api/admin/")) return admin(request, env, url);
     if (url.pathname.startsWith("/logo/")) return serveLogo(env, url.pathname);
     if (url.pathname.startsWith("/api/")) return json(404, { error: "Not found" });
     return env.ASSETS.fetch(request);
