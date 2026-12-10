@@ -77,6 +77,42 @@
         '<section class="adm-panel"><h2>Latest comments</h2>' + (d.comments.length ? '<ul class="adm-comments">' + d.comments.map(function (c) { return "<li><span>" + (c.vote > 0 ? "👍" : "👎") + " <b>" + esc(c.tool) + '</b> <span class="muted">' + new Date(c.ts).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + "</span></span>" + esc(c.comment) + "</li>"; }).join("") + "</ul>" : '<p class="muted">No comments yet.</p>') + "</section></div>";
     }).catch(function (er) { box.innerHTML = '<p class="warn">' + esc(er.message) + "</p>"; if (er.status === 401) logout(); });
   }
+  /* ----- Pro keys ----- */
+  function loadKeys() {
+    var box = $("adm-key-list"); box.innerHTML = '<p class="muted">Loading…</p>';
+    api("keys").then(function (d) {
+      if (!d.keys.length) { box.innerHTML = '<p class="muted">No keys yet.</p>'; return; }
+      var today = new Date().toISOString().slice(0, 10);
+      box.innerHTML = '<div style="overflow-x:auto"><table class="adm-table"><thead><tr><th>Key</th><th>Customer</th><th>Expires</th><th>PayPal ID</th><th>Status</th><th></th></tr></thead><tbody>' +
+        d.keys.map(function (k) {
+          var st = k.revoked ? "Cancelled" : (k.expires && k.expires < today ? "Expired" : "Active");
+          return '<tr class="' + (k.revoked ? "rev" : "") + '"><td><code>' + esc(k.key) + "</code></td><td>" + esc(k.email) + (k.note ? '<br><small class="muted">' + esc(k.note) + "</small>" : "") + "</td><td>" + esc(k.expires || "never") + "</td><td>" + esc(k.ref || "–") + "</td><td>" + st + "</td>" +
+            '<td><button type="button" class="adm-mini" data-revoke="' + esc(k.key) + '"' + (k.revoked ? ' data-undo="1">Restore' : ">Cancel") + "</button></td></tr>";
+        }).join("") + "</tbody></table></div>";
+    }).catch(function (er) { box.innerHTML = '<p class="warn">' + esc(er.message) + "</p>"; if (er.status === 401) logout(); });
+  }
+  function createKey(e) {
+    e.preventDefault(); var f = $("adm-key-form"), msg = $("adm-key-msg"), out = $("adm-key-new");
+    var body = { email: f.email.value.trim(), months: +f.months.value, ref: f.ref.value.trim(), note: f.note.value.trim() };
+    if (!body.ref && !confirm("No PayPal transaction ID entered. Create the key anyway?")) return;
+    msg.className = "muted"; msg.textContent = "Creating…";
+    api("keys", { method: "POST", body: body }).then(function (k) {
+      msg.textContent = ""; f.email.value = ""; f.ref.value = ""; f.note.value = "";
+      var mail = "Hi,\n\nThank you for buying etoolbox Pro. Your Pro key is:\n\n" + k.key + "\n\nTo use it, open https://etoolbox.co.uk/pricing/ and enter the key under \u201cActivate Pro\u201d. You can use it on your own devices until " + new Date(k.expires).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) + ".\n\nIf you need anything, just reply to this email.\n\netoolbox";
+      out.hidden = false;
+      out.innerHTML = '<div class="adm-newkey"><b>Key created for ' + esc(k.email) + '</b><code id="adm-k">' + esc(k.key) + '</code><button type="button" class="btn secondary" id="adm-copy-k">Copy key</button> <button type="button" class="btn secondary" id="adm-copy-m">Copy email to send</button> <a class="btn secondary" id="adm-mailto" href="mailto:' + encodeURIComponent(k.email) + "?subject=" + encodeURIComponent("Your etoolbox Pro key") + "&body=" + encodeURIComponent(mail) + '">Open in email</a><textarea readonly aria-label="Email to send">' + esc(mail) + "</textarea></div>";
+      $("adm-copy-k").onclick = function () { copy(k.key, this); }; $("adm-copy-m").onclick = function () { copy(mail, this); };
+      loadKeys();
+    }).catch(function (er) { msg.className = "warn"; msg.textContent = er.message; if (er.status === 401) logout(); });
+  }
+  function copy(t, b) { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { var o = b.textContent; b.textContent = "Copied ✓"; setTimeout(function () { b.textContent = o; }, 1500); }); }
+  function revoke(e) {
+    var b = e.target.closest("[data-revoke]"); if (!b) return;
+    var undo = b.hasAttribute("data-undo"), k = b.getAttribute("data-revoke");
+    if (!undo && !confirm("Cancel " + k + "? It stops working on the customer's devices within a day.")) return;
+    api("keys/revoke", { method: "POST", body: { key: k, undo: undo } }).then(loadKeys).catch(function (er) { alert(er.message); });
+  }
+
   function card(a, b, c) { return '<div class="adm-card"><span>' + a + "</span><strong>" + b + "</strong><small>" + c + "</small></div>"; }
 
   document.addEventListener("DOMContentLoaded", function () {
@@ -85,11 +121,14 @@
     $("adm-tab-set").addEventListener("submit", save);
     $("adm-logout").addEventListener("click", logout);
     $("adm-refresh").addEventListener("click", loadDash);
+    $("adm-key-form").addEventListener("submit", createKey);
+    $("adm-key-list").addEventListener("click", revoke);
     document.querySelectorAll("[data-adm-tab]").forEach(function (b) {
       b.addEventListener("click", function () {
         var t = b.getAttribute("data-adm-tab");
         document.querySelectorAll("[data-adm-tab]").forEach(function (x) { x.setAttribute("aria-selected", x === b ? "true" : "false"); });
-        $("adm-tab-dash").hidden = t !== "dash"; $("adm-tab-set").hidden = t !== "set";
+        $("adm-tab-dash").hidden = t !== "dash"; $("adm-tab-set").hidden = t !== "set"; $("adm-tab-keys").hidden = t !== "keys";
+        if (t === "keys") loadKeys();
       });
     });
     if (token()) api("settings").then(function (s) { showApp(true); fillSettings(s); loadDash(); }).catch(function () { logout(); });

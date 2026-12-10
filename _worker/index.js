@@ -337,6 +337,7 @@ async function admin(request, env, url) {
     if (stmts.length) { await env.DB.batch(stmts); await caches.default.delete(SETTINGS_CACHE); }
     return json(200, await readSettings(env));
   }
+  if (path.startsWith("keys")) return adminKeys(request, env, path);
   if (path === "dashboard" && request.method === "GET") {
     const days = []; for (let i = 13; i >= 0; i--) days.push(new Date(Date.now() - i * 864e5).toISOString().slice(0, 10));
     const [tot, top, daily, fb, recent] = await env.DB.batch([
@@ -354,6 +355,53 @@ async function admin(request, env, url) {
       feedback: { total: fb.results[0].n || 0, up: fb.results[0].up || 0, down: fb.results[0].down || 0 },
       comments: recent.results || [],
     });
+  }
+  return json(404, { error: "Not found" });
+}
+
+// Pro licence keys (KV "PRO"): value = {email, plan, expires, created, ref, note, revoked}; the same summary is kept as metadata for fast listing.
+const KEY_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O/1/I
+function newProKey() {
+  const b = crypto.getRandomValues(new Uint8Array(16)); let k = "ETB";
+  for (let g = 0; g < 4; g++) { k += "-"; for (let j = 0; j < 4; j++) k += KEY_ALPHABET[b[g * 4 + j] % 32]; }
+  return k;
+}
+async function adminKeys(request, env, path) {
+  if (!env.PRO) return json(503, { error: "The Pro key store (KV PRO) isn't connected." });
+  if (path === "keys" && request.method === "GET") {
+    const out = []; let cursor;
+    do {
+      const page = await env.PRO.list({ prefix: "key:", cursor, limit: 1000 });
+      for (const k of page.keys) {
+        let m = k.metadata;
+        if (!m) m = (await env.PRO.get(k.name, { type: "json" })) || {}; // keys made with the old script have no metadata
+        out.push({ key: k.name.slice(4), email: m.email || "", plan: m.plan || "pro", expires: m.expires || null, created: m.created || "", ref: m.ref || "", note: m.note || "", revoked: !!m.revoked });
+      }
+      cursor = page.list_complete ? null : page.cursor;
+    } while (cursor);
+    out.sort((a, b) => String(b.created).localeCompare(String(a.created)));
+    return json(200, { keys: out });
+  }
+  if (path === "keys" && request.method === "POST") {
+    const b = await readBody(request);
+    const email = String(b.email || "").trim(), months = Math.round(Number(b.months)), ref = String(b.ref || "").trim(), note = String(b.note || "").trim();
+    if (!/^[^\s@<>"]{1,64}@[a-z0-9.-]{1,190}\.[a-z]{2,}$/i.test(email)) return json(400, { error: "Enter the customer's email address." });
+    if (!(months >= 1 && months <= 36)) return json(400, { error: "Choose how many months (1 to 36)." });
+    if (ref.length > 60 || note.length > 120 || /[<>]/.test(ref + note)) return json(400, { error: "Keep the transaction ID and note short, with no < or >." });
+    const today = new Date(), exp = new Date(today.getTime() + Math.round(months * 30.44) * 864e5);
+    const rec = { email, plan: "pro", expires: exp.toISOString().slice(0, 10), created: today.toISOString().slice(0, 10), ref, note };
+    let key; for (let i = 0; i < 5; i++) { key = newProKey(); if (!(await env.PRO.get("key:" + key))) break; }
+    await env.PRO.put("key:" + key, JSON.stringify(rec), { metadata: rec });
+    return json(200, { key, ...rec, revoked: false });
+  }
+  if (path === "keys/revoke" && request.method === "POST") {
+    const b = await readBody(request), key = String(b.key || "").trim().toUpperCase(), undo = !!b.undo;
+    if (!/^ETB(-[A-Z0-9]{4}){4}$/.test(key)) return json(400, { error: "That isn't a Pro key." });
+    const rec = await env.PRO.get("key:" + key, { type: "json" });
+    if (!rec) return json(404, { error: "Key not found." });
+    if (undo) delete rec.revoked; else rec.revoked = true;
+    await env.PRO.put("key:" + key, JSON.stringify(rec), { metadata: rec });
+    return json(200, { key, ...rec, revoked: !!rec.revoked });
   }
   return json(404, { error: "Not found" });
 }

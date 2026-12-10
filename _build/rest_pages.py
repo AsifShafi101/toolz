@@ -230,6 +230,14 @@ body.adm { background: var(--bg); } .adm-wrap { max-width: 1040px; margin: 0 aut
 .adm-group { margin: 0 0 14px; } .adm-group legend { font-weight: 800; padding: 0 6px; }
 .adm-field { display: block; margin: 10px 0 14px; } .adm-field span { display: block; font-weight: 700; margin-bottom: 6px; } .adm-field small { display: block; color: var(--ink-soft); margin-top: 5px; }
 .adm-field input.bad { border-color: #d64545; box-shadow: 0 0 0 3px rgba(214,69,69,.15); }
+.adm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; } @media (max-width: 700px) { .adm-grid { grid-template-columns: 1fr; } }
+.adm-steps { margin: 0; padding-left: 20px; } .adm-steps li { margin: 0 0 6px; }
+.adm-newkey { margin-top: 16px; padding: 16px; border-radius: 14px; background: color-mix(in srgb, var(--accent) 8%, var(--card)); border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line)); }
+.adm-newkey code { display: block; font-size: 1.35rem; font-weight: 800; letter-spacing: .06em; margin: 6px 0 12px; }
+.adm-newkey textarea { width: 100%; min-height: 150px; font: inherit; font-size: .88rem; margin-top: 10px; }
+.adm-table .rev td { opacity: .5; text-decoration: line-through; } .adm-table .rev td:last-child { text-decoration: none; opacity: 1; }
+.adm-table th { text-align: left; font-size: .8rem; color: var(--ink-soft); padding: 6px 8px 6px 0; } .adm-table td { padding-right: 8px; vertical-align: top; } .adm-table td:last-child { white-space: nowrap; }
+.adm-mini { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 8px; padding: 4px 10px; font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; }
 .adm-save { position: sticky; bottom: 0; background: color-mix(in srgb, var(--bg) 92%, transparent); padding: 12px 0; display: flex; gap: 14px; align-items: center; backdrop-filter: blur(6px); }
 """
 admin_html = f"""<!DOCTYPE html>
@@ -245,8 +253,22 @@ admin_html = f"""<!DOCTYPE html>
   <button class="btn" type="submit" style="width:100%">Sign in</button><p id="adm-login-msg" class="warn" role="status" style="margin:10px 0 0"></p></form>
 </section>
 <div id="adm-app" hidden>
-  <div class="adm-tabs" role="tablist"><button type="button" role="tab" data-adm-tab="dash" aria-selected="true">Dashboard</button><button type="button" role="tab" data-adm-tab="set" aria-selected="false">Payments &amp; settings</button></div>
+  <div class="adm-tabs" role="tablist"><button type="button" role="tab" data-adm-tab="dash" aria-selected="true">Dashboard</button><button type="button" role="tab" data-adm-tab="set" aria-selected="false">Payments &amp; settings</button><button type="button" role="tab" data-adm-tab="keys" aria-selected="false">Pro keys</button></div>
   <div id="adm-tab-dash"><div style="display:flex;justify-content:flex-end;margin-bottom:10px"><button type="button" class="btn secondary" id="adm-refresh">Refresh</button></div><div id="adm-dash"></div></div>
+  <div id="adm-tab-keys" hidden>
+    <section class="adm-panel"><h2>Before you create a key: confirm the payment</h2>
+      <ol class="adm-steps"><li>Open the PayPal app or <a href="https://www.paypal.com/myaccount/activities" target="_blank" rel="noopener">paypal.com → Activity</a>. Don't rely on an email alone: fake "payment received" emails exist.</li>
+      <li>The payment should show as <b>Completed</b>, for the right amount, with the buyer's email.</li>
+      <li>Copy the <b>Transaction ID</b> from the payment details and paste it below, so every key is tied to a real payment.</li></ol></section>
+    <form id="adm-key-form" class="adm-panel" novalidate><h2>Create a Pro key</h2>
+      <div class="adm-grid"><label class="adm-field"><span>Customer email</span><input type="email" name="email" autocomplete="off" placeholder="customer@example.com"></label>
+      <label class="adm-field"><span>Length</span><select name="months"><option value="1">1 month</option><option value="12" selected>12 months</option><option value="3">3 months</option><option value="6">6 months</option><option value="24">24 months</option></select></label>
+      <label class="adm-field"><span>PayPal transaction ID</span><input type="text" name="ref" autocomplete="off" maxlength="60" placeholder="e.g. 8AB12345CD678901E"></label>
+      <label class="adm-field"><span>Note <small style="display:inline">(optional)</small></span><input type="text" name="note" autocomplete="off" maxlength="120" placeholder="e.g. monthly, paid £5.99"></label></div>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="btn" type="submit">Create key</button><span id="adm-key-msg" class="muted" role="status"></span></div>
+      <div id="adm-key-new" hidden></div></form>
+    <section class="adm-panel"><h2>All keys</h2><div id="adm-key-list"><p class="muted">Loading…</p></div></section>
+  </div>
   <form id="adm-tab-set" hidden novalidate><div id="adm-fields"></div>
     <div class="adm-save"><button class="btn" type="submit">Save changes</button><span id="adm-save-msg" class="muted" role="status"></span></div></form>
 </div>
