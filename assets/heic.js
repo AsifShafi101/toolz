@@ -6,7 +6,7 @@
   var libPromise = null;
   function lib() {
     if (window.HeicTo) return Promise.resolve(window.HeicTo);
-    if (!libPromise) libPromise = new Promise(function (res, rej) { var s = document.createElement("script"); s.src = "/assets/vendor/heic/heic-to.js"; s.onload = function () { res(window.HeicTo); }; s.onerror = function () { libPromise = null; rej(new Error("Couldn't load the HEIC decoder.")); }; document.head.appendChild(s); });
+    if (!libPromise) libPromise = new Promise(function (res, rej) { var s = document.createElement("script"); s.src = "/assets/vendor/heic/heic-to.js"; s.onload = function () { res(window.HeicTo); }; s.onerror = function () { libPromise = null; rej(new Error(T("Couldn't load the HEIC decoder."))); }; document.head.appendChild(s); });
     return libPromise;
   }
   function looksHeic(f) { return /\.(heic|heif)$/i.test(f.name) || /heic|heif/i.test(f.type); }
@@ -18,23 +18,23 @@
     function showWhen() { var png = form.elements.format.value === "image/png"; document.getElementById("q-wrap").hidden = png; document.getElementById("q-val").textContent = form.elements.quality.value + "%"; }
     async function convert(files) {
       files = files.filter(looksHeic).slice(0, 50);
-      if (!files.length) { msg.textContent = "Please choose .HEIC or .HEIF photos (the format iPhones use)."; return; }
-      msg.textContent = "Loading the converter…"; list.innerHTML = ""; outs = []; allBtn.hidden = true;
+      if (!files.length) { msg.textContent = T("Please choose .HEIC or .HEIF photos (the format iPhones use)."); return; }
+      msg.textContent = T("Loading the converter…"); list.innerHTML = ""; outs = []; allBtn.hidden = true;
       var HeicTo; try { HeicTo = await lib(); } catch (e) { msg.textContent = e.message; return; }
       var type = form.elements.format.value, ext = type === "image/png" ? "png" : "jpg";
       for (var i = 0; i < files.length; i++) {
-        msg.textContent = "Converting " + (i + 1) + " of " + files.length + "…";
+        msg.textContent = T("Converting {i} of {n}…", { i: i + 1, n: files.length });
         var li = document.createElement("li"); list.appendChild(li);
         try {
           var blob = await HeicTo({ blob: files[i], type: type, quality: q() });
           var name = base(files[i].name) + "." + ext, url = URL.createObjectURL(blob);
           outs.push({ name: name, blob: blob });
-          li.innerHTML = '<img alt="" class="heic-thumb"><span></span><span class="muted"></span><a>Download</a>';
+          li.innerHTML = '<img alt="" class="heic-thumb"><span></span><span class="muted"></span><a>' + T("Download") + "</a>";
           li.querySelector("img").src = url; li.children[1].textContent = name; li.children[2].textContent = kb(files[i].size) + " → " + kb(blob.size);
           var a = li.querySelector("a"); a.href = url; a.download = name;
-        } catch (err) { li.innerHTML = "<span></span><span class='warn'>Couldn't convert this file.</span>"; li.firstChild.textContent = files[i].name; }
+        } catch (err) { li.innerHTML = "<span></span><span class='warn'>" + T("Couldn't convert this file.") + "</span>"; li.firstChild.textContent = files[i].name; }
       }
-      msg.textContent = outs.length ? "Done. " + outs.length + " photo" + (outs.length === 1 ? "" : "s") + " converted." : "";
+      msg.textContent = outs.length ? T("Done. {x} converted.", { x: TP(outs.length, "photo") }) : "";
       allBtn.hidden = outs.length < 2; list.setAttribute("data-done", outs.length);
       if (outs.length === 1) list.querySelector("a").click();
     }

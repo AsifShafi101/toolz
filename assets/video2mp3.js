@@ -23,26 +23,26 @@ function init(form) {
   let file = null, duration = 0, conv = null, url = null;
 
   if (typeof AudioDecoder === "undefined") {
-    msg.innerHTML = "<span class='warn'>Your browser can't decode audio here yet. Please use the latest Chrome, Edge or Firefox (or Safari 26+).</span>";
+    msg.innerHTML = "<span class='warn'>" + T("Your browser can't decode audio here yet. Please use the latest Chrome, Edge or Firefox (or Safari 26+).") + "</span>";
   }
 
   async function pick(f) {
     if (!f) return;
     file = null; out.hidden = true; go.disabled = true; info.textContent = ""; bar.hidden = true;
-    msg.textContent = "Reading " + f.name + "…";
+    msg.textContent = T("Reading {f}…", { f: f.name });
     try {
       const M = await lib();
       const inp = new M.Input({ source: new M.BlobSource(f), formats: M.ALL_FORMATS });
       const track = await inp.getPrimaryAudioTrack();
-      if (!track) { msg.innerHTML = "<span class='warn'>This file has no audio track.</span>"; return; }
+      if (!track) { msg.innerHTML = "<span class='warn'>" + T("This file has no audio track.") + "</span>"; return; }
       duration = await inp.computeDuration();
       file = f;
-      info.textContent = f.name + " · " + fmtSize(f.size) + " · " + fmtTime(duration) + " long";
-      msg.textContent = "Ready. Choose a quality and press Convert to MP3.";
+      info.textContent = f.name + " · " + fmtSize(f.size) + " · " + T("{t} long", { t: fmtTime(duration) });
+      msg.textContent = T("Ready. Choose a quality and press Convert to MP3.");
       go.disabled = false; estimate();
     } catch (e) {
       console.error(e);
-      msg.innerHTML = "<span class='warn'>Couldn't read this file. Try an MP4, MOV, MKV, WebM, M4A, WAV or OGG file.</span>";
+      msg.innerHTML = "<span class='warn'>" + T("Couldn't read this file. Try an MP4, MOV, MKV, WebM, M4A, WAV or OGG file.") + "</span>";
     }
   }
   function settings() {
@@ -54,17 +54,17 @@ function init(form) {
     if (!file) return;
     const s = settings(); let len = duration;
     if (s.start > 0 || s.end > 0) len = Math.max(0, Math.min(duration, s.end > 0 ? s.end : duration) - (s.start > 0 ? s.start : 0));
-    $("v2m-est").textContent = "MP3 will be about " + fmtSize(len * s.kbps * 125) + ".";
+    $("v2m-est").textContent = T("MP3 will be about {s}.", { s: fmtSize(len * s.kbps * 125) });
   }
 
   async function convert() {
     if (!file || conv) return;
     const s = settings();
-    if (isNaN(s.start) || isNaN(s.end)) { msg.innerHTML = "<span class='warn'>Use times like 1:30 or 1:02:45.</span>"; return; }
-    if (s.end != null && s.start != null && s.end <= s.start) { msg.innerHTML = "<span class='warn'>The end time must be after the start time.</span>"; return; }
+    if (isNaN(s.start) || isNaN(s.end)) { msg.innerHTML = "<span class='warn'>" + T("Use times like 1:30 or 1:02:45.") + "</span>"; return; }
+    if (s.end != null && s.start != null && s.end <= s.start) { msg.innerHTML = "<span class='warn'>" + T("The end time must be after the start time.") + "</span>"; return; }
     const M = await lib();
     go.disabled = true; cancel.hidden = false; out.hidden = true; bar.hidden = false; barIn.style.width = "0%";
-    msg.textContent = "Converting… keep this tab open.";
+    msg.textContent = T("Converting… keep this tab open.");
     const t0 = performance.now();
     try {
       const input = new M.Input({ source: new M.BlobSource(file), formats: M.ALL_FORMATS });
@@ -78,7 +78,7 @@ function init(form) {
       conv.onProgress = (p) => {
         barIn.style.width = (p * 100).toFixed(1) + "%";
         const el = (performance.now() - t0) / 1000, left = p > 0.02 ? el / p - el : null;
-        msg.textContent = "Converting… " + Math.floor(p * 100) + "%" + (left != null ? " · about " + fmtTime(left) + " left" : "") + " · keep this tab open.";
+        msg.textContent = T("Converting…") + " " + Math.floor(p * 100) + "%" + (left != null ? " · " + T("about {t} left", { t: fmtTime(left) }) : "") + " · " + T("keep this tab open.");
       };
       await conv.execute();
       const blob = new Blob([target.buffer], { type: "audio/mpeg" });
@@ -87,14 +87,14 @@ function init(form) {
       const name = base(file.name) + ".mp3";
       $("v2m-audio").src = url;
       const a = $("v2m-dl"); a.href = url; a.download = name;
-      $("v2m-res").textContent = name + " · " + fmtSize(blob.size) + " · converted in " + fmtTime((performance.now() - t0) / 1000);
+      $("v2m-res").textContent = name + " · " + fmtSize(blob.size) + " · " + T("converted in {t}", { t: fmtTime((performance.now() - t0) / 1000) });
       out.hidden = false; out.setAttribute("data-size", blob.size);
       barIn.style.width = "100%";
-      msg.textContent = "Done! Your MP3 is ready.";
+      msg.textContent = T("Done! Your MP3 is ready.");
       a.click();
     } catch (e) {
-      if (conv && conv.state === "canceled") msg.textContent = "Cancelled.";
-      else { msg.innerHTML = "<span class='warn'>Sorry, this file couldn't be converted. It may use an audio format your browser can't decode. Try the latest Chrome or Edge.</span>"; console.error(e); }
+      if (conv && conv.state === "canceled") msg.textContent = T("Cancelled.");
+      else { msg.innerHTML = "<span class='warn'>" + T("Sorry, this file couldn't be converted. It may use an audio format your browser can't decode. Try the latest Chrome or Edge.") + "</span>"; console.error(e); }
       bar.hidden = true;
     } finally { conv = null; go.disabled = !file; cancel.hidden = true; }
   }

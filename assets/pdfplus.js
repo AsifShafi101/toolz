@@ -26,20 +26,20 @@
   function initProtect(form) {
     var input = $("pp-input"), msg = $("pp-msg"), out = $("pp-out"), run = $("run"), list = $("file-list"), file = null, bytes = null;
     bindDrop($("drop"), input, async function (files) {
-      var f = files.find(isPdf); if (!f) { msg.textContent = "Please choose a PDF file."; return; }
+      var f = files.find(isPdf); if (!f) { msg.textContent = T("Please choose a PDF file."); return; }
       bytes = await f.arrayBuffer(); file = f; msg.textContent = "";
       try {
         var d = await PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true });
-        if (d.isEncrypted) { msg.textContent = "This PDF already has a password. Remove it first with Unlock PDF, then protect it again."; run.disabled = true; return; }
-        fileRow(list, f, d.getPageCount() + " pages"); run.disabled = false;
-      } catch (e) { msg.textContent = "This file isn't a valid PDF."; run.disabled = true; }
+        if (d.isEncrypted) { msg.textContent = T("This PDF already has a password. Remove it first with Unlock PDF, then protect it again."); run.disabled = true; return; }
+        fileRow(list, f, TP(d.getPageCount(), "page")); run.disabled = false;
+      } catch (e) { msg.textContent = T("This file isn't a valid PDF."); run.disabled = true; }
     });
     form.elements.show.addEventListener("change", function () { var t = this.checked ? "text" : "password"; form.elements.pw.type = t; form.elements.pw2.type = t; });
     run.addEventListener("click", async function () {
       var e = form.elements, pw = e.pw.value, pw2 = e.pw2.value;
-      if (pw.length < 4) { msg.textContent = "Use a password of at least 4 characters (longer is safer)."; return; }
-      if (pw !== pw2) { msg.textContent = "The two passwords don't match."; return; }
-      run.disabled = true; msg.textContent = "Encrypting…";
+      if (pw.length < 4) { msg.textContent = T("Use a password of at least 4 characters (longer is safer)."); return; }
+      if (pw !== pw2) { msg.textContent = T("The two passwords don't match."); return; }
+      run.disabled = true; msg.textContent = T("Encrypting…");
       try {
         var doc = await PDFLib.PDFDocument.load(bytes);
         var owner = e.owner.value || Array.from(crypto.getRandomValues(new Uint8Array(18)), function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
@@ -49,7 +49,7 @@
         var res = await doc.save();
         result(out, new Blob([res], { type: "application/pdf" }), base(file.name) + "-protected.pdf", "Protected with AES-256. Keep the password safe: it can't be recovered.");
         msg.textContent = "";
-      } catch (err) { msg.textContent = "Couldn't protect this PDF: " + err.message; }
+      } catch (err) { msg.textContent = T("Couldn't protect this PDF:") + " " + err.message; }
       run.disabled = false;
     });
   }
@@ -58,24 +58,24 @@
   function initUnlock(form) {
     var input = $("pp-input"), msg = $("pp-msg"), out = $("pp-out"), run = $("run"), list = $("file-list"), pwRow = $("pw-row"), file = null, bytes = null;
     bindDrop($("drop"), input, async function (files) {
-      var f = files.find(isPdf); if (!f) { msg.textContent = "Please choose a PDF file."; return; }
+      var f = files.find(isPdf); if (!f) { msg.textContent = T("Please choose a PDF file."); return; }
       bytes = await f.arrayBuffer(); file = f; msg.textContent = ""; out.innerHTML = "";
       try {
         var d = await PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true });
-        fileRow(list, f, d.isEncrypted ? "password-protected" : "not protected");
-        if (!d.isEncrypted) { msg.textContent = "This PDF isn't password-protected, so there's nothing to remove."; run.disabled = true; return; }
+        fileRow(list, f, T(d.isEncrypted ? "password-protected" : "not protected"));
+        if (!d.isEncrypted) { msg.textContent = T("This PDF isn't password-protected, so there's nothing to remove."); run.disabled = true; return; }
         // Owner-password-only PDFs (restrictions but no open password) open with an empty password
-        try { await PDFLib.PDFDocument.load(bytes, { password: "" }); pwRow.hidden = true; form.dataset.nopw = "1"; msg.textContent = "This PDF opens without a password but has restrictions (printing, copying or editing). Click Unlock to remove them."; }
+        try { await PDFLib.PDFDocument.load(bytes, { password: "" }); pwRow.hidden = true; form.dataset.nopw = "1"; msg.textContent = T("This PDF opens without a password but has restrictions (printing, copying or editing). Click Unlock to remove them."); }
         catch (e) { pwRow.hidden = false; form.dataset.nopw = ""; form.elements.pw.focus(); }
         run.disabled = false;
-      } catch (e) { msg.textContent = "This file isn't a valid PDF."; run.disabled = true; }
+      } catch (e) { msg.textContent = T("This file isn't a valid PDF."); run.disabled = true; }
     });
     run.addEventListener("click", async function () {
-      run.disabled = true; msg.textContent = "Unlocking…";
+      run.disabled = true; msg.textContent = T("Unlocking…");
       try {
         var doc;
         try { doc = await PDFLib.PDFDocument.load(bytes, { password: form.dataset.nopw ? "" : form.elements.pw.value }); }
-        catch (e) { throw new Error("That password isn't right. Check it and try again."); }
+        catch (e) { throw new Error(T("That password isn't right. Check it and try again.")); }
         // Copy the decrypted pages into a fresh document so no encryption dictionary is carried over
         var outDoc = await PDFLib.PDFDocument.create(), copied = await outDoc.copyPages(doc, doc.getPageIndices());
         copied.forEach(function (pg) { outDoc.addPage(pg); });
