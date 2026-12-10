@@ -4,7 +4,8 @@
 NLW = 12.71  # National Living Wage (21+) from 1 April 2026 – GOV.UK press release
 MONTHLY = list(range(1000, 8001, 250))
 # 10p-precision search terms ("11.50 an hour annually") → 25p steps to £30, 50p steps to £50; whole pounds keep their old URLs
-HOURLY = sorted(set([NLW] + [x / 4 for x in range(40, 121)] + [x / 2 for x in range(61, 101)]))
+HOURLY = sorted(set([NLW] + [x / 2 for x in range(20, 61)] + list(range(31, 51))))
+HOURLY_REMOVED = sorted(set([x / 4 for x in range(40, 121)] + [x / 2 for x in range(61, 101)]) - set(HOURLY))
 HOURLY = [int(h) if h == int(h) else h for h in HOURLY]
 HOURS = 37.5
 

@@ -407,7 +407,7 @@ def directory():
 # Paste the publisher ID from AdSense (looks like ca-pub-1234567890123456) and rebuild. Empty = no ads anywhere.
 ADSENSE_CLIENT = os.environ.get("ETB_ADSENSE", "").strip() or "ca-pub-4901933588397482"
 # Pages that never show ads: tools that need strict browser isolation, and pages about money or legal terms.
-NO_ADS_PATHS = {"/background-remover/", "/es/quitar-fondo-imagen/", "/ar/background-remover/", "/passport-photo-maker/", "/pricing/", "/privacy/", "/terms/", "/contact/", "/web-development/", "/404"}
+NO_ADS_PATHS = {"/background-remover/", "/es/quitar-fondo-imagen/", "/ar/background-remover/", "/passport-photo-maker/", "/pricing/", "/privacy/", "/terms/", "/contact/", "/about/", "/web-development/", "/404"}
 
 
 def ads_head(path):
@@ -460,7 +460,7 @@ def foot(scripts=("qrcode.js",)):
   <div class="foot-bottom">
     <div class="foot-brand"><a class="logo" href="/">{LOGO}<span>e<b>tool</b>box</span></a><p>Free online tools for UK small businesses, freelancers and everyone else. Files are processed in your browser.</p>
       <p class="foot-mail">{svg("mail")} <a href="mailto:hello@etoolbox.co.uk">hello@etoolbox.co.uk</a></p></div>
-    <div class="foot-links"><a href="/web-development/">Website &amp; tool development</a><a href="/pricing/">Pricing</a><a href="/guides/">Guides</a><a href="/embed/">Free calculators for your site</a>{'<button type="button" class="linkish" data-cookie-settings>Cookie settings</button>' if ADSENSE_CLIENT else ""}<a href="/salary-after-tax/">Salary after tax</a><a href="/loan-repayments/">Loan repayments</a><a href="/vat-table/">VAT table</a><a href="/mortgage-repayments/">Mortgage repayments</a><a href="/hourly-wage/">Hourly wage to salary</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div>
+    <div class="foot-links"><a href="/web-development/">Website &amp; tool development</a><a href="/pricing/">Pricing</a><a href="/guides/">Guides</a><a href="/embed/">Free calculators for your site</a>{'<button type="button" class="linkish" data-cookie-settings>Cookie settings</button>' if ADSENSE_CLIENT else ""}<a href="/salary-after-tax/">Salary after tax</a><a href="/loan-repayments/">Loan repayments</a><a href="/vat-table/">VAT table</a><a href="/mortgage-repayments/">Mortgage repayments</a><a href="/hourly-wage/">Hourly wage to salary</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div>
   </div>
   <p class="foot-copy">© {YEAR} etoolbox.co.uk · Made in the UK</p>
 </div></footer>
@@ -570,6 +570,7 @@ def variant_links(slug):
 
 
 def tool_page(slug, title, h1, intro, ui, body, faqs, scripts, extra=""):
+    body = body + globals().get("TOOL_EXTRA", {}).get(slug, "")
     TOOL_SRC[slug] = {"ui": ui, "scripts": scripts, "extra": extra}
     path = f"/{slug}/"
     nav, bld = crumbs(slug, h1)

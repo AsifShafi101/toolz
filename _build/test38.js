@@ -4,7 +4,8 @@ const BASE = process.env.BASE || 'http://localhost:8765';
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 (async () => {
   const b = await chromium.launch(); const ctx = await b.newContext({ acceptDownloads: true }); const errs = [];
-  await ctx.route(/i\.ytimg\.com|googlesyndication|fundingchoices/, r => r.abort());
+  await ctx.route(/googlesyndication|fundingchoices/, r => r.abort());
+  await ctx.route(/i\.ytimg\.com/, r => r.fulfill({ status: 200, contentType: 'image/jpeg', body: require('fs').readFileSync('/tmp/t38/thumb.jpg') }));
   const open = async (u) => { const p = await ctx.newPage(); p.on('pageerror', e => errs.push(u + ' ' + e.message)); const r = await p.goto(BASE + u, { waitUntil: 'load' }); ok(r.status() === 200, 'loads ' + u); return p; };
   let p = await open('/es/pdf-a-excel/'); ok(/Convertir PDF a Excel/.test(await p.textContent('h1')), 'es h1');
   await p.setInputFiles('#pp-input', '/tmp/t38/extracto.pdf');
@@ -18,7 +19,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   p = await open('/ar/pdf-to-excel/'); await p.setInputFiles('#pp-input', '/tmp/t38/extracto.pdf'); await p.waitForFunction(() => document.querySelector('#xl-preview[data-ready]'));
   ok(/عُثر على 4 صفوف في صفحة واحدة/.test(await p.textContent('#pp-msg')), 'ar status: ' + await p.textContent('#pp-msg')); await p.close();
   p = await open('/pdf-to-excel/'); ok(await p.evaluate(() => ETBPdfPlus.toNumber('£1,234.50') === 1234.5 && ETBPdfPlus.toNumber('1.850,00 €') === null), 'English parsing unchanged'); await p.close();
-  p = await open('/es/descargar-miniatura-youtube/'); await p.fill('#url', 'https://youtu.be/dQw4w9WgXcQ'); await p.dispatchEvent('#url', 'input');
+  p = await open('/es/descargar-miniatura-youtube/'); await p.fill('#url', 'https://youtu.be/dQw4w9WgXcQ'); await p.dispatchEvent('#url', 'input'); await p.waitForSelector('#yt-out .yt-card', { timeout: 5000 }).catch(() => {});
   ok(/Descargar/.test(await p.textContent('#yt-out')) && /Estándar/.test(await p.textContent('#yt-out')), 'es thumbnail cards translated');
   await p.fill('#url', 'hola'); await p.dispatchEvent('#url', 'input'); ok(/no parece un enlace de YouTube/.test(await p.textContent('#yt-msg')), 'es error message'); await p.close();
   p = await open('/ar/youtube-thumbnail-downloader/'); await p.fill('#url', 'https://youtu.be/dQw4w9WgXcQ'); await p.dispatchEvent('#url', 'input'); ok(/تنزيل/.test(await p.textContent('#yt-out')), 'ar thumbnail cards translated'); await p.close();

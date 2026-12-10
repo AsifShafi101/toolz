@@ -23,7 +23,9 @@ const pay = (P, apr, y) => { const n = y * 12, r = Math.pow(1 + apr / 100, 1 / 1
   ok((await p.textContent('#calc-out')).includes('£1,680.00'), 'VAT page calculator prefilled');
   ok((await p.textContent('.sal-stats')).includes('£1,166.67'), 'VAT page remove-VAT figure');
   ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'VAT page no horizontal scroll');
-  r = await p.goto(BASE + '/vat-table/'); ok(r.status() === 114 + 86 || (await p.$$('tbody tr')).length === 114, 'VAT table 114 rows');
+  r = await p.goto(BASE + '/vat-table/'); ok((await p.$$('tbody tr')).length === 48, 'VAT table 48 curated rows');
+  ok(/\/vat-calculator\/10\/ \/vat-table\/ 301/.test(require('fs').readFileSync(__dirname + '/../_redirects', 'utf8')), 'retired VAT pages redirect to the table');
+  r = await p.goto(BASE + '/about/'); ok(r.status() === 200 && /About etoolbox/.test(await p.textContent('h1')), 'About page');
   await p.goto(BASE + '/vat-calculator/'); ok((await p.textContent('.var-links h2')) === 'Popular amounts plus VAT', 'VAT calculator links to amount pages');
   r = await p.goto(BASE + '/mortgage-calculator/150000/'); ok(r.status() === 200 && (await p.textContent('h1')) === '£150,000 mortgage: monthly repayments', 'mortgage page H1');
   const mp = (L, rate, y) => { const n = y * 12, rr = rate / 1200; return L * rr / (1 - Math.pow(1 + rr, -n)); };

@@ -31,8 +31,11 @@ VARIANT_LINKS["loan-calculator"] = [(loan_slug(n).strip("/"), gbp0(n) + " loan")
                                     (1000, 2000, 3000, 5000, 7500, 10000, 15000, 20000, 25000, 30000, 35000, 40000, 50000, 60000, 75000, 100000)] + [("loan-repayments", "All amounts →")]
 
 # Programmatic "£X plus VAT" pages (/vat-calculator/1400/)
-VAT_AMOUNTS = (list(range(10, 100, 10)) + list(range(100, 1000, 50)) + list(range(1000, 5000, 100))
-               + list(range(5000, 20000, 500)) + list(range(20000, 100001, 5000)))
+# Curated: common round amounts only (AdSense "thin content" — avoid hundreds of near-identical pages)
+VAT_AMOUNTS = [50, 100, 150, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750, 800, 850, 900, 950, 1000, 1100, 1200, 1250, 1300, 1400,
+               1500, 1600, 1750, 1800, 2000, 2500, 3000, 3500, 4000, 4500, 5000, 6000, 7500, 8000, 9000, 10000, 12000, 15000, 20000, 25000, 30000, 50000, 100000]
+VAT_REMOVED = sorted(set(list(range(10, 100, 10)) + list(range(100, 1000, 50)) + list(range(1000, 5000, 100))
+                     + list(range(5000, 20000, 500)) + list(range(20000, 100001, 5000))) - set(VAT_AMOUNTS))
 
 
 def vat_slug(n):
