@@ -24,7 +24,7 @@ def stat_bar(lang, n_tools):
     t = STAT_TXT[lang]
     def tile(num, key, suffix="", extra=""):
         a, b = t[key]
-        return (f'<li class="sbi sb-{key}"{extra}><span class="sb-cube">{LOGO}</span><div class="sb-txt">'
+        return (f'<li class="sbi sb-{key}"{extra}><span class="sb-sq" aria-hidden="true"></span><div class="sb-txt">'
                 f'<strong class="sb-n" dir="ltr"><span data-count="{num}">{num}</span>{f"<b>{suffix}</b>" if suffix else ""}</strong>'
                 f'<span class="sb-l">{a}</span><span class="sb-s">{b}</span></div></li>')
     return (f'<div class="wrap sb-wrap"><ul class="sb-bar" aria-label="{t["aria"]}">' + tile(n_tools, "tools")
