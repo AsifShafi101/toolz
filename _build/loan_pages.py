@@ -153,8 +153,8 @@ for _n in VAT_AMOUNTS:
 
 _rows = "".join(f'<tr><th><a href="{vat_slug(n)}">{gbp0(n)}</a></th><td>{gbp2(n * .2)}</td><td>{gbp2(n * 1.2)}</td><td>{gbp2(n / 1.2)}</td></tr>' for n in VAT_AMOUNTS)
 _faqs = [("What's the UK VAT rate?", "The standard rate is 20%. Some goods and services are 5% (reduced) or 0% (zero-rated).")]
-write("/vat-table/", head("VAT Table UK – Amounts Plus 20% VAT, £10 to £100,000 | etoolbox",
-      "Ready-reckoner VAT table: what common amounts from £10 to £100,000 come to with 20% VAT added, and what they are before VAT.",
+write("/vat-table/", head("VAT Table UK – Common Amounts Plus 20% VAT, £50 to £100,000 | etoolbox",
+      "Ready-reckoner VAT table: what common amounts from £50 to £100,000 come to with 20% VAT added, and what they are before VAT.",
       "/vat-table/", faq_ld(_faqs)) + f"""
 <div class="wrap">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><a href="/vat-calculator/">VAT calculator</a><span aria-hidden="true">›</span><span aria-current="page">VAT table</span></nav>
