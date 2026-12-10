@@ -23,7 +23,7 @@
   function token() { try { return sessionStorage.getItem(KEY) || ""; } catch (e) { return ""; } }
   function api(path, opts) {
     opts = opts || {};
-    return fetch("/api/admin/" + path, { method: opts.method || "GET", headers: { "authorization": "Bearer " + token(), "content-type": "application/json" }, body: opts.body ? JSON.stringify(opts.body) : undefined, cache: "no-store" })
+    return fetch("/api/admin/" + path, { method: opts.method || "GET", headers: { "authorization": "Bearer " + encodeURIComponent(token()), "content-type": "application/json" }, body: opts.body ? JSON.stringify(opts.body) : undefined, cache: "no-store" })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var e = new Error(j.error || ("Error " + r.status)); e.status = r.status; e.fields = j.fields; throw e; } return j; }); });
   }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }

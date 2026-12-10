@@ -303,13 +303,16 @@ async function publicSettings(env) {
 }
 async function sha(s) { return new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s))); }
 async function adminAuth(request, env) {
-  const tok = String(env.ADMIN_TOKEN || "");
+  const tok = String(env.ADMIN_TOKEN || "").trim();
   if (tok.length < 16) return json(503, { error: "Admin isn't set up yet. Add a secret called ADMIN_TOKEN (16+ characters) to the toolz Worker in Cloudflare." });
   if (!env.DB) return json(503, { error: "Database isn't connected." });
   await ensureSchema(env);
   const failKey = "adminfail:" + (await ipDay(request)), fails = await env.DB.prepare("SELECT n FROM counters WHERE key = ?1").bind(failKey).first();
   if (fails && fails.n >= 10) return json(429, { error: "Too many wrong keys from this connection today. Try again tomorrow." });
-  const h = request.headers.get("authorization") || "", given = h.startsWith("Bearer ") ? h.slice(7) : "";
+  const h = request.headers.get("authorization") || "";
+  let given = h.startsWith("Bearer ") ? h.slice(7) : "";
+  try { given = decodeURIComponent(given); } catch { /* sent as-is */ }
+  given = given.trim();
   const [a, b] = await Promise.all([sha(given), sha(tok)]);
   if (!crypto.subtle.timingSafeEqual(a, b)) {
     await env.DB.prepare("INSERT INTO counters (key, n, updated) VALUES (?1, 1, ?2) ON CONFLICT(key) DO UPDATE SET n = n + 1, updated = ?2").bind(failKey, Date.now()).run();
