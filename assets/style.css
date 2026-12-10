@@ -1493,3 +1493,12 @@ html[lang="ar"] .greet-h1 .h1-greet { font-weight: 700; }
   box-shadow: 0 2px 4px rgba(20,33,61,.05), 0 20px 44px -18px color-mix(in srgb, var(--brand) 45%, transparent); }
 .plan.featured .price { font-size: 2.9rem; }
 .plan .btn { width: 100%; }
+
+/* Footer: main tools per category + "All N" link; columns wrap evenly */
+.directory { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+.directory .dir-more a { color: var(--brand-dark); font-weight: 700; }
+.foot-bottom:first-child { padding-top: 6px; }
+@media (min-width: 1000px) { .directory { grid-template-columns: repeat(6, 1fr); } }
+.foot-links { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.foot-links a, .foot-links .linkish { margin: 0; padding: 6px 0; }
+@media (max-width: 560px) { .foot-links a { margin: 0; } }

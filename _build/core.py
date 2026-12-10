@@ -416,12 +416,23 @@ def head(title, desc, path, extra="", body_class=""):
 """
 
 
+# Footer shows the main tools of each category plus a link to the full list (the homepage lists everything).
+FOOT_PICKS = {"pdf": ["merge-pdf", "compress-pdf", "split-pdf", "pdf-to-word", "jpg-to-pdf"],
+              "images": ["background-remover", "image-compressor", "image-resizer", "passport-photo-maker", "image-to-text"],
+              "money": ["take-home-pay-calculator", "vat-calculator", "loan-calculator", "mortgage-calculator", "percentage-calculator"],
+              "web": ["json-formatter", "meta-description-generator", "website-speed-test", "dns-checker"],
+              "everyday": ["age-calculator", "word-counter", "bmi-calculator", "wheel-spinner", "password-generator"]}
+
+
 def directory():
     cols = []
     for key, title, blurb, tools in CATS:
-        links = "".join(f'<li><a href="/{s}/">{n}</a></li>' for s, i, n, d in tools)
-        cols.append(f'<div><h3><a href="/#{key}">{CAT_SHORT[key]}</a></h3><ul>{links}</ul></div>')
-    return '<nav class="directory" aria-label="All tools">' + "".join(cols) + "</nav>"
+        by = {t[0]: t for t in tools}
+        picks = [by[x] for x in FOOT_PICKS.get(key, []) if x in by] or tools[:4]
+        links = "".join(f'<li><a href="/{s}/">{n}</a></li>' for s, i, n, d in picks)
+        more = f'<li class="dir-more"><a href="/#{key}">All {len(tools)} →</a></li>' if len(tools) > len(picks) else ""
+        cols.append(f'<div><h3><a href="/#{key}">{CAT_SHORT[key]}</a></h3><ul>{links}{more}</ul></div>')
+    return '<nav class="directory" aria-label="Popular tools by category">' + "".join(cols) + "</nav>"
 
 
 # ---------- Google AdSense ----------
@@ -448,13 +459,17 @@ I18N_CATS = [("pdf", ["merge-pdf", "compress-pdf", "split-pdf", "pdf-to-word", "
              ("more", ["qr-code-generator", "wifi-qr-code-generator", "whatsapp-qr-code-generator", "menu-qr-code-generator", "word-counter", "case-converter", "remove-extra-spaces", "reverse-text", "text-to-speech", "speech-to-text", "password-generator", "wheel-spinner", "random-name-picker", "stopwatch", "countdown-timer", "json-formatter", "html-formatter", "csv-to-json", "barcode-generator", "colour-picker", "number-to-words", "arabic-keyboard-converter", "remove-arabic-diacritics", "arabic-text-direction", "dni-nie-validator", "invoice-generator"])]
 
 
-def foot_localized(tags):
+def foot_localized(tags, home=False):
     loc = L10N[LANG]; c = loc["chrome"]; P = loc["pages"]
-    cols = "".join(f'<div><h3><a href="{loc["home"]}#{k}">{loc["cats"][k][0]}</a></h3><ul>'
-                   + "".join(f'<li><a href="{lpath(s, LANG)}">{P[s]["name"]}</a></li>' for s in ss if s in loc["slugs"]) + "</ul></div>" for k, ss in I18N_CATS)
+    def col(k, ss):
+        ss = [x for x in ss if x in loc["slugs"]]; picks = ss[:5]
+        more = (f'<li class="dir-more"><a href="{loc["home"]}#{k}">' + ("Ver las {n} →" if LANG == "es" else "عرض الكل ({n}) ←").format(n=len(ss)) + "</a></li>") if len(ss) > 5 else ""
+        return (f'<div><h3><a href="{loc["home"]}#{k}">{loc["cats"][k][0]}</a></h3><ul>'
+                + "".join(f'<li><a href="{lpath(x, LANG)}">{P[x]["name"]}</a></li>' for x in picks) + more + "</ul></div>")
+    cols = "" if home else "".join(col(k, ss) for k, ss in I18N_CATS)
     return f"""</main>
 <footer class="site-footer"><div class="wrap">
-  <nav class="directory" aria-label="{c["dir"]}">{cols}</nav>
+  {f'<nav class="directory" aria-label="{c["dir"]}">{cols}</nav>' if cols else ""}
   <div class="foot-bottom">
     <div class="foot-brand"><a class="logo" href="{loc["home"]}">{LOGO}<span>e<b>tool</b>box</span></a><p>{c["blurb"]}</p>
       <p class="foot-mail">{svg("mail")} <a href="mailto:hello@etoolbox.co.uk">hello@etoolbox.co.uk</a></p></div>
@@ -474,10 +489,10 @@ def foot(scripts=("qrcode.js",)):
         files = [f"i18n-{LANG}.js", "i18n.js"] + files
     tags = "\n".join(f'<script src="{ver(x)}"></script>' for x in files)
     if LANG != "en":
-        return foot_localized(tags)
+        return foot_localized(tags, "network-bg.js" in scripts)
     return f"""</main>
 <footer class="site-footer"><div class="wrap">
-  {directory()}
+  {"" if "network-bg.js" in scripts else directory()}
   <div class="foot-bottom">
     <div class="foot-brand"><a class="logo" href="/">{LOGO}<span>e<b>tool</b>box</span></a><p>Free online tools for UK small businesses, freelancers and everyone else. Files are processed in your browser.</p>
       <p class="foot-mail">{svg("mail")} <a href="mailto:hello@etoolbox.co.uk">hello@etoolbox.co.uk</a></p></div>
