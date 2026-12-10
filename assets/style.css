@@ -1437,3 +1437,59 @@ html[lang="ar"] .greet-h1 .h1-greet { font-weight: 700; }
   .hero-visual .hero-cube { --u: 80px; }
 }
 @media (max-width: 480px) { .hero-visual { inset-inline-end: -55%; opacity: .1; } }
+
+/* ===== Design polish (Dec 2026 review): one consistent system, brand colours kept ===== */
+/* Header: lifts with a soft shadow once you scroll */
+.site-header { transition: box-shadow .2s ease, background .2s ease; }
+.site-header.scrolled { box-shadow: 0 1px 0 var(--line), 0 8px 24px -12px rgba(20,33,61,.22); backdrop-filter: saturate(160%) blur(10px); background: color-mix(in srgb, var(--card) 90%, transparent); }
+:root[data-theme="dark"] .site-header.scrolled { box-shadow: 0 10px 28px -12px rgba(0,0,0,.6); }
+
+/* Buttons: same height and radius everywhere, gentle lift on hover */
+.btn { border-radius: 12px; min-height: 46px; transition: transform .15s ease, box-shadow .15s ease, background .15s ease; }
+.btn:not(.secondary):not(.ghost):not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--brand) 70%, transparent); }
+.btn.secondary:hover { border-color: color-mix(in srgb, var(--brand) 45%, var(--line)); }
+.btn:disabled { cursor: not-allowed; }
+
+/* Upload areas: an icon, a soft tint and a clear hover state instead of a bare dashed box */
+.drop:not(.small) { padding: 30px 18px 32px; border-radius: 16px; border-color: color-mix(in srgb, var(--brand) 30%, #c9d1e3);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--brand) 4%, var(--card)), var(--card)); }
+.drop:not(.small)::before { content: ""; display: block; width: 52px; height: 52px; margin: 0 auto 12px; border-radius: 14px;
+  background: color-mix(in srgb, var(--brand) 12%, var(--card)) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff6b35' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 13v8'/%3E%3Cpath d='M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2'/%3E%3Cpath d='m8 17 4-4 4 4'/%3E%3C/svg%3E") center / 26px no-repeat;
+  transition: transform .2s ease; }
+.drop:not(.small):hover::before, .drop.over::before { transform: translateY(-3px); }
+.drop.over { box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 15%, transparent); }
+
+/* Result panels: a separate, lightly tinted card */
+.panel:has(> [aria-live]) { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 5%, var(--card)), var(--card) 70%); border-color: color-mix(in srgb, var(--accent) 18%, var(--line)); }
+
+/* Tool page header: lighter breadcrumbs, favourites button in the body font */
+.crumbs { font-size: .8rem; letter-spacing: .01em; }
+.crumbs a { opacity: .9; }
+.fav-btn { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; letter-spacing: 0; font-size: .8rem; line-height: 1.2; }
+@media (max-width: 600px) { .ph-row { flex-wrap: nowrap; align-items: center; } .ph-row .ti { width: 42px; height: 42px; border-radius: 12px; flex: none; } .ph-row .ti .ic { width: 22px; height: 22px; }
+  .ph-row h1 { font-size: clamp(1.8rem, 8vw, 2.2rem); } .ph-row h1 .fav-btn { display: block; margin: 8px 0 0; width: max-content; } }
+
+/* How-to instructions: numbered visual steps */
+.prose > ol:not(.steps) { list-style: none; counter-reset: step; padding: 0; margin: 14px 0 20px; display: grid; gap: 10px; }
+.prose > ol:not(.steps) > li { counter-increment: step; position: relative; padding: 11px 14px 11px 54px; margin: 0; min-height: 44px; display: block; line-height: 1.5;
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+.prose > ol:not(.steps) > li::before { content: counter(step); position: absolute; inset-inline-start: 12px; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; border-radius: 9px;
+  display: grid; place-items: center; font-weight: 800; font-size: .9rem; color: var(--brand-dark); background: color-mix(in srgb, var(--brand) 12%, var(--card)); }
+[dir="rtl"] .prose > ol:not(.steps) > li { padding: 10px 54px 10px 14px; }
+
+/* Homepage: clearer category headings and more room between sections */
+.cat { padding: 26px 0; }
+.cat-title { margin-bottom: 18px; }
+.cat-title h2 { font-size: clamp(1.6rem, 2.6vw, 1.95rem); }
+.cat-title p { font-size: .95rem; }
+#popular .tool-card { padding: 22px; }
+#popular .tool-card .ti { width: 48px; height: 48px; border-radius: 13px; }
+
+/* Pricing: Pro stands out without being flashy */
+.plans { gap: 24px; }
+.plan { border-radius: 20px; padding: 30px; display: flex; flex-direction: column; }
+.plan ul { flex: 1; }
+.plan.featured { border-width: 2px; background: linear-gradient(180deg, color-mix(in srgb, var(--brand) 6%, var(--card)), var(--card) 55%);
+  box-shadow: 0 2px 4px rgba(20,33,61,.05), 0 20px 44px -18px color-mix(in srgb, var(--brand) 45%, transparent); }
+.plan.featured .price { font-size: 2.9rem; }
+.plan .btn { width: 100%; }
