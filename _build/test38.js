@@ -35,6 +35,8 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   p = await open('/ar/whatsapp-qr-code-generator/'); await p.fill('#phone', '0501234567'); await p.dispatchEvent('#phone', 'input'); await p.waitForTimeout(300);
   ok(/رمز الدولة/.test(await p.textContent('#qr-warn')), 'ar: local 0-number asks for country code'); await p.close();
   p = await open('/es/codigo-qr-menu/'); ok(await p.inputValue('#heading') === 'Escanea para ver la carta', 'es menu card heading translated'); await p.close();
+  p = await open('/es/marca-de-agua-fotos/'); ok(/Poner marca de agua a tus fotos/.test(await p.textContent('h1')), 'es watermark page'); await p.close();
+  p = await open('/ar/photo-collage-maker/'); ok(/عمل كولاج صور/.test(await p.textContent('h1')) && /إضافة صور/.test(await p.textContent('body')), 'ar collage page'); await p.close();
   ok(errs.length === 0, 'no page errors ' + errs.join(' | '));
   await b.close(); console.log(fails ? fails + ' FAILED' : 'ALL PASSED'); process.exit(fails ? 1 : 0);
 })();

@@ -125,7 +125,7 @@
         if (cl[1] > 0) { dh = cl[3] * H - g * (cl[1] + cl[3] >= 0.999 ? 1.5 : 1); dy = cl[1] * H + g / 2; } if (cl[1] === 0 && cl[3] < 0.999) dh = cl[3] * H - g * 1.5;
         x.save(); x.beginPath(); if (x.roundRect) x.roundRect(dx, dy, dw, dh, rad); else x.rect(dx, dy, dw, dh); x.clip();
         if (pics[i]) cover(x, pics[i], dx, dy, dw, dh, (pan[i] || [0, 0])[0], (pan[i] || [0, 0])[1]);
-        else if (ui) { x.fillStyle = "rgba(127,127,127,.18)"; x.fillRect(dx, dy, dw, dh); x.fillStyle = "rgba(100,116,139,.9)"; x.font = "600 " + Math.round(Math.min(dw, dh) / 9) + "px system-ui, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("+ Add photo", dx + dw / 2, dy + dh / 2); }
+        else if (ui) { x.fillStyle = "rgba(127,127,127,.18)"; x.fillRect(dx, dy, dw, dh); x.fillStyle = "rgba(100,116,139,.9)"; x.font = "600 " + Math.round(Math.min(dw, dh) / 9) + "px system-ui, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(window.T ? T("+ Add photo") : "+ Add photo", dx + dw / 2, dy + dh / 2); }
         x.restore(); cl.box = [dx, dy, dw, dh];
       });
     }

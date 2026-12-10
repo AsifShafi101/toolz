@@ -422,7 +422,7 @@ def ads_head(path):
 
 
 I18N_CATS = [("pdf", ["merge-pdf", "compress-pdf", "split-pdf", "pdf-to-word", "pdf-to-excel", "word-to-pdf", "sign-pdf", "jpg-to-pdf", "pdf-to-jpg", "rotate-pdf"]),
-             ("images", ["background-remover", "image-to-text", "image-compressor", "image-resizer", "image-cropper", "image-converter", "jpg-to-png", "png-to-jpg", "youtube-thumbnail-downloader"]),
+             ("images", ["background-remover", "image-to-text", "image-compressor", "image-resizer", "image-cropper", "image-converter", "jpg-to-png", "png-to-jpg", "add-watermark-to-image", "photo-collage-maker", "youtube-thumbnail-downloader"]),
              ("maths", ["scientific-calculator", "age-calculator", "hijri-date-converter", "percentage-calculator", "unit-converter", "days-between-dates", "currency-converter", "zakat-calculator", "iva-calculator", "loan-calculator", "mortgage-calculator", "bmi-calculator"]),
              ("more", ["qr-code-generator", "wifi-qr-code-generator", "whatsapp-qr-code-generator", "menu-qr-code-generator", "word-counter", "case-converter", "remove-extra-spaces", "reverse-text", "text-to-speech", "speech-to-text", "password-generator", "wheel-spinner", "json-formatter", "html-formatter", "csv-to-json", "barcode-generator", "colour-picker", "number-to-words", "arabic-keyboard-converter", "remove-arabic-diacritics", "arabic-text-direction", "dni-nie-validator", "invoice-generator"])]
 

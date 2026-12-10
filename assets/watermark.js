@@ -3,6 +3,7 @@
    so the watermark can't be deleted in a PDF editor. Images: canvas, batch, zip download. */
 (function () {
   "use strict";
+  var Tx = function (x, v) { return window.T ? T(x, v) : x.replace(/\{(\w+)\}/g, function (_, k) { return v && v[k] != null ? v[k] : ""; }); };
   var FONTS = {
     hb: { pdf: "HelveticaBold", css: "bold {s}px Helvetica, Arial, sans-serif" },
     h: { pdf: "Helvetica", css: "{s}px Helvetica, Arial, sans-serif" },
@@ -231,7 +232,7 @@
     c = common(form, "img", refresh);
     bindDrop(drop, input, async function (files) {
       files = files.filter(function (f) { return /^image\//.test(f.type); }).slice(0, 50);
-      if (!files.length) { msg.textContent = "Please choose JPG, PNG or WebP images."; return; }
+      if (!files.length) { msg.textContent = Tx("Please choose JPG, PNG or WebP images."); return; }
       msg.textContent = ""; images = [];
       for (var i = 0; i < files.length; i++) { try { images.push({ file: files[i], img: await loadImage(files[i]) }); } catch (e) { msg.textContent = e.message; } }
       document.getElementById("wm-count").textContent = images.length + " image" + (images.length === 1 ? "" : "s") + " selected";
@@ -242,10 +243,10 @@
       if (!images.length) return;
       run.disabled = true; results.innerHTML = ""; outputs = [];
       var o = readOpts(form, "img"), fmt = form.elements.format.value;
-      if (o.type === "image" && !c.logo()) { msg.textContent = "Choose a logo or image to use as the watermark."; run.disabled = false; return; }
-      if (o.type === "text" && !o.text) { msg.textContent = "Type the watermark text."; run.disabled = false; return; }
+      if (o.type === "image" && !c.logo()) { msg.textContent = Tx("Choose a logo or image to use as the watermark."); run.disabled = false; return; }
+      if (o.type === "text" && !o.text) { msg.textContent = Tx("Type the watermark text."); run.disabled = false; return; }
       for (var i = 0; i < images.length; i++) {
-        msg.textContent = "Watermarking " + (i + 1) + " of " + images.length + "…";
+        msg.textContent = Tx("Watermarking {i} of {n}…", { i: i + 1, n: images.length });
         var im = images[i].img, cv = document.createElement("canvas"); cv.width = im.naturalWidth; cv.height = im.naturalHeight;
         var ctx = cv.getContext("2d"), type = fmt === "png" ? "image/png" : fmt === "webp" ? "image/webp" : fmt === "jpeg" ? "image/jpeg" : (images[i].file.type === "image/png" ? "image/png" : images[i].file.type === "image/webp" ? "image/webp" : "image/jpeg");
         if (type === "image/jpeg") { ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cv.width, cv.height); }
@@ -253,7 +254,7 @@
         var blob = await new Promise(function (r) { cv.toBlob(r, type, 0.92); });
         var name = base(images[i].file.name) + "-watermarked." + (type === "image/png" ? "png" : type === "image/webp" ? "webp" : "jpg");
         outputs.push({ name: name, blob: blob });
-        var li = document.createElement("li"), a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.textContent = "Download";
+        var li = document.createElement("li"), a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.textContent = Tx("Download");
         li.innerHTML = '<span></span><span class="muted"></span>'; li.firstChild.textContent = name; li.children[1].textContent = cv.width + "×" + cv.height + " · " + kb(blob.size); li.appendChild(a); results.appendChild(li);
       }
       msg.textContent = ""; allBtn.hidden = outputs.length < 2; run.disabled = false;
