@@ -52,7 +52,7 @@
           x.fillStyle = l.bgc; x.globalAlpha = 0.85; x.fillRect(bx - pad, y0 - lh / 2 - pad / 2, w + pad * 2, lh * lines.length + pad); x.globalAlpha = 1; x.shadowColor = "transparent"; }
         lines.forEach(function (t, j) { var y = y0 + j * lh; if (l.stroke > 0) { x.lineJoin = "round"; x.lineWidth = l.stroke * scale; x.strokeStyle = l.sc; x.strokeText(t, l.x * scale, y); } x.fillStyle = l.color; x.fillText(t, l.x * scale, y); });
         if (showSel && i === sel) { var mw = 0; lines.forEach(function (t) { mw = Math.max(mw, x.measureText(t).width); }); var bx2 = l.align === "center" ? l.x * scale - mw / 2 : l.align === "right" ? l.x * scale - mw : l.x * scale;
-          x.shadowColor = "transparent"; x.setLineDash([6, 4]); x.strokeStyle = "#ff6b35"; x.lineWidth = 2; x.strokeRect(bx2 - 6, y0 - lh / 2 - 4, mw + 12, lh * lines.length + 8); }
+          x.shadowColor = "transparent"; x.setLineDash([6, 4]); x.strokeStyle = "#00a99d"; x.lineWidth = 2; x.strokeRect(bx2 - 6, y0 - lh / 2 - 4, mw + 12, lh * lines.length + 8); }
         x.restore();
       });
     }

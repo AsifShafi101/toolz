@@ -388,7 +388,7 @@ def head(title, desc, path, extra="", body_class=""):
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#14213d">
+<meta name="theme-color" content="#0a2745">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/{font_pre}" as="font" type="font/woff2" crossorigin>

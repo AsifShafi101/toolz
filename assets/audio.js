@@ -94,8 +94,8 @@ function initCutter(form) {
   function draw(head) {
     const w = wave.clientWidth || 800, h = 140; if (wave.width !== w * 2) { wave.width = w * 2; wave.height = h * 2; } const x = wave.getContext("2d"), W = wave.width, H = wave.height, d = dur();
     x.clearRect(0, 0, W, H); const a = sel[0] / d * W, b = sel[1] / d * W;
-    x.fillStyle = "rgba(255,107,53,.12)"; x.fillRect(a, 0, b - a, H);
-    for (let i = 0; i < W; i += 2) { const p = peaks[Math.floor(i / W * peaks.length)] || 0, ph = Math.max(2, p * H * 0.9); x.fillStyle = i >= a && i <= b ? "#ff6b35" : "rgba(100,116,139,.45)"; x.fillRect(i, (H - ph) / 2, 1.6, ph); }
+    x.fillStyle = "rgba(0,169,157,.14)"; x.fillRect(a, 0, b - a, H);
+    for (let i = 0; i < W; i += 2) { const p = peaks[Math.floor(i / W * peaks.length)] || 0, ph = Math.max(2, p * H * 0.9); x.fillStyle = i >= a && i <= b ? "#00a99d" : "rgba(100,116,139,.45)"; x.fillRect(i, (H - ph) / 2, 1.6, ph); }
     x.fillStyle = "#c2410c"; [a, b].forEach((p) => { x.fillRect(p - 2, 0, 4, H); x.beginPath(); x.arc(p, H / 2, 12, 0, 7); x.fill(); });
     if (head != null) { x.fillStyle = "#0f172a"; x.fillRect(head / d * W - 1, 0, 2, H); }
     $("cu-len").textContent = "Selection: " + fmtTime(sel[1] - sel[0], true) + " of " + fmtTime(d, true);

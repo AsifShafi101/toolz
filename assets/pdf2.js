@@ -68,7 +68,7 @@
       var x = view.getContext("2d"), w = view.width, h = view.height; x.drawImage(bg, 0, 0);
       var r = { x: rect.x0 * w, y: rect.y0 * h, w: (rect.x1 - rect.x0) * w, h: (rect.y1 - rect.y0) * h };
       x.fillStyle = "rgba(15,23,42,.55)"; x.fillRect(0, 0, w, r.y); x.fillRect(0, r.y + r.h, w, h - r.y - r.h); x.fillRect(0, r.y, r.x, r.h); x.fillRect(r.x + r.w, r.y, w - r.x - r.w, r.h);
-      x.strokeStyle = "#ff6b35"; x.lineWidth = 2; x.setLineDash([6, 4]); x.strokeRect(r.x, r.y, r.w, r.h); x.setLineDash([]);
+      x.strokeStyle = "#00a99d"; x.lineWidth = 2; x.setLineDash([6, 4]); x.strokeRect(r.x, r.y, r.w, r.h); x.setLineDash([]);
       $("cp-size").textContent = "Cropped size: " + ((rect.x1 - rect.x0) * mmW()).toFixed(0) + " × " + ((rect.y1 - rect.y0) * mmH()).toFixed(0) + " mm";
     }
     var drag = null;

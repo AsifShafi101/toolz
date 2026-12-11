@@ -64,7 +64,7 @@
       view.width = W; view.height = H;
       var c = view.getContext("2d"); drawPhoto(c, st, pr, pxmm, bgColour());
       if (E.guides.checked) {
-        var g = guide(pr); c.save(); c.strokeStyle = "rgba(255,107,53,.95)"; c.lineWidth = 2; c.setLineDash([7, 5]);
+        var g = guide(pr); c.save(); c.strokeStyle = "rgba(0,169,157,.95)"; c.lineWidth = 2; c.setLineDash([7, 5]);
         c.beginPath(); c.ellipse(g.cx * pxmm, (g.top + g.ry) * pxmm, g.rx * pxmm, g.ry * pxmm, 0, 0, Math.PI * 2); c.stroke();
         c.setLineDash([]); c.lineWidth = 1.5; c.strokeStyle = "rgba(22,163,74,.9)";
         [[g.top, "Top of head"], [g.chin, "Chin"]].forEach(function (l) { c.beginPath(); c.moveTo(0, l[0] * pxmm); c.lineTo(W, l[0] * pxmm); c.stroke(); c.fillStyle = "rgba(22,163,74,.95)"; c.font = "600 11px system-ui, sans-serif"; c.fillText(l[1], 6, l[0] * pxmm - 4); });

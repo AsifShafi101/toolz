@@ -2,7 +2,7 @@
    1) Homepage hero (#net-bg inside .hero-band): fuller animation.
    2) Every page: a faint fixed background behind the content (#page-net). The hero and footer have
       solid backgrounds, so it only shows between them. Colours follow the site theme (teal #2a9d8f,
-      orange #ff6b35, navy #14213d). Pauses when the tab is hidden, runs at ~30 fps, and draws one still
+      teal #00a99d, gold #e6b85c, navy #0a2745). Pauses when the tab is hidden, runs at ~30 fps, and draws one still
       frame for people who prefer reduced motion. */
 (function () {
   "use strict";
@@ -12,7 +12,7 @@
     return t ? t === "dark" : !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
   }
   function rgba(c, a) { return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a + ")"; }
-  var TEAL = [42, 157, 143], ORANGE = [255, 107, 53], NAVY = [20, 33, 61], CYAN = [94, 234, 212];
+  var TEAL = [127, 227, 218], ORANGE = [0, 169, 157], NAVY = [10, 39, 69], CYAN = [94, 234, 212];
 
   function Net(canvas, opts) {
     // Phones and low-power devices get a lighter version: 25 fps, fewer dots and sparks, no grid.
@@ -24,8 +24,8 @@
     function pal() {
       var d = opts.dark || isDark(), k = opts.strength;
       return d
-        ? { node: CYAN, warm: [255, 150, 100], link: CYAN, linkA: 0.30 * k, glow: 0.85 * k, grid: "rgba(94,234,212," + 0.05 * k + ")" }
-        : { node: TEAL, warm: ORANGE, link: opts.page ? NAVY : TEAL, linkA: (opts.page ? 0.16 : 0.28) * k, glow: 0.55 * k, grid: "rgba(20,33,61," + 0.045 * k + ")" };
+        ? { node: CYAN, warm: [230, 184, 92], link: CYAN, linkA: 0.30 * k, glow: 0.85 * k, grid: "rgba(94,234,212," + 0.05 * k + ")" }
+        : { node: TEAL, warm: ORANGE, link: opts.page ? NAVY : TEAL, linkA: (opts.page ? 0.16 : 0.28) * k, glow: 0.55 * k, grid: "rgba(10,39,69," + 0.045 * k + ")" };
     }
     function size() {
       var w = opts.page ? window.innerWidth : canvas.parentElement.getBoundingClientRect().width;
