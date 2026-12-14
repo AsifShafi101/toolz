@@ -94,6 +94,10 @@ CATS = [
     ("money", "Money & tax calculators", "UK pay, VAT, pricing and borrowing, using 2026/27 rates.", [
         ("stamp-duty-calculator", "🏠", "Stamp duty calculator", "SDLT, LBTT and LTT for first-time buyers, movers and second homes."),
         ("student-loan-repayment-calculator", "🎓", "Student loan repayment calculator", "Monthly repayments for Plan 1, 2, 4, 5 and Postgraduate loans."),
+        ("pension-tax-relief-calculator", "🏦", "Pension tax relief calculator", "Tax relief on pension contributions and the extra to claim."),
+        ("redundancy-pay-calculator", "📦", "Redundancy pay calculator", "Statutory redundancy pay with the £751 weekly cap (2026)."),
+        ("maternity-pay-calculator", "🤱", "Maternity pay calculator", "Statutory Maternity Pay over 39 weeks (2026/27)."),
+        ("paternity-pay-calculator", "👶", "Paternity pay calculator", "Statutory Paternity Pay for 1 or 2 weeks (2026/27)."),
         ("national-insurance-calculator", "🧮", "National Insurance calculator", "Employee and employer NI per week, month or year (2026/27)."),
         ("salary-sacrifice-calculator", "🐷", "Salary sacrifice calculator", "What a salary sacrifice pension really costs you."),
         ("pay-rise-calculator", "📈", "Pay rise calculator", "How much of a raise you actually take home."),
@@ -247,6 +251,7 @@ ICONS = {
     "word-to-pdf": "file-output", "compare-documents": "git-compare", "image-to-text": "scan-text", "invoice-data-extractor": "file-spreadsheet",
     "batch-file-renamer": "text-cursor-input", "duplicate-file-finder": "copy", "file-checksum": "fingerprint",
     "take-home-pay-calculator": "wallet", "vat-calculator": "percent", "profit-margin-calculator": "trending-up", "hourly-rate-calculator": "timer",
+    "pension-tax-relief-calculator": "landmark", "redundancy-pay-calculator": "package-open", "maternity-pay-calculator": "baby", "paternity-pay-calculator": "baby",
     "national-insurance-calculator": "id-card", "salary-sacrifice-calculator": "piggy-bank", "pay-rise-calculator": "trending-up", "net-to-gross-salary-calculator": "arrow-left-right", "100k-tax-trap-calculator": "triangle-alert", "dividend-tax-calculator": "chart-line", "capital-gains-tax-calculator": "chart-candlestick",
     "self-employed-tax-calculator": "briefcase", "pro-rata-salary-calculator": "scale", "holiday-entitlement-calculator": "tree-palm", "ucas-points-calculator": "graduation-cap", "fuel-cost-calculator": "fuel",
     "mileage-allowance-calculator": "car", "loan-calculator": "landmark", "mortgage-calculator": "house", "compound-interest-calculator": "piggy-bank",

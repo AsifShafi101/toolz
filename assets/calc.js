@@ -116,6 +116,53 @@
 
   var more = {
     takehome: takeHome,
+    /* ---- Trending batch 3, Dec 2026 (2026/27 figures: £751 week cap, £194.32 SMP/SPP) ---- */
+    redundancy: function (v) {
+      var age = Math.floor(num(v.age)), yrs = Math.floor(num(v.years)), pay = num(v.weekly);
+      if (v.payper === "year") pay = pay / 52; else if (v.payper === "month") pay = pay * 12 / 52;
+      if (isNaN(age) || age < 16 || age > 100) return { error: "Enter your age." };
+      if (isNaN(yrs) || yrs < 0) return { error: "Enter your full years of service." };
+      if (yrs > age - 15) return { error: "Years of service can't be more than your working life since 16." };
+      if (isNaN(pay) || pay <= 0) return { error: "Enter your pay before tax." };
+      if (yrs < 2) return { rows: [["Statutory redundancy pay", gbp(0), true]], raw: { total: 0, weeks: 0 }, note: "You normally need at least 2 years' continuous service to get statutory redundancy pay. Check your contract for any enhanced scheme." };
+      var cap = v.nation === "ni" ? 783 : 751, wk = Math.min(pay, cap), n = Math.min(20, yrs), weeks = 0;
+      for (var i = 1; i <= n; i++) { var a = age - i; weeks += a >= 41 ? 1.5 : a >= 22 ? 1 : 0.5; }
+      var total = weeks * wk;
+      return { rows: [["Statutory redundancy pay", gbp(total), true], ["Weeks' pay", NF(weeks)], ["Week's pay used", gbp(wk) + (pay > cap ? " (capped)" : "")], ["Years counted", NF(n) + (yrs > 20 ? " (max 20)" : "")]],
+        raw: { total: r2(total), weeks: weeks }, note: "Redundancy pay up to £30,000 is usually tax-free (statutory and enhanced together). Notice pay and holiday pay are separate and are taxed as normal." };
+    },
+    smp: function (v) {
+      var awe = num(v.earn); if (v.payper === "year") awe = awe / 52; else if (v.payper === "month") awe = awe * 12 / 52;
+      if (isNaN(awe) || awe <= 0) return { error: "Enter your average earnings." };
+      var RATE = 194.32, nine = awe * 0.9, low = Math.min(RATE, nine);
+      if (awe < 129) return { rows: [["Statutory pay", T("Not eligible"), true]], raw: { total: 0 }, note: v.kind === "paternity" ? "You need average earnings of at least £129 a week to get Statutory Paternity Pay." : "With average earnings under £129 a week you can't get SMP, but you may get Maternity Allowance from Jobcentre Plus instead." };
+      var rows, total;
+      if (v.kind === "paternity") {
+        var w = num(v.weeks) === 1 ? 1 : 2; total = low * w;
+        rows = [["Statutory Paternity Pay", gbp(total), true], ["Per week", gbp(low)], ["Weeks", NF(w)]];
+      } else {
+        total = nine * 6 + low * 33;
+        rows = [["Total SMP over 39 weeks", gbp(total), true], ["Weeks 1–6 (90% of your earnings)", gbp(nine) + T(" a week")], ["Weeks 7–39", gbp(low) + T(" a week")], ["Weeks 1–6 total", gbp(nine * 6)], ["Weeks 7–39 total", gbp(low * 33)], ["Weeks 40–52", T("Unpaid (statutory)")]];
+      }
+      return { rows: rows, raw: { total: r2(total), low: r2(low), first: r2(nine) }, note: "Before tax and National Insurance, which are deducted as normal. Your employer's own scheme may pay more." };
+    },
+    pensionrelief: function (v) {
+      var inc = num(v.income), amt = num(v.amount); if (isNaN(inc) || inc < 0) return { error: "Enter your income." }; if (isNaN(amt) || amt <= 0) return { error: "Enter your contribution." };
+      var bands = v.region === "scotland" ? TAX.scot : TAX.ruk;
+      var tx = function (x) { var pa = Math.max(0, TAX.pa - Math.max(0, (x - TAX.taperFrom) / 2)); return bandTax(Math.max(0, x - pa), bands); };
+      var ras = v.method !== "netpay", gross = ras ? (v.entered === "net" ? amt / 0.8 : amt) : amt;
+      var trueRelief = tx(inc) - tx(Math.max(0, inc - gross)), rows, cost, extra = 0, topup = 0;
+      if (ras) { topup = gross * 0.2; extra = Math.max(0, trueRelief - topup); cost = gross - topup - extra; }
+      else { cost = gross - trueRelief; }
+      var total = gross - cost;
+      rows = [["Total going into your pension", gbp(gross), true], ["Real cost to you", gbp(cost)], ["Total tax relief", gbp(total) + " (" + pct(total / gross * 100) + ")"]];
+      if (ras) rows.push(["You pay in", gbp(gross - topup)], ["Basic-rate top-up from HMRC (added by your provider)", gbp(topup)], ["Extra relief to claim (Self Assessment or HMRC)", gbp(extra)]);
+      var note = ras ? (extra > 0 ? "You only get the extra relief if you claim it, through your Self Assessment tax return or by contacting HMRC. " : "") : "With net pay, your employer takes the contribution before tax, so you get all the relief automatically. ";
+      if (gross > 60000) note += "Above the £60,000 annual allowance you may face a tax charge. ";
+      if (gross > Math.max(3600, inc)) note += "Tax relief is limited to the higher of £3,600 or your UK earnings.";
+      if (ras && inc < TAX.pa) note += "Non-taxpayers still get the 20% top-up on up to £3,600 a year.";
+      return { rows: rows, raw: { gross: r2(gross), cost: r2(cost), extra: r2(extra) }, note: note.trim() || null };
+    },
     /* ---- Trending batch 2, Dec 2026 (2026/27 rates, checked on GOV.UK) ---- */
     ni: function (v) {
       var pay = num(v.pay); if (isNaN(pay) || pay < 0) return { error: "Enter your pay." };
