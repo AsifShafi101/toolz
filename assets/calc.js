@@ -116,6 +116,89 @@
 
   var more = {
     takehome: takeHome,
+    /* ---- Trending batch 2, Dec 2026 (2026/27 rates, checked on GOV.UK) ---- */
+    ni: function (v) {
+      var pay = num(v.pay); if (isNaN(pay) || pay < 0) return { error: "Enter your pay." };
+      var T3 = { year: [12570, 50270, 5000], month: [1048, 4189, 417], week: [242, 967, 96] }[v.period] || [12570, 50270, 5000];
+      var ee = Math.max(0, Math.min(pay, T3[1]) - T3[0]) * 0.08 + Math.max(0, pay - T3[1]) * 0.02;
+      var er = v.young === "yes" ? Math.max(0, pay - T3[1]) * 0.15 : Math.max(0, pay - T3[2]) * 0.15;
+      var per = { year: "a year", month: "a month", week: "a week" }[v.period] || "a year";
+      var mult = { year: 1, month: 12, week: 52 }[v.period] || 1;
+      return { rows: [["Your National Insurance " + per, gbp(ee), true], ["Your NI over a year", gbp(ee * mult)], ["Employer's NI " + per, gbp(er)], ["Total NI on this job " + per, gbp(ee + er)], ["Your effective NI rate", pay ? pct(ee / pay * 100) : "–"]],
+        raw: { ee: r2(ee), er: r2(er) } };
+    },
+    sacrifice: function (v) {
+      var sal = num(v.salary); if (isNaN(sal) || sal <= 0) return { error: "Enter your salary." };
+      var amt = v.how === "pct" ? sal * (num(v.pctamt) || 0) / 100 : num(v.amount) || 0;
+      if (amt <= 0) return { error: "Enter how much you want to sacrifice." }; if (amt >= sal) return { error: "The sacrifice must be less than your salary." };
+      var base = { salary: sal, period: "year", region: v.region, loan: v.loan, postgrad: "no", pension: 0 };
+      var a = takeHome(base).raw, b = takeHome(Object.assign({}, base, { pension: amt / sal * 100, sacrifice: "yes" })).raw;
+      var cost = a.net - b.net, ers = amt * 0.15;
+      return { rows: [["Into your pension each year", gbp(amt), true], ["Your take-home falls by", gbp(cost)], ["So each £1 in your pension costs you", gbp(cost / amt)],
+        ["Income Tax saved", gbp(a.tax - b.tax)], ["National Insurance saved", gbp(a.ni - b.ni)], ["Take-home per month before", gbp(a.net / 12)], ["Take-home per month after", gbp(b.net / 12)],
+        ["Employer's NI saved (some employers add this to your pension)", gbp(Math.max(0, Math.min(amt, Math.max(0, sal - 5000)) * 0.15))]],
+        raw: { cost: r2(cost), taxSaved: r2(a.tax - b.tax), niSaved: r2(a.ni - b.ni) },
+        note: "From April 2029 only the first £2,000 a year of salary sacrifice pension contributions will be free of National Insurance. Income Tax relief is not affected." };
+    },
+    payrise: function (v) {
+      var old = num(v.salary); if (isNaN(old) || old <= 0) return { error: "Enter your current salary." };
+      var nw = v.how === "new" ? num(v.newsal) : v.how === "amount" ? old + (num(v.rise) || 0) : old * (1 + (num(v.risepct) || 0) / 100);
+      if (isNaN(nw) || nw <= 0) return { error: "Enter your pay rise." };
+      var base = { period: "year", region: v.region, loan: v.loan, postgrad: "no", pension: num(v.pension) || 0 };
+      var a = takeHome(Object.assign({ salary: old }, base)).raw, b = takeHome(Object.assign({ salary: nw }, base)).raw;
+      var g = nw - old, n = b.net - a.net;
+      var rows = [["Extra take-home per month", gbp(n / 12), true], ["New salary", gbp(nw)], ["Rise before tax", gbp(g) + " (" + pct(g / old * 100) + ")"], ["Extra take-home per year", gbp(n)],
+        ["You keep of each extra £1", g ? gbp(n / g) : "–"], ["New take-home per month", gbp(b.net / 12)]];
+      return { rows: rows, raw: { newsal: r2(nw), extra: r2(n) } };
+    },
+    reverse: function (v) {
+      var want = num(v.target); if (isNaN(want) || want <= 0) return { error: "Enter the take-home pay you want." };
+      var yearly = v.period === "month" ? want * 12 : want;
+      var base = { period: "year", region: v.region, loan: v.loan, postgrad: "no", pension: num(v.pension) || 0 };
+      var lo = 0, hi = yearly * 4 + 100000, r;
+      for (var i = 0; i < 80; i++) { var mid = (lo + hi) / 2; r = takeHome(Object.assign({ salary: mid }, base)).raw; if (r.net < yearly) lo = mid; else hi = mid; }
+      r = takeHome(Object.assign({ salary: hi }, base)).raw;
+      return { rows: [["Salary you need (before tax)", gbp(hi), true], ["Per month before tax", gbp(hi / 12)], ["Take-home per month", gbp(r.net / 12)], ["Income Tax (year)", gbp(r.tax)], ["National Insurance (year)", gbp(r.ni)]]
+        .concat(r.pension ? [["Pension (year)", gbp(r.pension)]] : []).concat(r.sl ? [["Student loan (year)", gbp(r.sl)]] : []), raw: { gross: Math.round(hi) } };
+    },
+    trap100k: function (v) {
+      var inc = num(v.income); if (isNaN(inc) || inc <= 0) return { error: "Enter your income." };
+      var ani = inc - (num(v.pension) || 0), lost = Math.min(TAX.pa, Math.max(0, (ani - TAX.taperFrom) / 2));
+      var bands = v.region === "scotland" ? TAX.scot : TAX.ruk;
+      var full = bandTax(Math.max(0, ani - TAX.pa), bands), actual = bandTax(Math.max(0, ani - (TAX.pa - lost)), bands);
+      var need = Math.max(0, ani - TAX.taperFrom), rows;
+      var marg = v.region === "scotland" ? 67.5 : 60;
+      rows = [["Personal Allowance lost", gbp(lost), true], ["Extra Income Tax because of the taper", gbp(actual - full)], ["Adjusted net income", gbp(ani)]];
+      if (need > 0) {
+        var base = { period: "year", region: v.region, loan: "none", postgrad: "no", sacrifice: "yes" };
+        var a = takeHome(Object.assign({ salary: inc, pension: (num(v.pension) || 0) / inc * 100 }, base)).raw, b = takeHome(Object.assign({ salary: inc, pension: ((num(v.pension) || 0) + need) / inc * 100 }, base)).raw;
+        rows.push(["Extra pension to get back under £100,000", gbp(need)], ["Take-home you'd give up (salary sacrifice)", gbp(a.net - b.net)], ["Tax and NI saved", gbp(need - (a.net - b.net))]);
+      }
+      if (ani > 100000 && ani < 125140) rows.push(["Income Tax rate on your income between £100,000 and £125,140", marg + "%"]);
+      return { rows: rows, raw: { lost: r2(lost), extra: r2(actual - full), need: r2(need) },
+        note: ani > 100000 ? "Over £100,000 adjusted net income you also lose Tax-Free Childcare and the extra free childcare hours for working parents in England." : "You're under £100,000, so you keep your full Personal Allowance." };
+    },
+    dividend: function (v) {
+      var sal = num(v.other) || 0, div = num(v.dividends); if (isNaN(div) || div <= 0) return { error: "Enter your dividends." };
+      var total = sal + div, pa = Math.max(0, TAX.pa - Math.max(0, (total - TAX.taperFrom) / 2));
+      var start = Math.max(0, sal - pa), dTax = Math.max(0, div - Math.max(0, pa - sal));
+      var allow = Math.min(500, dTax), from = start + allow, to = start + dTax, tax = 0, B = [[37700, 0.1075], [125140, 0.3575], [Infinity, 0.3935]], prev = 0;
+      B.forEach(function (b) { var lo = Math.max(from, prev), hi = Math.min(to, b[0]); if (hi > lo) tax += (hi - lo) * b[1]; prev = b[0]; });
+      return { rows: [["Tax on your dividends", gbp(tax), true], ["Dividends after tax", gbp(div - tax)], ["Covered by the £500 dividend allowance", gbp(allow)], ["Covered by your Personal Allowance", gbp(div - dTax)], ["Effective rate on dividends", pct(tax / div * 100)]],
+        raw: { tax: r2(tax) }, note: "Tax on your salary or other income is separate. Dividends in an ISA or pension are tax-free and don't count." };
+    },
+    cgt: function (v) {
+      var gain = v.how === "sale" ? (num(v.sale) || 0) - (num(v.cost) || 0) - (num(v.costs) || 0) : num(v.gain);
+      if (isNaN(gain)) return { error: "Enter your gain." };
+      var inc = num(v.income) || 0, pa = Math.max(0, TAX.pa - Math.max(0, (inc - TAX.taperFrom) / 2)), taxable = Math.max(0, inc - pa);
+      var net = Math.max(0, gain - (num(v.losses) || 0)), charge = Math.max(0, net - 3000), tax, band = Math.max(0, 37700 - taxable), at18;
+      if (v.badr === "yes") { tax = charge * 0.18; at18 = charge; } else { at18 = Math.min(charge, band); tax = at18 * 0.18 + (charge - at18) * 0.24; }
+      var rows = [["Capital Gains Tax", gbp(tax), true], ["Your gain", gbp(gain)], ["Tax-free allowance used", gbp(Math.min(3000, net))], ["Taxable gain", gbp(charge)], ["Taxed at 18%", gbp(at18)]];
+      if (charge - at18 > 0) rows.push(["Taxed at 24%", gbp(charge - at18)]);
+      rows.push(["You keep", gbp(gain - tax)]);
+      return { rows: rows, raw: { tax: r2(tax), charge: r2(charge) },
+        note: "UK residential property sales must be reported and the tax paid within 60 days of completion. Selling your own home is usually exempt (Private Residence Relief)." };
+    },
     /* ---- Trending batch, Dec 2026 ---- */
     prorata: function (v) {
       var fte = num(v.fte); if (isNaN(fte) || fte <= 0) return { error: "Enter the full-time salary." };
