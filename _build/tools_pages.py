@@ -84,7 +84,7 @@ tool_page("hourly-rate-calculator",
     ("calc.js",))
 
 tool_page("percentage-calculator",
-    "Percentage Calculator – % of a Number, % Change | etoolbox",
+    "Percentage Calculator – Free, % of a Number & % Change | etoolbox",
     "Percentage calculator",
     "Work out a percentage of a number, what percentage one number is of another, or the percentage increase or decrease between two numbers.",
     calc_ui("percent", f"""

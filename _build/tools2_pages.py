@@ -74,7 +74,7 @@ tool_page("rotate-pdf", "Rotate PDF – Turn PDF Pages Free | etoolbox", "Rotate
 <div data-show-when="which=some"><label for="pages">Pages <span class="hint">(e.g. 2, 4-6)</span></label><input type="text" id="pages" name="pages"></div>"""),
     PDF_PRIVACY, [("Is the rotation permanent?", "Yes. The pages are saved rotated, so they'll display correctly in any PDF reader.")], PDF_SCRIPTS)
 
-tool_page("add-page-numbers-to-pdf", "Add Page Numbers to PDF Free | etoolbox", "Add page numbers to a PDF",
+tool_page("add-page-numbers-to-pdf", "Add Page Numbers to PDF Free – Online, No Sign-up | etoolbox", "Add page numbers to a PDF",
     "Number the pages of any PDF. Choose the position, the style ('1' or 'Page 1 of 10') and the starting number.",
     pdf_ui("numbers", button="Add page numbers", opts="""
 <div class="row">
@@ -169,7 +169,7 @@ tool_page("mortgage-calculator", "Mortgage Calculator UK – Monthly Repayments 
     [("Repayment or interest only?", "With a repayment mortgage you clear the loan by the end of the term. With interest only, you still owe the full amount at the end and need a plan to repay it.")],
     ("calc.js",))
 
-tool_page("compound-interest-calculator", "Compound Interest & Savings Calculator UK | etoolbox", "Savings & compound interest calculator",
+tool_page("compound-interest-calculator", "Compound Interest Calculator UK – Savings & Interest | etoolbox", "Savings & compound interest calculator",
     "See how your savings could grow with regular deposits and compound interest. It's useful for ISAs, savings accounts and business reserves.",
     calc_ui("compound", """
 <div class="row"><div><label for="initial">Starting amount (£)</label><input type="text" id="initial" name="initial" inputmode="decimal" placeholder="e.g. 1000"></div>
@@ -181,7 +181,7 @@ tool_page("compound-interest-calculator", "Compound Interest & Savings Calculato
     [("What is compound interest?", "It's interest earned on your interest. Over time, your balance grows faster than with simple interest.")],
     ("calc.js",))
 
-tool_page("discount-calculator", "Discount Calculator – Sale Price & % Off | etoolbox", "Discount calculator",
+tool_page("discount-calculator", "Discount Calculator – Work Out Sale Price & % Off | etoolbox", "Discount calculator",
     "Work out a sale price after a percentage discount, including 'extra % off' deals, or find what percentage off a price is.",
     calc_ui("discount", f"""
 <label>Calculation</label>{seg("mode", [("price", "Sale price"), ("find", "% off")], "price")}
@@ -215,7 +215,7 @@ tool_page("days-between-dates", "Days Between Dates & Working Days Calculator UK
 <p>Working days exclude weekends and England &amp; Wales bank holidays from 2025 to 2028. Scotland and Northern Ireland have some different bank holidays.</p>""",
     [("Does it count the start date?", "No. It counts the days from the start date to the end date. Tick 'Include the end date' to count both.")], ("calc.js",))
 
-tool_page("unit-converter", "Unit Converter – Metric & Imperial (UK) | etoolbox", "Unit converter",
+tool_page("unit-converter", "Unit Converter – Free Metric & Imperial Conversions (UK) | etoolbox", "Unit converter",
     "Convert length, weight, volume, temperature, area, speed, data and fuel economy, between metric and UK imperial units.",
     """
   <div class="gen">

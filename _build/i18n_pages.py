@@ -104,7 +104,7 @@ def l_tool_page(slug, lang):
   {tr_html(src["ui"], lang)}
   {l_share(path, html.unescape(p["h1"]) + c["share_suffix"], c)}
   {L_EXTRA.get((lang, slug), "")}
-  <section class="prose">{p["body"]}</section>
+  <section class="prose">{p["body"]}{L_MORE.get((lang, slug), "")}</section>
   {l_faq(p["faqs"], c)}
   <section><h2>{c["more"]}</h2><div class="grid">{"".join(l_card(s, lang) for s in others[:8])}</div></section>
 </div>

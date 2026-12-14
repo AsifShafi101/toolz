@@ -32,7 +32,7 @@ tool_page("batch-file-renamer", "Batch File Renamer – Rename Multiple Files On
      ("Is the script safe?", "It only contains rename commands for the files you chose, and you can open it in a text editor to check. On Mac/Linux it won't overwrite existing files.")],
     ("vendor/fflate.min.js", "files.js"))
 
-tool_page("duplicate-file-finder", "Duplicate File Finder Online – Find Identical Files Free | etoolbox", "Duplicate file finder",
+tool_page("duplicate-file-finder", "Free Duplicate File Finder – Find Duplicate Files, No Upload | etoolbox", "Duplicate file finder",
     "Choose a folder to find identical files, even if they have different names. See how much space you'd free. Files are compared on your device using SHA-256 fingerprints.",
     """
   <div class="panel" data-dupes>

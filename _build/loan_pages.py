@@ -13,7 +13,7 @@ def loan_page(n):
     N = gbp0(n)
     ex5 = loan_pay(n, LOAN_EX_APR, 5)
     tot5 = ex5 * 60
-    title = f"{N} Loan Calculator – Monthly Repayments Over 1 to 10 Years | etoolbox"
+    title = f"{N} Loan Calculator – Repayments Over 5 Years & More | etoolbox"
     desc = (f"Borrowing {N}? At an example {LOAN_EX_APR}% APR you'd repay {gbp2(ex5)} a month over 5 years, {gbp0(tot5)} in total. "
             f"See repayments at APRs from 4.9% to 29.9% and terms from 1 to 10 years.")
     # Repayment grid
