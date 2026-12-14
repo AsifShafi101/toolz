@@ -262,7 +262,7 @@ async function proActivate(request, env) {
 
 /* ---------- IndexNow: tell Bing, Yandex, Seznam, Naver about every page (weekly cron) ---------- */
 const INDEXNOW_KEY = "f299230eb1b791933e0579b10765e831";
-// Weekly run: every URL. Daily run: only pages whose <lastmod> is within the last 3 days.
+// Daily 03:17 UTC run. Mondays: every URL. Other days: only pages whose <lastmod> is within the last 3 days.
 async function indexNow(env, recentOnly) {
   const sm = await (await env.ASSETS.fetch("https://etoolbox.co.uk/sitemap.xml")).text();
   const since = new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 10);
@@ -411,7 +411,7 @@ async function adminKeys(request, env, path) {
 }
 
 export default {
-  async scheduled(event, env, ctx) { ctx.waitUntil(indexNow(env, event.cron !== "17 3 * * 1")); },
+  async scheduled(event, env, ctx) { ctx.waitUntil(indexNow(env, new Date(event.scheduledTime).getUTCDay() !== 1)); },
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname === "/api/screenshot") return screenshot(request, env, ctx, url);
