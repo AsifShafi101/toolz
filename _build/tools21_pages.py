@@ -72,7 +72,7 @@ tool_page("pay-rise-calculator",
     _C)
 
 tool_page("net-to-gross-salary-calculator",
-    "Net to Gross Salary Calculator UK 2026/27 – Salary for Your Take-Home | etoolbox",
+    "Net to Gross Salary Calculator UK 2026/27 | etoolbox",
     "Net to gross salary calculator",
     "Work backwards from the take-home pay you want to the salary you need before tax, NI, pension and student loan, using 2026/27 UK rates.",
     calc_ui("reverse", f"""
@@ -124,7 +124,7 @@ tool_page("dividend-tax-calculator",
     _C)
 
 tool_page("capital-gains-tax-calculator",
-    "Capital Gains Tax Calculator UK 2026/27 – Shares, Property & Crypto | etoolbox",
+    "Capital Gains Tax Calculator UK 2026/27 – 18% & 24%",
     "Capital Gains Tax calculator",
     "Estimate Capital Gains Tax on shares, crypto, a second home or other assets for 2026/27, using the £3,000 allowance and the 18% and 24% rates.",
     calc_ui("cgt", f"""

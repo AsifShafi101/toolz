@@ -95,7 +95,7 @@ L10N["es"]["pages"].update({
         "<h2>Cuenta atrás hasta una fecha</h2><p>Elige <em>hasta una fecha y hora</em> para contar los días, horas y minutos que faltan para un viaje, una boda o el fin de curso. Pulsa <strong>Copiar enlace</strong> para compartir la misma cuenta atrás.</p>",
         [("¿Sonará si estoy en otra pestaña?", "Sí, y si lo permites también verás una notificación."), ("¿Es gratis?", "Sí, sin registro.")]),
     "fraction-calculator": _pg("Calculadora de fracciones", "Suma, resta, multiplica y divide fracciones con el resultado simplificado.",
-        "Calculadora de fracciones con procedimiento – Sumar, restar, multiplicar y dividir | etoolbox", "Calculadora de fracciones",
+        "Calculadora de fracciones con procedimiento paso a paso | etoolbox", "Calculadora de fracciones",
         "Suma, resta, multiplica y divide fracciones y números mixtos. Obtienes el resultado simplificado, como número mixto, en decimal y en porcentaje, y los pasos para fracciones sencillas.",
         "<h2>Cómo se hace</h2><ul><li><strong>Sumar y restar</strong>: busca un denominador común, suma o resta los numeradores y simplifica. 1/2 + 3/4 = 2/4 + 3/4 = 5/4 = 1 1/4.</li><li><strong>Multiplicar</strong>: multiplica numeradores entre sí y denominadores entre sí. 2/3 × 3/8 = 6/24 = 1/4.</li><li><strong>Dividir</strong>: invierte la segunda fracción y multiplica. 1/2 ÷ 3/4 = 1/2 × 4/3 = 2/3.</li></ul>"
         "<h2>Cómo escribirlas</h2><p>Escribe las fracciones con barra (3/4) y los números mixtos con un espacio (2 1/3). Puedes usar paréntesis y potencias.</p>",

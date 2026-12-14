@@ -65,7 +65,7 @@ tool_page("child-benefit-tax-charge-calculator",
     _C)
 
 tool_page("rental-income-tax-calculator",
-    "Rental Income Tax Calculator UK 2026/27 – Landlord Tax & Section 24 | etoolbox",
+    "Rental Income Tax Calculator UK 2026/27 – Landlord Tax",
     "Rental income tax calculator",
     "Estimate the Income Tax on your rental income for 2026/27, including the 20% mortgage interest credit (Section 24) or the £1,000 property allowance.",
     calc_ui("landlord", f"""

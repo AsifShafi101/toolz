@@ -3,7 +3,7 @@ _C = ("calc.js",)
 MONEY_CALCS.update({"savings", "minwage", "empcost"})
 
 tool_page("savings-interest-tax-calculator",
-    "Tax on Savings Interest Calculator 2026/27 – Personal Savings Allowance | etoolbox",
+    "Savings Interest Tax Calculator 2026/27 – PSA & Starting Rate",
     "Tax on savings interest calculator",
     "Work out the tax on your savings interest for 2026/27, using the Personal Savings Allowance (£1,000, £500 or £0) and the £5,000 starting rate for savings.",
     calc_ui("savings", """
@@ -48,7 +48,7 @@ tool_page("minimum-wage-calculator",
     _C)
 
 tool_page("employee-cost-calculator",
-    "Employee Cost Calculator UK 2026/27 – True Cost of Employing Someone | etoolbox",
+    "Employee Cost Calculator UK 2026/27 – Employer NI & Pension",
     "Employee cost calculator",
     "Work out the true cost of employing someone in 2026/27: salary, 15% employer's National Insurance, Employment Allowance and workplace pension contributions.",
     calc_ui("empcost", f"""

@@ -262,9 +262,13 @@ async function proActivate(request, env) {
 
 /* ---------- IndexNow: tell Bing, Yandex, Seznam, Naver about every page (weekly cron) ---------- */
 const INDEXNOW_KEY = "f299230eb1b791933e0579b10765e831";
-async function indexNow(env) {
+// Weekly run: every URL. Daily run: only pages whose <lastmod> is within the last 3 days.
+async function indexNow(env, recentOnly) {
   const sm = await (await env.ASSETS.fetch("https://etoolbox.co.uk/sitemap.xml")).text();
-  const urlList = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  const since = new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 10);
+  const urlList = [...sm.matchAll(/<loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod>/g)]
+    .filter((m) => !recentOnly || m[2] >= since).map((m) => m[1]);
+  if (!urlList.length) { console.log("IndexNow: nothing new"); return { status: 0, urls: 0 }; }
   const r = await fetch("https://api.indexnow.org/indexnow", {
     method: "POST", headers: { "content-type": "application/json; charset=utf-8" },
     body: JSON.stringify({ host: "etoolbox.co.uk", key: INDEXNOW_KEY, keyLocation: `https://etoolbox.co.uk/${INDEXNOW_KEY}.txt`, urlList }),
@@ -407,7 +411,7 @@ async function adminKeys(request, env, path) {
 }
 
 export default {
-  async scheduled(event, env, ctx) { ctx.waitUntil(indexNow(env)); },
+  async scheduled(event, env, ctx) { ctx.waitUntil(indexNow(env, event.cron !== "17 3 * * 1")); },
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname === "/api/screenshot") return screenshot(request, env, ctx, url);

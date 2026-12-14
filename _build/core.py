@@ -1,3 +1,4 @@
+import re
 """Shared layout helpers for the etoolbox static site generator."""
 import json, os, html
 
@@ -390,7 +391,28 @@ def hreflang_links(path):
     return tags + f'<link rel="alternate" hreflang="x-default" href="{SITE}{alts["en"]}">\n'
 
 
+def seo_title(t):
+    # Google shows ~60 characters; drop the brand suffix when it would push the title past that.
+    for suf in (" | etoolbox", " – etoolbox", " · etoolbox"):
+        if len(t) > 60 and t.endswith(suf):
+            return t[: -len(suf)]
+    return t
+
+
+def seo_desc(d):
+    # Plain text, cut at a sentence (or word) boundary so it fits Google's ~155-character snippet.
+    d = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", html.unescape(d))).strip()
+    if len(d) <= 158:
+        return d
+    cut = d[:158]
+    ends = [m.end() for m in re.finditer(r"[.!?。؟](?=\s|$)", cut)]
+    if ends and ends[-1] >= 80:
+        return cut[: ends[-1]].strip()
+    return cut[: cut.rfind(" ")].rstrip(",;:–- ") + "…"
+
+
 def head(title, desc, path, extra="", body_class=""):
+    title, desc = seo_title(title), seo_desc(desc)
     url = SITE + path
     loc = L10N.get(LANG)
     home = loc["home"] if loc else "/"
@@ -557,10 +579,17 @@ def faq_ld(faqs):
 
 def related(current):
     cat = CAT_OF[current]
-    others = [t for t in cat[3] if t[0] != current]
+    lst = cat[3]
+    i = next(k for k, t in enumerate(lst) if t[0] == current)
+    # neighbours either side in the category list, so every tool gets in-links from several pages
+    ring = [lst[(i + d) % len(lst)] for d in (1, -1, 2, -2, 3, -3) if len(lst) > 1]
+    seen, others = set(), []
+    for t in ring:
+        if t[0] != current and t[0] not in seen:
+            seen.add(t[0]); others.append(t)
     popular = ("merge-pdf", "compress-pdf", "background-remover", "invoice-generator", "pdf-to-word", "take-home-pay-calculator", "vat-calculator")
     extra = [t for t in TOOLS if t[0] in popular and t[0] != current and t not in others]
-    picks = others[:5] + extra
+    picks = others[:6] + extra
     cards = "".join(card(slug, name, desc) for slug, icon, name, desc in picks[:8])
     return f'<section><h2>More free tools</h2><div class="grid">{cards}</div></section>'
 

@@ -1,3 +1,4 @@
+import re
 # ---------------- Pricing ----------------
 
 pricing_faqs = [
@@ -149,14 +150,42 @@ if ADSENSE_CLIENT:  # ads.txt authorises Google to sell ad space on this site
 elif os.path.exists(os.path.join(OUT, "ads.txt")):
     os.remove(os.path.join(OUT, "ads.txt"))
 
+# Real <lastmod> per page: fingerprint each page's own content (h1 + <main>, without the
+# "more tools" card grids, header or footer) and keep the date it last changed in lastmod.json.
+import hashlib, json as _json
+LASTMOD_FILE = os.path.join(OUT, "_build", "lastmod.json")
+def page_fingerprint(path):
+    fp = os.path.join(OUT, path.strip("/"), "index.html") if path != "/" else os.path.join(OUT, "index.html")
+    try:
+        s = open(fp, encoding="utf-8").read()
+    except FileNotFoundError:
+        return None
+    m = re.search(r"<main.*?</main>", s, re.S)
+    body = m.group(0) if m else s
+    body = re.sub(r"<section>(?:(?!</section>).)*?<div class=\"grid\">.*?</section>", "", body, flags=re.S)
+    body = re.sub(r"\?v=[0-9a-f]+", "", body)
+    return hashlib.sha1(body.encode("utf-8")).hexdigest()[:16]
+try:
+    LASTMOD = _json.load(open(LASTMOD_FILE))
+except FileNotFoundError:
+    LASTMOD = {}
+def lastmod(path):
+    h = page_fingerprint(path)
+    rec = LASTMOD.get(path)
+    if not rec or (h and rec.get("h") != h):
+        LASTMOD[path] = rec = {"h": h, "d": TODAY}
+    return rec["d"]
+
 paths = ["/", "/pricing/"] + [f"/{t[0]}/" for t in TOOLS] + ["/about/", "/contact/", "/privacy/", "/terms/"] + EXTRA_PATHS
 with open(os.path.join(OUT, "sitemap.xml"), "w") as f:
     f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n')
     for p in paths:
         alts = alternates(p)  # language versions, so Google pairs English, Spanish and Arabic pages
         links = "".join(f'<xhtml:link rel="alternate" hreflang="{"en-GB" if c == "en" else c}" href="{SITE}{q}"/>' for c, q in alts.items()) + f'<xhtml:link rel="alternate" hreflang="x-default" href="{SITE}{alts["en"]}"/>' if alts else ""
-        f.write(f"  <url><loc>{SITE}{p}</loc><lastmod>{TODAY}</lastmod>{links}</url>\n")
+        f.write(f"  <url><loc>{SITE}{p}</loc><lastmod>{lastmod(p)}</lastmod>{links}</url>\n")
     f.write("</urlset>\n")
+with open(LASTMOD_FILE, "w") as f:
+    _json.dump({k: LASTMOD[k] for k in sorted(LASTMOD) if k in set(paths)}, f, indent=0, sort_keys=True)
 with open(os.path.join(OUT, "robots.txt"), "w") as f:
     f.write(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
 print("built", len(paths), "pages")

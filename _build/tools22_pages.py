@@ -7,7 +7,7 @@ def _earn(label, ph):
 <div><label for="payper">Per</label><select id="payper" name="payper"><option value="week">Week</option><option value="month">Month</option><option value="year">Year</option></select></div></div>'''
 
 tool_page("redundancy-pay-calculator",
-    "Redundancy Pay Calculator UK 2026 – Statutory Redundancy (£751 Cap) | etoolbox",
+    "Redundancy Pay Calculator UK 2026 – Statutory (£751 Cap)",
     "Redundancy pay calculator",
     "Work out your statutory redundancy pay from your age, years of service and weekly pay, using the £751 weekly cap that applies from 6 April 2026.",
     calc_ui("redundancy", """
@@ -31,7 +31,7 @@ tool_page("redundancy-pay-calculator",
     _C)
 
 tool_page("maternity-pay-calculator",
-    "Maternity Pay Calculator UK 2026/27 – Statutory Maternity Pay (SMP) | etoolbox",
+    "Maternity Pay Calculator 2026/27 – Statutory Maternity Pay",
     "Maternity pay calculator",
     "Work out your Statutory Maternity Pay for 2026/27: 90% of your earnings for 6 weeks, then £194.32 a week (or 90% if lower) for 33 weeks.",
     calc_ui("smp", '<input type="hidden" name="kind" value="maternity">' + _earn("Average earnings before tax", "e.g. 2500")),
@@ -48,7 +48,7 @@ tool_page("maternity-pay-calculator",
     _C)
 
 tool_page("paternity-pay-calculator",
-    "Paternity Pay Calculator UK 2026/27 – Statutory Paternity Pay (SPP) | etoolbox",
+    "Paternity Pay Calculator 2026/27 – Statutory Paternity Pay",
     "Paternity pay calculator",
     "Work out your Statutory Paternity Pay for 1 or 2 weeks in 2026/27: £194.32 a week, or 90% of your average weekly earnings if that's lower.",
     calc_ui("smp", '<input type="hidden" name="kind" value="paternity">' + _earn("Average earnings before tax", "e.g. 2800") + f"""
@@ -63,7 +63,7 @@ tool_page("paternity-pay-calculator",
     _C)
 
 tool_page("pension-tax-relief-calculator",
-    "Pension Tax Relief Calculator UK 2026/27 – Higher-Rate Relief to Claim | etoolbox",
+    "Pension Tax Relief Calculator UK 2026/27 – Relief to Claim",
     "Pension tax relief calculator",
     "See how much tax relief you get on pension contributions in 2026/27, what a contribution really costs you, and any extra higher-rate relief you need to claim from HMRC.",
     calc_ui("pensionrelief", f"""
