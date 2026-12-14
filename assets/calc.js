@@ -116,6 +116,53 @@
 
   var more = {
     takehome: takeHome,
+    /* ---- Trending batch 4, Dec 2026 (2026/27: SSP £123.25 day one; Child Benefit £27.05/£17.90; Marriage Allowance £1,260) ---- */
+    ssp: function (v) {
+      var awe = num(v.earn); if (v.payper === "month") awe = awe * 12 / 52; else if (v.payper === "year") awe = awe / 52;
+      if (isNaN(awe) || awe <= 0) return { error: "Enter your average earnings." };
+      var q = Math.round(num(v.qdays)); if (isNaN(q) || q < 1 || q > 7) return { error: "Enter the days you normally work a week (1 to 7)." };
+      var n = Math.round(num(v.sickdays)); if (isNaN(n) || n < 1) return { error: "Enter the working days you're off sick." };
+      var weekly = Math.min(123.25, awe * 0.8), maxDays = 28 * q, paid = Math.min(n, maxDays), total = Math.ceil(weekly * paid / q * 100 - 1e-9) / 100;
+      var rows = [["Statutory Sick Pay", gbp(total), true], ["Weekly rate", gbp(weekly) + (awe * 0.8 < 123.25 ? T(" (80% of your earnings)") : "")], ["Daily rate", gbp(weekly / q)], ["Days paid", NF(paid)]];
+      if (n > maxDays) rows.push(["Days over the 28-week limit (unpaid)", NF(n - maxDays)]);
+      return { rows: rows, raw: { total: total, weekly: r2(weekly) }, note: "Since 6 April 2026 SSP is paid from the first day off sick, with no minimum earnings. Your employer's own sick pay scheme may pay more." };
+    },
+    marriage: function (v) {
+      var lo = num(v.lower), hi = num(v.higher); if (isNaN(lo) || lo < 0 || isNaN(hi) || hi < 0) return { error: "Enter both incomes." };
+      if (lo > hi) { var t = lo; lo = hi; hi = t; }
+      var top = v.region === "scotland" ? 43662 : 50270;
+      if (lo > 12570) return { rows: [["Marriage Allowance", T("Not eligible"), true]], raw: { saving: 0 }, note: "The lower earner must have income under the £12,570 Personal Allowance." };
+      if (hi <= 12570) return { rows: [["Marriage Allowance", T("No saving"), true]], raw: { saving: 0 }, note: "The higher earner doesn't pay Income Tax, so there's nothing to save." };
+      if (hi > top) return { rows: [["Marriage Allowance", T("Not eligible"), true]], raw: { saving: 0 }, note: v.region === "scotland" ? "In Scotland the higher earner must pay the starter, basic or intermediate rate (income up to about £43,662)." : "The higher earner must be a basic-rate taxpayer (income up to £50,270)." };
+      var bands = v.region === "scotland" ? TAX.scot : TAX.ruk;
+      var hiTax = bandTax(Math.max(0, hi - 12570), bands), credit = Math.min(252, hiTax);
+      var loExtra = Math.max(0, lo - 11310) * (v.region === "scotland" ? 0.19 : 0.2), net = credit - loExtra;
+      var rows = [["Saving for you as a couple this year", gbp(Math.max(0, net)), true], ["Tax cut for the higher earner", gbp(credit)]];
+      if (loExtra > 0) rows.push(["Extra tax for the lower earner", gbp(loExtra)]);
+      if (net > 0) rows.push(["Possible backdated claim (up to 4 earlier years, if eligible then)", T("about £1,000 more")]);
+      return { rows: rows, raw: { saving: r2(Math.max(0, net)) }, note: net > 0 ? "The lower earner applies free on GOV.UK. Don't use a claims company." : "Claiming wouldn't save you money, because the lower earner would pay more tax than the higher earner saves." };
+    },
+    hicbc: function (v) {
+      var n = Math.round(num(v.kids)), ani = num(v.income) - (num(v.pension) || 0);
+      if (isNaN(n) || n < 1) return { error: "Enter the number of children." }; if (isNaN(ani)) return { error: "Enter the higher earner's income." };
+      var cb = (27.05 + 17.90 * (n - 1)) * 52, p = ani <= 60000 ? 0 : Math.min(100, Math.floor((ani - 60000) / 200)), charge = Math.floor(cb * p / 100);
+      var rows = [["High Income Child Benefit Charge", gbp(charge), true], ["Child Benefit for the year", gbp(cb)], ["You keep", gbp(cb - charge)], ["Share paid back", p + "%"]];
+      if (ani > 60000) rows.push(["Pension or Gift Aid to avoid the charge completely", gbp(ani - 60000)]);
+      return { rows: rows, raw: { cb: r2(cb), charge: charge, pct: p },
+        note: ani >= 80000 ? "You repay it all, but it's still worth claiming (and opting out of payments) so the non-working parent gets National Insurance credits towards their State Pension." : ani > 60000 ? "The charge is paid through Self Assessment or, for employees, through your tax code." : "No charge: the higher earner's adjusted net income is £60,000 or less." };
+    },
+    landlord: function (v) {
+      var rent = num(v.rent); if (isNaN(rent) || rent <= 0) return { error: "Enter your rental income." };
+      var other = num(v.other) || 0, fin = num(v.interest) || 0, useAllow = v.allowance === "yes";
+      var exp = useAllow ? Math.min(1000, rent) : (num(v.expenses) || 0);
+      var profit = Math.max(0, rent - exp), bands = v.region === "scotland" ? TAX.scot : TAX.ruk;
+      var tx = function (x) { var pa = Math.max(0, TAX.pa - Math.max(0, (x - TAX.taperFrom) / 2)); return { t: bandTax(Math.max(0, x - pa), bands), pa: pa }; };
+      var a = tx(other), b = tx(other + profit), credit = useAllow ? 0 : 0.2 * Math.min(fin, profit, Math.max(0, other + profit - b.pa));
+      var tax = Math.max(0, b.t - a.t - credit), keep = profit - fin - tax;
+      var rows = [["Income Tax on your rent", gbp(tax), true], ["Rental profit (before mortgage interest)", gbp(profit)], ["Mortgage interest tax credit (20%)", gbp(credit)], ["Left after mortgage interest and tax", gbp(keep)], ["Set aside each month", gbp(tax / 12)]];
+      return { rows: rows, raw: { profit: r2(profit), credit: r2(credit), tax: r2(tax) },
+        note: (useAllow ? "With the £1,000 property allowance you can't claim expenses or the mortgage interest credit. " : "") + "2026/27 rates. From April 2027 property income has its own rates of 22%, 42% and 47% (England, Wales and NI)." };
+    },
     /* ---- Trending batch 3, Dec 2026 (2026/27 figures: £751 week cap, £194.32 SMP/SPP) ---- */
     redundancy: function (v) {
       var age = Math.floor(num(v.age)), yrs = Math.floor(num(v.years)), pay = num(v.weekly);
