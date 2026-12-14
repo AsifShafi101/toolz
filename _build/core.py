@@ -94,6 +94,9 @@ CATS = [
     ("money", "Money & tax calculators", "UK pay, VAT, pricing and borrowing, using 2026/27 rates.", [
         ("stamp-duty-calculator", "🏠", "Stamp duty calculator", "SDLT, LBTT and LTT for first-time buyers, movers and second homes."),
         ("student-loan-repayment-calculator", "🎓", "Student loan repayment calculator", "Monthly repayments for Plan 1, 2, 4, 5 and Postgraduate loans."),
+        ("savings-interest-tax-calculator", "💷", "Tax on savings interest calculator", "Personal Savings Allowance and the £5,000 starting rate."),
+        ("minimum-wage-calculator", "⏱️", "Minimum wage checker", "Check your pay against the April 2026 minimum wage rates."),
+        ("employee-cost-calculator", "🧑‍💼", "Employee cost calculator", "Salary plus employer NI and pension: the true cost of hiring."),
         ("sick-pay-calculator", "🤒", "Statutory Sick Pay calculator", "SSP from day one: £123.25 a week or 80% of pay (2026/27)."),
         ("marriage-allowance-calculator", "💍", "Marriage Allowance calculator", "Check if you can save £252 a year as a couple."),
         ("child-benefit-tax-charge-calculator", "🧸", "Child Benefit tax charge calculator", "The High Income Child Benefit Charge between £60k and £80k."),
@@ -255,6 +258,7 @@ ICONS = {
     "word-to-pdf": "file-output", "compare-documents": "git-compare", "image-to-text": "scan-text", "invoice-data-extractor": "file-spreadsheet",
     "batch-file-renamer": "text-cursor-input", "duplicate-file-finder": "copy", "file-checksum": "fingerprint",
     "take-home-pay-calculator": "wallet", "vat-calculator": "percent", "profit-margin-calculator": "trending-up", "hourly-rate-calculator": "timer",
+    "savings-interest-tax-calculator": "piggy-bank", "minimum-wage-calculator": "clock", "employee-cost-calculator": "users",
     "sick-pay-calculator": "thermometer", "marriage-allowance-calculator": "heart-handshake", "child-benefit-tax-charge-calculator": "baby", "rental-income-tax-calculator": "house",
     "pension-tax-relief-calculator": "landmark", "redundancy-pay-calculator": "package-open", "maternity-pay-calculator": "baby", "paternity-pay-calculator": "baby",
     "national-insurance-calculator": "id-card", "salary-sacrifice-calculator": "piggy-bank", "pay-rise-calculator": "trending-up", "net-to-gross-salary-calculator": "arrow-left-right", "100k-tax-trap-calculator": "triangle-alert", "dividend-tax-calculator": "chart-line", "capital-gains-tax-calculator": "chart-candlestick",

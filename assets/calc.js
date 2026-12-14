@@ -116,6 +116,38 @@
 
   var more = {
     takehome: takeHome,
+    /* ---- Trending batch 5, Dec 2026 (2026/27: PSA £1,000/£500/£0, starting rate £5,000; NMW £12.71/£10.85/£8.00; AE band £6,240–£50,270) ---- */
+    savings: function (v) {
+      var other = num(v.other) || 0, int = num(v.interest); if (isNaN(int) || int <= 0) return { error: "Enter your savings interest." };
+      var total = other + int, pa = Math.max(0, TAX.pa - Math.max(0, (total - TAX.taperFrom) / 2));
+      var oT = Math.max(0, other - pa), sT = Math.max(0, int - Math.max(0, pa - other)), tt = oT + sT;
+      var psa = tt > 125140 ? 0 : tt > 37700 ? 500 : 1000, sr = Math.min(sT, Math.max(0, 5000 - oT)), ps = Math.min(sT - sr, psa);
+      var from = oT + sr + ps, to = oT + sT, tax = 0, prev = 0;
+      [[37700, 0.2], [125140, 0.4], [Infinity, 0.45]].forEach(function (b) { var lo = Math.max(from, prev), hi = Math.min(to, b[0]); if (hi > lo) tax += (hi - lo) * b[1]; prev = b[0]; });
+      return { rows: [["Tax on your savings interest", gbp(tax), true], ["Covered by your Personal Allowance", gbp(int - sT)], ["Covered by the starting rate for savings", gbp(sr)], ["Covered by your Personal Savings Allowance (" + gbp(psa) + ")", gbp(ps)], ["Interest after tax", gbp(int - tax)]],
+        raw: { tax: r2(tax), psa: psa, sr: r2(sr) }, note: "Interest in a Cash ISA is tax-free and isn't counted. From April 2027 savings tax rates rise to 22%, 42% and 47%." };
+    },
+    minwage: function (v) {
+      var R = { "21": 12.71, "18": 10.85, "16": 8.00, "app": 8.00 }, min = R[v.group] || 12.71, hr;
+      var h = num(v.hours);
+      if (v.how === "salary") { var sal = num(v.salary); if (isNaN(sal) || sal <= 0) return { error: "Enter your pay." }; if (isNaN(h) || h <= 0) return { error: "Enter your hours a week." };
+        var yearly = v.salper === "month" ? sal * 12 : v.salper === "week" ? sal * 52 : sal; hr = yearly / 52 / h; }
+      else { hr = num(v.hourly); if (isNaN(hr) || hr <= 0) return { error: "Enter your hourly pay." }; }
+      var short = Math.max(0, min - hr), ok = hr + 1e-9 >= min;
+      var rows = [[ok ? "You're paid at least the legal minimum" : "You're paid less than the legal minimum", ok ? "✓" : "✗", true], ["Your hourly pay", gbp(hr)], ["Legal minimum for you", gbp(min)]];
+      if (!ok) { rows.push(["Short by, per hour", gbp(short)]); if (h > 0) rows.push(["Short by, per week", gbp(short * h)], ["Short by, per year", gbp(short * h * 52)]); }
+      else rows.push(["Above the minimum by", gbp(hr - min) + T(" an hour")]);
+      return { rows: rows, raw: { hourly: r2(hr), min: min, ok: ok }, note: ok ? null : "Talk to your employer first. You can also contact Acas for free advice, or complain to HMRC, who can make employers pay arrears." };
+    },
+    empcost: function (v) {
+      var sal = num(v.salary); if (isNaN(sal) || sal <= 0) return { error: "Enter the salary." };
+      var pp = (num(v.penpct) || 0) / 100, base = v.penbasis === "full" ? sal : Math.max(0, Math.min(sal, 50270) - 6240), pen = base * pp;
+      var ni = v.young === "yes" ? Math.max(0, sal - 50270) * 0.15 : Math.max(0, sal - 5000) * 0.15, ea = v.ea === "yes" ? Math.min(ni, 10500) : 0;
+      var total = sal + ni - ea + pen;
+      return { rows: [["Total cost to employ (year)", gbp(total), true], ["Per month", gbp(total / 12)], ["Salary", gbp(sal)], ["Employer's National Insurance (15%)", gbp(ni)],
+        ["Employment Allowance used", ea ? "−" + gbp(ea) : gbp(0)], ["Employer pension contribution", gbp(pen)], ["On top of salary", gbp(total - sal) + " (" + pct((total - sal) / sal * 100) + ")"]],
+        raw: { total: r2(total), ni: r2(ni), pen: r2(pen) }, note: "Employment Allowance is up to £10,500 a year for the whole business, not per employee. Apprenticeship Levy (0.5%) applies only if your total pay bill is over £3 million." };
+    },
     /* ---- Trending batch 4, Dec 2026 (2026/27: SSP £123.25 day one; Child Benefit £27.05/£17.90; Marriage Allowance £1,260) ---- */
     ssp: function (v) {
       var awe = num(v.earn); if (v.payper === "month") awe = awe * 12 / 52; else if (v.payper === "year") awe = awe / 52;
