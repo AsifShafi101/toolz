@@ -164,6 +164,8 @@ def page_fingerprint(path):
     body = m.group(0) if m else s
     body = re.sub(r"<section>(?:(?!</section>).)*?<div class=\"grid\">.*?</section>", "", body, flags=re.S)
     body = re.sub(r"\?v=[0-9a-f]+", "", body)
+    body = re.sub(r'<section class="prose links">.*?</section>', "", body, flags=re.S)  # link lists aren't content changes
+    body = re.sub(r"\s+", " ", body)
     return hashlib.sha1(body.encode("utf-8")).hexdigest()[:16]
 try:
     LASTMOD = _json.load(open(LASTMOD_FILE))

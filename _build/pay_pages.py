@@ -61,6 +61,7 @@ def pay_page(path, title, desc, h1, lead, stat_items, note, gross, faqs, crumb_l
     <p class="note">Rates checked against GOV.UK in November 2026. This is an estimate; your payslip can differ because of your tax code, benefits or pay timing.</p>
   </section>
   <section><h2>Compare</h2><div class="pops sal-near">{near}</div><p><a href="{hub}">See the full table →</a> · <a href="/salary-after-tax/">Yearly salary after tax →</a></p></section>
+  {pay_tools_links(round(gross))}
   {faq_html(faqs)}
 </div>
 """ + foot(())

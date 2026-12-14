@@ -37,6 +37,21 @@ def sal_slug(n):
 SAL_CSS_DONE = True
 
 
+def pay_tools_links(n):
+    """Contextual links from salary pages to the pay & tax calculators most useful at this salary."""
+    L = [("/national-insurance-calculator/", "National Insurance on your pay, week by week or month by month"),
+         ("/salary-sacrifice-calculator/", "how much a salary sacrifice pension really costs you"),
+         ("/pay-rise-calculator/", "how much of a pay rise you'd actually keep"),
+         ("/net-to-gross-salary-calculator/", "the salary you need for a target take-home pay")]
+    if n and n >= 50000: L.append(("/pension-tax-relief-calculator/", "the higher-rate pension tax relief you can claim back"))
+    if n and n >= 60000: L.append(("/child-benefit-tax-charge-calculator/", "the High Income Child Benefit Charge (£60k to £80k)"))
+    if n and n >= 95000: L.append(("/100k-tax-trap-calculator/", "the £100k tax trap and how to get back under it"))
+    if n and n < 30000: L += [("/minimum-wage-calculator/", "whether your pay meets the minimum wage"), ("/marriage-allowance-calculator/", "if Marriage Allowance could save you £252")]
+    L += [("/pro-rata-salary-calculator/", "part-time pay from a full-time salary"), ("/student-loan-repayment-calculator/", "your student loan repayments")]
+    items = "".join(f'<li><a href="{u}">{t[0].upper() + t[1:]}</a></li>' for u, t in L[:8])
+    return f'<section class="prose links"><h2>More pay and tax calculators</h2><ul>{items}</ul></section>'
+
+
 def salary_page(n):
     r = sal_calc(n)
     path = sal_slug(n)
@@ -114,6 +129,7 @@ def salary_page(n):
   </section>
   <section><h2>Compare nearby salaries</h2><div class="pops sal-near">{near_links}</div>
   <p><a href="/salary-after-tax/">See every salary from £15,000 to £200,000 →</a> · <a href="/monthly-salary-after-tax/">Monthly pay after tax →</a> · <a href="/hourly-wage/">Hourly wage to salary →</a></p></section>
+  {pay_tools_links(n)}
   {faq_html(faqs)}
 </div>
 """ + foot(("calc.js",))
