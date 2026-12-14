@@ -116,6 +116,88 @@
 
   var more = {
     takehome: takeHome,
+    /* ---- Trending batch, Dec 2026 ---- */
+    prorata: function (v) {
+      var fte = num(v.fte); if (isNaN(fte) || fte <= 0) return { error: "Enter the full-time salary." };
+      var share, base, mine;
+      if (v.by === "days") { base = num(v.fulldays) || 5; mine = num(v.mydays); if (isNaN(mine) || mine <= 0) return { error: "Enter the days you work a week." }; }
+      else { base = num(v.fullhours) || 37.5; mine = num(v.myhours); if (isNaN(mine) || mine <= 0) return { error: "Enter the hours you work a week." }; }
+      if (mine > base) return { error: "Your hours or days are more than full time." };
+      share = mine / base;
+      var pay = fte * share, hol = num(v.fullhol), hourly = fte / ((num(v.fullhours) || 37.5) * 52);
+      var rows = [["Pro-rata salary (year)", gbp(pay), true], ["Per month", gbp(pay / 12)], ["Per week", gbp(pay / 52)], ["Share of full time", pct(share * 100)]];
+      if (v.by !== "days") rows.push(["Hourly rate", gbp(hourly)]);
+      if (!isNaN(hol) && hol > 0) rows.push(["Pro-rata holiday", T("{n} days a year", { n: NF(Math.round(hol * share * 10) / 10) })]);
+      return { rows: rows, raw: { pay: r2(pay), share: r2(share * 100), hol: isNaN(hol) ? null : Math.round(hol * share * 10) / 10 } };
+    },
+    holiday: function (v) {
+      var rows, raw;
+      if (v.pattern === "irregular") {
+        var h = num(v.hoursworked); if (isNaN(h) || h <= 0) return { error: "Enter the hours worked in the pay period." };
+        var acc = h * 0.1207, rounded = acc % 1 >= 0.5 ? Math.ceil(acc) : Math.floor(acc);
+        rows = [["Holiday earned this pay period", T("{n} hours", { n: NF(rounded) }), true], ["Before rounding", T("{n} hours", { n: NF(Math.round(acc * 100) / 100) })]];
+        raw = { hours: rounded };
+        return { rows: rows, raw: raw, note: "12.07% of hours worked, rounded to the nearest hour (half an hour or more rounds up). For leave years starting on or after 1 April 2024." };
+      }
+      var full, unit;
+      if (v.pattern === "hours") { var hw = num(v.hoursweek); if (isNaN(hw) || hw <= 0) return { error: "Enter your hours a week." }; full = hw * 5.6; unit = "hours"; }
+      else { var dw = num(v.daysweek); if (isNaN(dw) || dw <= 0 || dw > 7) return { error: "Enter the days you work a week (up to 7)." }; full = Math.min(28, dw * 5.6); unit = "days"; }
+      var part = v.part === "yes", months = num(v.months), out = full;
+      if (part) { if (isNaN(months) || months <= 0 || months > 12) return { error: "Enter the months worked in the leave year (1 to 12)." }; out = full * months / 12; }
+      var fmt = function (n) { return T(unit === "hours" ? "{n} hours" : "{n} days", { n: NF(Math.round(n * 100) / 100) }); };
+      rows = [[part ? "Holiday for the part of the year worked" : "Statutory holiday a year", fmt(out), true]];
+      if (part && unit === "days") rows.push(["Rounded up to the nearest half day", fmt(Math.ceil(out * 2) / 2)]);
+      if (part) rows.push(["Full-year entitlement", fmt(full)]);
+      rows.push(["In weeks", T("{n} weeks", { n: NF(Math.round(5.6 * (part ? months / 12 : 1) * 100) / 100) })]);
+      return { rows: rows, raw: { full: Math.round(full * 100) / 100, out: Math.round(out * 100) / 100 },
+        note: unit === "days" && num(v.daysweek) * 5.6 > 28 ? "Statutory paid holiday is capped at 28 days, even if you work more than 5 days a week." : "This is the legal minimum (5.6 weeks). Your contract may give more, and bank holidays can be included in it." };
+    },
+    ucas: function (v) {
+      var P = { a: { "A*": 56, A: 48, B: 40, C: 32, D: 24, E: 16 }, as: { A: 20, B: 16, C: 12, D: 10, E: 6 }, epq: { "A*": 28, A: 24, B: 20, C: 16, D: 12, E: 8 },
+        bec: { "D*": 56, D: 48, M: 32, P: 16 }, bed: { "D*D*D*": 168, "D*D*D": 160, "D*DD": 152, DDD: 144, DDM: 128, DMM: 112, MMM: 96, MMP: 80, MPP: 64, PPP: 48 },
+        tl: { "D*": 168, D: 144, M: 120, "P (C+ core)": 96, "P (D/E core)": 72 }, hi: { A: 33, B: 27, C: 21, D: 15 }, ah: { A: 56, B: 48, C: 40, D: 32 } };
+      var groups = v.system === "scotland" ? [["hi", 5, "Highers"], ["ah", 3, "Advanced Highers"]] :
+        [["a", 4, "A levels"], ["as", 2, "AS levels"], ["epq", 1, "EPQ"], ["bec", 2, "BTEC Extended Certificates"], ["bed", 1, "BTEC Extended Diploma"], ["tl", 1, "T Level"]];
+      var total = 0, rows = [];
+      groups.forEach(function (g) { var sub = 0; for (var i = 1; i <= g[1]; i++) { var gr = v[g[0] + i]; if (gr && P[g[0]][gr]) sub += P[g[0]][gr]; } if (sub) rows.push([g[2], NF(sub)]); total += sub; });
+      if (!total) return { error: "Choose at least one grade." };
+      var eq = [[168, "A*A*A*"], [160, "A*A*A"], [152, "A*AA"], [144, "AAA"], [136, "AAB"], [128, "ABB"], [120, "BBB"], [112, "BBC"], [104, "BCC"], [96, "CCC"], [88, "CCD"], [80, "CDD"], [72, "DDD"], [64, "DDE"], [56, "DEE"], [48, "EEE"]];
+      var near = eq.filter(function (e) { return e[0] <= total; })[0];
+      rows.unshift(["Total UCAS points", NF(total), true]);
+      if (near && v.system !== "scotland") rows.push(["Roughly the same as three A levels at", near[1] + (near[0] === total ? "" : " (" + NF(near[0]) + ")")]);
+      return { rows: rows, raw: { total: total }, note: "Many universities ask for specific grades rather than points, and some only count your best three A levels. Always check the course's entry requirements." };
+    },
+    selfemp: function (v) {
+      var inc = num(v.income), exp = num(v.expenses) || 0;
+      if (isNaN(inc) || inc <= 0) return { error: "Enter your self-employed income." };
+      var allowance = v.trading === "yes", profit = Math.max(0, inc - (allowance ? Math.min(1000, inc) : exp));
+      var pa = Math.max(0, TAX.pa - Math.max(0, (profit - TAX.taperFrom) / 2));
+      var tax = bandTax(Math.max(0, profit - pa), v.region === "scotland" ? TAX.scot : TAX.ruk);
+      var c4 = Math.max(0, Math.min(profit, 50270) - 12570) * 0.06 + Math.max(0, profit - 50270) * 0.02;
+      var total = tax + c4, keep = profit - total;
+      var rows = [["You keep (year)", gbp(keep), true], ["Per month", gbp(keep / 12)], ["Taxable profit", gbp(profit)], ["Income Tax", gbp(tax)], ["Class 4 National Insurance", gbp(c4)],
+        ["Total tax and NI", gbp(total)], ["Set aside each month", gbp(total / 12)], ["Share of profit paid", profit ? pct(total / profit * 100) : "–"]];
+      if (total > 1000) rows.push(["Each payment on account (31 Jan and 31 Jul)", gbp(total / 2)]);
+      return { rows: rows, raw: { profit: r2(profit), tax: r2(tax), c4: r2(c4), keep: r2(keep) },
+        note: "2026/27 rates. Class 2 NI is no longer compulsory; if your profit is under £7,105 you can choose to pay £3.65 a week to protect your State Pension. Payments on account usually apply when your bill is over £1,000 and less than 80% of your tax is taken at source." };
+    },
+    fuel: function (v) {
+      var d = num(v.distance); if (isNaN(d) || d <= 0) return { error: "Enter the distance." };
+      var miles = v.dunit === "km" ? d / 1.609344 : d; if (v.returnjourney === "yes") miles *= 2;
+      var cost, used, usedTxt;
+      if (v.fueltype === "ev") {
+        var mpk = num(v.mpkwh), ppk = num(v.pkwh); if (isNaN(mpk) || mpk <= 0) return { error: "Enter miles per kWh." }; if (isNaN(ppk) || ppk < 0) return { error: "Enter the price per kWh." };
+        used = miles / mpk; cost = used * ppk / 100; usedTxt = T("{n} kWh", { n: NF(Math.round(used * 10) / 10) });
+      } else {
+        var eff = num(v.eff), ppl = num(v.ppl); if (isNaN(eff) || eff <= 0) return { error: "Enter your car's fuel economy." }; if (isNaN(ppl) || ppl <= 0) return { error: "Enter the fuel price per litre." };
+        used = v.effunit === "l100" ? miles * 1.609344 * eff / 100 : miles / eff * 4.54609; cost = used * ppl / 100; usedTxt = T("{n} litres", { n: NF(Math.round(used * 10) / 10) });
+      }
+      var people = Math.max(1, Math.round(num(v.people) || 1));
+      var rows = [["Fuel cost", gbp(cost), true], ["Fuel used", usedTxt], ["Cost per mile", NF(Math.round(cost / miles * 1000) / 10) + "p"], ["Distance", T("{n} miles", { n: NF(Math.round(miles * 10) / 10) })]];
+      if (people > 1) rows.push(["Each person pays", gbp(cost / people)]);
+      rows.push(["HMRC business mileage for this trip (55p a mile)", gbp(Math.min(miles, 10000) * 0.55 + Math.max(0, miles - 10000) * 0.25)]);
+      return { rows: rows, raw: { cost: r2(cost), miles: Math.round(miles * 10) / 10 } };
+    },
     loan: function (v) {
       var P = num(v.amount), apr = num(v.apr), n = Math.round(num(v.term) * (v.termunit === "years" ? 12 : 1));
       if (isNaN(P) || P <= 0) return { error: "Enter how much you want to borrow." };
@@ -290,7 +372,7 @@
       if (res.error) { out.innerHTML = '<p class="calc-empty">' + T(res.error) + "</p>"; out.removeAttribute("data-result"); return; }
       out.innerHTML = res.rows.map(function (r) {
         return '<div class="calc-row' + (r[2] ? " big" : "") + '"><span>' + T(r[0]) + "</span><strong>" + r[1] + "</strong></div>";
-      }).join("");
+      }).join("") + (res.note ? '<p class="hint calc-note">' + T(res.note) + "</p>" : "");
       out.setAttribute("data-result", JSON.stringify(res.raw));
     }
     Array.prototype.forEach.call(form.querySelectorAll("input[data-today]"), function (el) { if (!el.value) el.value = todayIso(); });
