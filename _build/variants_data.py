@@ -23,7 +23,7 @@ VARIANTS = [
     # ---- Video / audio → MP3 ----
     ("video-to-mp3", "mp4-to-mp3", "MP4 to MP3", "MP4 to MP3 converter", "MP4 to MP3 Converter – Free, Any Length, No Upload | etoolbox",
      "Convert MP4 videos to MP3 audio in your browser, even 1–2 hour recordings. It's free, there's no file size limit, and your video is never uploaded.",
-     "MP4 is the most common video format, used by phones, cameras, Zoom and Teams recordings and most video editors. Turning it into an MP3 keeps just the sound, which is perfect for listening to a recorded meeting, lecture or webinar on the go. An hour of MP4 makes an MP3 of about 55 MB at 128 kbps.",
+     "MP4 is the most common video format, used by phones, cameras, Zoom and Teams recordings and most video editors. Turning it into an MP3 keeps just the sound, which is perfect for listening to a recorded meeting, lecture or webinar on the go. An hour of MP4 makes an MP3 of about 55 MB at 128 kbps. Uploaded the video to your YouTube channel? Here's <a href=\"/guides/youtube-to-mp3-your-own-videos/\">how to get the audio from your own YouTube videos</a>.",
      V2M_STEPS("MP4"), [("Will the sound quality change?", "MP4 audio is usually AAC. Converting to MP3 at 192 or 320 kbps keeps it sounding the same to most ears."), V2M_PRIV, V2M_LEN], []),
     ("video-to-mp3", "mov-to-mp3", "MOV to MP3", "MOV to MP3 converter", "MOV to MP3 Converter – iPhone & Mac Videos, Free | etoolbox",
      "Get the audio from iPhone, iPad and Mac videos (.MOV) as an MP3. It's free, works with long recordings, and nothing is uploaded.",

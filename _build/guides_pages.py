@@ -1,6 +1,9 @@
 # How-to guides. Each one answers a real question fully and links to the matching tool.
 # Facts checked November 2026 (GOV.UK / HMRC VAT Notice 700, provider help pages).
 GUIDE_DATE = "2026-11-06"
+def pretty_date(d):
+    y, m, dd = d.split("-")
+    return f"{int(dd)} {['January','February','March','April','May','June','July','August','September','October','November','December'][int(m)-1]} {y}"
 
 
 def cta(slug, text):
@@ -147,12 +150,41 @@ GUIDES = [
      [("Do free QR codes expire?", "Static QR codes never expire. Codes from sites that use a redirect (dynamic codes) can stop working if you stop paying."),
       ("Can I change the link later?", "Not with a static code. Point it at a page you control, like your website, and change that page instead."),
       ("What size should a QR code be?", "At least 2 × 2 cm for close scanning, and larger for posters or windows. Allow about 1 cm of code for every 10 cm of scanning distance.")]),
+    ("youtube-to-mp3-your-own-videos", "video-to-mp3",
+     "YouTube to MP3: Get the Audio From Your Own Videos (Free)",
+     "The safe, allowed way to turn YouTube videos into MP3: download your own uploads from YouTube Studio, then convert the MP4 to MP3 in your browser.",
+     "YouTube to MP3: how to get the audio from your own videos",
+     f"""<p>Want an MP3 of a podcast, talk, sermon or lesson you've put on YouTube? You don't need a “YouTube downloader” site. YouTube lets you download your own uploads, and you can turn that file into an MP3 in a couple of minutes.</p>
+<h2>Step 1: download your video from YouTube Studio</h2>
+<ol><li>On a computer, sign in to <strong>YouTube Studio</strong> (studio.youtube.com) with the account that uploaded the video.</li>
+<li>Select <strong>Content</strong> in the left-hand menu.</li>
+<li>Point to the video, select the <strong>⋮ menu</strong>, then <strong>Download</strong>.</li></ol>
+<p>You get an <strong>MP4</strong> file, in 720p or 360p depending on the video. For audio that doesn't matter: the sound quality is the same. YouTube limits each video to a few downloads a day, so save the file somewhere safe.</p>
+<p>Need every video on your channel, or the original high-quality files? Use <strong>Google Takeout</strong> (takeout.google.com) and choose YouTube.</p>
+<h2>Step 2: convert the MP4 to MP3</h2>
+<ol><li>Open the <a href="/mp4-to-mp3/">MP4 to MP3 converter</a>.</li>
+<li>Drop in the MP4 you downloaded. Long videos are fine: an hour-long talk works, because the file is read in small pieces rather than all at once.</li>
+<li>Pick the quality: <strong>128 kbps</strong> is plenty for speech, <strong>192–320 kbps</strong> for music. Choose mono for a smaller file if it's just one voice.</li>
+<li>Optionally set a start and end time to keep only part of it, then press <strong>Convert to MP3</strong>.</li></ol>
+{cta("video-to-mp3", "Convert MP4, MOV, MKV or WebM to MP3 in your browser. The video is never uploaded.")}
+<h2>What about other people's YouTube videos?</h2>
+<p>YouTube's terms don't allow downloading videos except where YouTube shows a download button, and most videos are protected by copyright. UK law has no general right to copy music or videos for personal use. Instead:</p>
+<ul><li>Use <strong>YouTube Premium</strong> to save videos for offline listening inside the YouTube app.</li>
+<li><strong>Ask the creator</strong>: many podcasters and speakers will happily share the audio, or already publish it as a podcast.</li>
+<li>Making your own videos? The <strong>YouTube Audio Library</strong> in YouTube Studio has free music and sound effects you can download.</li></ul>
+<p>That's also why etoolbox doesn't offer a “paste a YouTube link” downloader: the converter works on files you already have the right to use.</p>""",
+     [("Can I convert any YouTube video to MP3?", "Only videos you uploaded, or that the owner has given you permission to use. Download your own from YouTube Studio, then convert the MP4 to MP3."),
+      ("Is the audio quality lower because the download is 720p?", "No. The resolution only affects the picture. The sound in the downloaded MP4 is the same, so a 128–192 kbps MP3 sounds just like the video."),
+      ("Does the converter upload my video?", "No. The MP4 is converted on your own device, so private recordings stay private."),
+      ("Can I convert a long video, like a one-hour talk?", "Yes. The converter reads the file in small pieces, so videos of an hour or more work in an up-to-date Chrome, Edge, Firefox or Safari.")]),
 ]
+
+GUIDE_DATES = {"youtube-to-mp3-your-own-videos": "2026-12-20"}
 
 for slug, tool, title, desc, h1, body, faqs in GUIDES:
     path = f"/guides/{slug}/"
     ld = {"@context": "https://schema.org", "@type": "Article", "headline": html.unescape(h1), "description": desc,
-          "datePublished": GUIDE_DATE, "dateModified": GUIDE_DATE, "mainEntityOfPage": SITE + path,
+          "datePublished": GUIDE_DATES.get(slug, GUIDE_DATE), "dateModified": GUIDE_DATES.get(slug, GUIDE_DATE), "mainEntityOfPage": SITE + path,
           "author": {"@type": "Organization", "name": "etoolbox", "url": SITE + "/"},
           "publisher": {"@type": "Organization", "name": "etoolbox", "logo": {"@type": "ImageObject", "url": SITE + "/assets/og.png"}}}
     bc = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
@@ -165,7 +197,7 @@ for slug, tool, title, desc, h1, body, faqs in GUIDES:
   <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><a href="/guides/">Guides</a><span aria-hidden="true">›</span><span aria-current="page">{h1}</span></nav>
   <article class="prose guide-body">
     <h1>{h1}</h1>
-    <p class="guide-meta">Updated 6 November 2026 · etoolbox guides</p>
+    <p class="guide-meta">Updated {pretty_date(GUIDE_DATES.get(slug, GUIDE_DATE))} · etoolbox guides</p>
     {body}
   </article>
   {share_bar(path, html.unescape(h1))}
@@ -175,7 +207,7 @@ for slug, tool, title, desc, h1, body, faqs in GUIDES:
 """ + foot(()))
 
 _cards = "".join(f'<a class="guide-card" href="/guides/{g[0]}/">{tool_icon(g[1])}<strong>{g[4]}</strong><span>{g[3]}</span></a>' for g in GUIDES)
-write("/guides/", head("Guides – UK Invoices, VAT, PDFs & QR Codes Explained | etoolbox",
+write("/guides/", head("Guides – UK Invoices, VAT, PDFs, QR Codes & MP3 Explained | etoolbox",
       "Plain-English how-to guides for UK small businesses and freelancers: VAT invoices, VAT sums, hourly rates, PDF sizes and QR codes.", "/guides/") + f"""
 <div class="wrap">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><span aria-current="page">Guides</span></nav>
