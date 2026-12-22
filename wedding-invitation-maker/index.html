@@ -21,7 +21,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/style.css?v=ff6a8dda">
+<link rel="stylesheet" href="/assets/style.css?v=510febef">
 <meta name="google-adsense-account" content="ca-pub-4901933588397482">
 <script>window.ETB_ADS="ca-pub-4901933588397482";</script>
 
@@ -62,6 +62,10 @@
     <div class="cd-gal" id="cd-gal" aria-label="Designs"></div>
     <h3 class="pc-step"><b>2</b> Colours and size</h3>
     <div class="cd-palrow"><div class="cd-pal" id="cd-pal"></div><span class="hint" id="cd-palname"></span></div>
+    <label>More colours <span class="hint">(work with any design)</span></label>
+    <div class="cd-themes" id="cd-themes"></div>
+    <label>Animation <span class="hint">(plays in the preview and in the video)</span></label>
+    <div class="cd-filter" id="cd-fx"></div>
     <label for="cd-size">Card size</label>
     <select id="cd-size"><option value="portrait">5 × 7 in card (2743 × 3840 px)</option><option value="a5">A5 card (2716 × 3840 px)</option><option value="square">Square, for WhatsApp &amp; Instagram (3840 × 3840 px)</option><option value="story">Story / status 9:16 (2160 × 3840 px)</option></select>
     <h3 class="pc-step"><b>3</b> Your details</h3>
@@ -94,14 +98,17 @@
     </fieldset>
   </form>
   <div class="cd-side">
-    <div class="cd-stage"><canvas id="cd-canvas" aria-label="Card preview"></canvas></div>
+    <div class="cd-stage"><canvas id="cd-canvas" aria-label="Card preview"></canvas>
+      <button type="button" class="cd-ctl" id="cd-play" aria-label="Pause animation">❚❚</button>
+      <button type="button" class="cd-ctl cd-ctl2" id="cd-full" aria-label="Full screen preview">⛶</button></div>
     <div class="cd-actions">
       <button type="button" class="btn" id="cd-png">⬇ Download 4K PNG</button>
       <button type="button" class="btn secondary" id="cd-jpg">4K JPG</button>
+      <button type="button" class="btn secondary" id="cd-vid">🎬 Video</button>
       <button type="button" class="btn secondary" id="cd-share">Share</button>
       <button type="button" class="btn secondary" id="cd-pdf">Print PDF <span class="cd-protag">PRO</span></button>
     </div>
-    <p class="hint" id="cd-status" role="status">Every design is free to download in 4K. Your details stay on this device.</p>
+    <p class="hint" id="cd-status" role="status">Every design is free to download in 4K, or as an animated video for WhatsApp status. Your details stay on this device.</p>
   </div>
 </div>
   <div class="share-bar" data-url="https://etoolbox.co.uk/wedding-invitation-maker/" data-text="Wedding invitation maker – free, no sign-up, nothing uploaded"><span class="sh-lead"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#share-2"/></svg> Useful? Share it free:</span><button type="button" class="sh sh-native" hidden><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#share-2"/></svg>Share</button><a class="sh" href="https://wa.me/?text=Wedding%20invitation%20maker%20%E2%80%93%20free%2C%20no%20sign-up%2C%20nothing%20uploaded%20https%3A%2F%2Fetoolbox.co.uk%2Fwedding-invitation-maker%2F" target="_blank" rel="noopener nofollow" data-net="WhatsApp"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#message-circle"/></svg>WhatsApp</a><a class="sh" href="https://x.com/intent/post?text=Wedding%20invitation%20maker%20%E2%80%93%20free%2C%20no%20sign-up%2C%20nothing%20uploaded&url=https%3A%2F%2Fetoolbox.co.uk%2Fwedding-invitation-maker%2F" target="_blank" rel="noopener nofollow" data-net="X">X</a><a class="sh" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fetoolbox.co.uk%2Fwedding-invitation-maker%2F" target="_blank" rel="noopener nofollow" data-net="LinkedIn">LinkedIn</a><a class="sh" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fetoolbox.co.uk%2Fwedding-invitation-maker%2F" target="_blank" rel="noopener nofollow" data-net="Facebook">Facebook</a><a class="sh" href="mailto:?subject=Wedding%20invitation%20maker%20%E2%80%93%20free%2C%20no%20sign-up%2C%20nothing%20uploaded&body=https%3A%2F%2Fetoolbox.co.uk%2Fwedding-invitation-maker%2F" target="_blank" rel="noopener nofollow" data-net="Email"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#mail"/></svg>Email</a><button type="button" class="sh sh-copy"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#link"/></svg><span>Copy link</span></button></div>
@@ -111,7 +118,7 @@
 <ol class="steps"><li><strong>Pick a design.</strong> Filter by style: modern, abstract, art deco, minimal, antique or royal.</li>
 <li><strong>Choose the colours</strong> from each design's colourways, and the size: a 5×7 card, A5, a square for WhatsApp and Instagram, or a 9:16 story.</li>
 <li><strong>Type your details.</strong> The preview updates as you type, and long names shrink to fit.</li>
-<li><strong>Download in 4K</strong> as a PNG or JPG, or share it straight from your phone.</li></ol>
+<li><strong>Download in 4K</strong> as a PNG or JPG, or as an <strong>8-second animated video</strong> with gold shimmer, sparkles or falling petals, perfect for WhatsApp status. Or share it straight from your phone.</li></ol>
 <h2>What to write on a wedding invitation</h2>
 <p>A traditional UK invitation names who is hosting (“Together with their families” or the bride's parents), the couple's names, the date written out in full, the time, the venue and its address, and an RSVP date. Add a line about the reception if guests are invited for the whole day. If you're inviting some guests to the evening only, make a second version with an “evening reception” line and the later time.</p>
 <h2>Printing tips</h2>
@@ -135,7 +142,7 @@
 </div></footer>
 <script src="/assets/config.js?v=de73f4c4"></script>
 <script src="/assets/tools-index.js?v=f4af09d1"></script>
-<script src="/assets/cards.js?v=355e790c"></script>
+<script src="/assets/cards.js?v=57672b8b"></script>
 <script src="/assets/app.js?v=227c855b"></script>
 <script src="/assets/network-bg.js?v=ac3169e1"></script>
 </body>

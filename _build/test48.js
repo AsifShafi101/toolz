@@ -24,6 +24,15 @@ const pngDims = (buf) => [buf.readUInt32BE(16), buf.readUInt32BE(20)];
     await p.selectOption('#cd-size', 'square'); const sq = await dl(p, '#cd-png'); ok(pngDims(sq.buf).join() === '3840,3840', slug + ': square 3840×3840');
     await p.selectOption('#cd-size', 'story'); const jpg = await dl(p, '#cd-jpg'); ok(jpg.buf[0] === 0xFF && jpg.buf[1] === 0xD8 && jpg.buf.length > 100000, slug + ': 4K JPG story (' + Math.round(jpg.buf.length / 1024) + ' KB)');
     await p.selectOption('#cd-size', 'portrait');
+    ok(await p.locator('#cd-themes .cd-sw').count() === 16, slug + ': 16 extra colour themes');
+    const t0 = await sig(p); await p.locator('#cd-themes .cd-sw').nth(9).click(); await p.waitForTimeout(3000); ok(await sig(p) !== t0 && await p.locator('#cd-themes .cd-sw.on').count() === 1, slug + ': theme recolours the card');
+    ok(await p.locator('#cd-fx .chip').count() === 8, slug + ': 7 animations + off');
+    await p.locator('#cd-fx .chip', { hasText: 'Confetti' }).click(); const a1 = await sig(p); await p.waitForTimeout(400); ok(await sig(p) !== a1, slug + ': animation moves in the preview');
+    await p.locator('#cd-play').click(); await p.waitForTimeout(150); const a2 = await sig(p); await p.waitForTimeout(400); ok(await sig(p) === a2, slug + ': pause stops the animation');
+    await p.locator('#cd-play').click();
+    await p.locator('#cd-full').click(); ok(await p.locator('.cd-stage.cd-fs').count() === 1, slug + ': full-screen preview opens'); await p.keyboard.press('Escape'); ok(await p.locator('.cd-stage.cd-fs').count() === 0, slug + ': Esc closes full screen');
+    if (slug === 'wedding-invitation-maker') { const [d] = await Promise.all([p.waitForEvent('download', { timeout: 40000 }), p.click('#cd-vid')]); const f = '/tmp/' + d.suggestedFilename(); await d.saveAs(f); const vb = fs.readFileSync(f);
+      ok(/\.(mp4|webm)$/.test(d.suggestedFilename()) && vb.length > 150000, 'animated video downloads (' + d.suggestedFilename() + ', ' + Math.round(vb.length / 1024) + ' KB)'); }
     if (slug === 'birthday-card-maker') {
       await p.check('input[name=mode][value=invite]'); await p.waitForTimeout(100);
       ok(await p.locator('#venue').isVisible() && !(await p.locator('#msg').isVisible()), 'birthday: invitation mode shows party fields');

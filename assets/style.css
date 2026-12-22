@@ -1633,3 +1633,19 @@ a.site-notice:hover { text-decoration: underline; }
   .cd-stage canvas { max-height: 60vh; width: auto; max-width: 100%; }
   .cd-gal { max-height: 330px; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); }
 }
+/* cards: themes, animation controls, tilt, full screen */
+.cd-themes { display: flex; flex-wrap: wrap; gap: 7px; margin: 2px 0 10px; }
+.cd-sw.sm { width: 30px; height: 30px; }
+#cd-fx .chip { font-size: .8rem; padding: 4px 10px; }
+.cd-stage { position: relative; perspective: 1000px; }
+.cd-stage canvas { transition: transform .25s ease-out; transform-style: preserve-3d; }
+.cd-ctl { position: absolute; right: 22px; bottom: 22px; width: 38px; height: 38px; border-radius: 50%; border: 0; background: rgba(10,39,69,.72); color: #fff; font-size: 14px; cursor: pointer; backdrop-filter: blur(6px); display: grid; place-items: center; }
+.cd-ctl2 { right: 66px; font-size: 18px; }
+.cd-ctl:hover { background: rgba(0,169,157,.9); }
+.cd-stage.cd-fs { position: fixed; inset: 0; z-index: 9999; border-radius: 0; background: radial-gradient(circle at 50% 40%, #1d2b44, #05070d); align-items: center; padding: 3vh 3vw; cursor: zoom-out; }
+.cd-stage.cd-fs canvas { max-height: 94vh; max-width: 94vw; width: auto; height: auto; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+.cd-stage.cd-fs .cd-ctl2 { display: none; }
+.cd-thumb canvas { transition: transform .2s; } .cd-thumb:hover canvas { transform: scale(1.04) rotate(-1deg); }
+.cd-app.ready .cd-stage { animation: cdIn .6s ease-out; }
+@keyframes cdIn { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .cd-app.ready .cd-stage { animation: none; } .cd-stage canvas { transition: none; } }

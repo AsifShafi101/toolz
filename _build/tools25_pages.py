@@ -10,6 +10,10 @@ def _cd_app(kind, fields):
     <div class="cd-gal" id="cd-gal" aria-label="Designs"></div>
     <h3 class="pc-step"><b>2</b> Colours and size</h3>
     <div class="cd-palrow"><div class="cd-pal" id="cd-pal"></div><span class="hint" id="cd-palname"></span></div>
+    <label>More colours <span class="hint">(work with any design)</span></label>
+    <div class="cd-themes" id="cd-themes"></div>
+    <label>Animation <span class="hint">(plays in the preview and in the video)</span></label>
+    <div class="cd-filter" id="cd-fx"></div>
     <label for="cd-size">Card size</label>
     <select id="cd-size"><option value="portrait">5 × 7 in card (2743 × 3840 px)</option><option value="a5">A5 card (2716 × 3840 px)</option><option value="square">Square, for WhatsApp &amp; Instagram (3840 × 3840 px)</option><option value="story">Story / status 9:16 (2160 × 3840 px)</option></select>
     <h3 class="pc-step"><b>3</b> Your details</h3>
@@ -31,14 +35,17 @@ def _cd_app(kind, fields):
     </fieldset>
   </form>
   <div class="cd-side">
-    <div class="cd-stage"><canvas id="cd-canvas" aria-label="Card preview"></canvas></div>
+    <div class="cd-stage"><canvas id="cd-canvas" aria-label="Card preview"></canvas>
+      <button type="button" class="cd-ctl" id="cd-play" aria-label="Pause animation">❚❚</button>
+      <button type="button" class="cd-ctl cd-ctl2" id="cd-full" aria-label="Full screen preview">⛶</button></div>
     <div class="cd-actions">
       <button type="button" class="btn" id="cd-png">⬇ Download 4K PNG</button>
       <button type="button" class="btn secondary" id="cd-jpg">4K JPG</button>
+      <button type="button" class="btn secondary" id="cd-vid">🎬 Video</button>
       <button type="button" class="btn secondary" id="cd-share">Share</button>
       <button type="button" class="btn secondary" id="cd-pdf">Print PDF <span class="cd-protag">PRO</span></button>
     </div>
-    <p class="hint" id="cd-status" role="status">Every design is free to download in 4K. Your details stay on this device.</p>
+    <p class="hint" id="cd-status" role="status">Every design is free to download in 4K, or as an animated video for WhatsApp status. Your details stay on this device.</p>
   </div>
 </div>"""
 
@@ -103,7 +110,7 @@ tool_page("wedding-invitation-maker",
 <ol class="steps"><li><strong>Pick a design.</strong> Filter by style: modern, abstract, art deco, minimal, antique or royal.</li>
 <li><strong>Choose the colours</strong> from each design's colourways, and the size: a 5×7 card, A5, a square for WhatsApp and Instagram, or a 9:16 story.</li>
 <li><strong>Type your details.</strong> The preview updates as you type, and long names shrink to fit.</li>
-<li><strong>Download in 4K</strong> as a PNG or JPG, or share it straight from your phone.</li></ol>
+<li><strong>Download in 4K</strong> as a PNG or JPG, or as an <strong>8-second animated video</strong> with gold shimmer, sparkles or falling petals, perfect for WhatsApp status. Or share it straight from your phone.</li></ol>
 <h2>What to write on a wedding invitation</h2>
 <p>A traditional UK invitation names who is hosting (“Together with their families” or the bride's parents), the couple's names, the date written out in full, the time, the venue and its address, and an RSVP date. Add a line about the reception if guests are invited for the whole day. If you're inviting some guests to the evening only, make a second version with an “evening reception” line and the later time.</p>
 <h2>Printing tips</h2>
@@ -163,7 +170,7 @@ _CARD_TOOLS = [("wedding-invitation-maker", "Wedding invitations", "Modern, abst
                ("birthday-card-maker", "Birthday cards & invites", "Confetti, balloons, neon, Memphis, golden milestone and kids' designs.", "birthday")]
 _cc = "".join(f'<a class="cd-hub-card" href="/{s}/"><img src="/assets/cards/{k}.webp" width="600" height="840" alt="{t} example design" loading="lazy"><strong>{t}</strong><span>{d}</span><em>Make yours free →</em></a>' for s, t, d, k in _CARD_TOOLS)
 write("/cards/", head("Free Card & Invitation Maker – Wedding, Nikah, Birthday",
-      "Design wedding invitations, Nikah and Shadi cards and birthday cards online for free. 21 premium designs, downloads in 4K, nothing uploaded.", "/cards/",
+      "Design wedding invitations, Nikah and Shadi cards and birthday cards online for free. 21 premium designs, 16 colour themes, animations, 4K and video downloads. Nothing uploaded.", "/cards/",
       '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "CollectionPage", "name": "Cards & invitations", "url": SITE + "/cards/",
         "mainEntity": {"@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": t, "url": SITE + "/" + s + "/"} for i, (s, t, d, k) in enumerate(_CARD_TOOLS)]}}) + '</script>\n'
       + '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": SITE + "/"}, {"@type": "ListItem", "position": 2, "name": "Cards", "item": SITE + "/cards/"}]}) + '</script>\n') + f"""
@@ -174,6 +181,8 @@ write("/cards/", head("Free Card & Invitation Maker – Wedding, Nikah, Birthday
   <section class="prose">
     <h2>Why use etoolbox cards?</h2>
     <ul><li><strong>Free 4K downloads</strong> of every design, sharp enough for printing at 5×7 in or A5.</li>
+    <li><strong>Animated cards</strong>: gold shimmer, sparkles, falling petals, confetti, hearts or twinkling stars, saved as an 8-second video for WhatsApp, Instagram and TikTok.</li>
+    <li><strong>16 extra colour themes</strong> that work with any design, on top of each design's own colourways.</li>
     <li><strong>Unique designs drawn by code</strong>: gold arches, filigree, geometric stars and mandalas, not the same stock templates seen everywhere.</li>
     <li><strong>Private:</strong> names, dates and addresses never leave your device.</li>
     <li><strong>Pro extras</strong>: your own colours and fonts, a photo, text size and position, print-ready PDF and no credit line. <a href="/pricing/">See Pro</a>.</li></ul>
