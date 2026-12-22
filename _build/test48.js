@@ -1,0 +1,57 @@
+// Cards & invitations: wedding, Nikah/Shadi, birthday makers + /cards/ hub.
+const { chromium } = require('playwright'); const fs = require('fs');
+const BASE = process.env.BASE || 'http://localhost:8765';
+let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
+const pngDims = (buf) => [buf.readUInt32BE(16), buf.readUInt32BE(20)];
+(async () => {
+  const b = await chromium.launch({ executablePath: fs.existsSync('/usr/bin/google-chrome') ? '/usr/bin/google-chrome' : undefined });
+  const ctx = await b.newContext({ acceptDownloads: true }); const errs = [];
+  await ctx.route(/googlesyndication|fundingchoices|\/api\//, r => r.abort());
+  const open = async (u) => { const p = await ctx.newPage(); p.on('pageerror', e => errs.push(u + ' ' + e.message)); const r = await p.goto(BASE + u); ok(r.status() === 200, 'load ' + u); await p.waitForSelector('.cd-app.ready', { timeout: 20000 }); return p; };
+  const sig = (p) => p.evaluate(() => { const c = document.getElementById('cd-canvas'); return c.toDataURL('image/jpeg', 0.5).length + ':' + c.width; });
+  const dl = async (p, sel) => { const [d] = await Promise.all([p.waitForEvent('download', { timeout: 60000 }), p.click(sel)]); const f = '/tmp/' + d.suggestedFilename(); await d.saveAs(f); return { name: d.suggestedFilename(), buf: fs.readFileSync(f) }; };
+  const counts = { 'wedding-invitation-maker': 9, 'nikah-card-maker': 10, 'birthday-card-maker': 12 };
+  for (const [slug, n] of Object.entries(counts)) {
+    const p = await open('/' + slug + '/');
+    ok(await p.locator('.cd-thumb').count() === n, slug + ': ' + n + ' designs');
+    ok(await p.evaluate(() => document.querySelector('fieldset.cd-pro').disabled && document.getElementById('cd-pdf').disabled), slug + ': Pro controls locked for free users');
+    const s0 = await sig(p);
+    const nm = slug === 'birthday-card-maker' ? '#name' : '#n1'; await p.fill(nm, 'Zara'); await p.waitForTimeout(150);
+    ok(await sig(p) !== s0, slug + ': preview updates when typing');
+    await p.locator('.cd-thumb').nth(3).click(); await p.waitForTimeout(150); ok(await p.locator('.cd-thumb.on').count() === 1, slug + ': picking a design selects it');
+    await p.locator('.cd-sw').nth(1).click(); await p.waitForTimeout(100); ok(await p.locator('.cd-sw.on').count() === 1, slug + ': colourway switch');
+    const png = await dl(p, '#cd-png'); const dm = pngDims(png.buf); ok(dm[0] === 2743 && dm[1] === 3840 && /^zara-[a-z-]*(invitation|card)\.png$/.test(png.name) && !/(wedding|nikah|birthday)-\1/.test(png.name), slug + ': 4K PNG ' + dm.join('×') + ' ' + png.name);
+    await p.selectOption('#cd-size', 'square'); const sq = await dl(p, '#cd-png'); ok(pngDims(sq.buf).join() === '3840,3840', slug + ': square 3840×3840');
+    await p.selectOption('#cd-size', 'story'); const jpg = await dl(p, '#cd-jpg'); ok(jpg.buf[0] === 0xFF && jpg.buf[1] === 0xD8 && jpg.buf.length > 100000, slug + ': 4K JPG story (' + Math.round(jpg.buf.length / 1024) + ' KB)');
+    await p.selectOption('#cd-size', 'portrait');
+    if (slug === 'birthday-card-maker') {
+      await p.check('input[name=mode][value=invite]'); await p.waitForTimeout(100);
+      ok(await p.locator('#venue').isVisible() && !(await p.locator('#msg').isVisible()), 'birthday: invitation mode shows party fields');
+    }
+    if (slug === 'nikah-card-maker') {
+      await p.selectOption('#ev', 'custom'); ok(await p.locator('#evcustom').isVisible(), 'nikah: custom event name field');
+      await p.selectOption('#ev', 'walima');
+    }
+    // Pro: activate a key locally, check unlock, PDF and credit removal
+    await p.evaluate(() => { localStorage.setItem('etb-pro', JSON.stringify({ key: 'ETB-TEST-TEST-TEST-TEST' })); document.dispatchEvent(new Event('etb-pro-change')); });
+    await p.waitForTimeout(200);
+    ok(await p.evaluate(() => !document.querySelector('fieldset.cd-pro').disabled && !document.getElementById('cd-pdf').disabled), slug + ': Pro unlocks controls');
+    const s1 = await sig(p); await p.check('input[name=pro_credit]'); await p.waitForTimeout(150); ok(await sig(p) !== s1, slug + ': Pro removes credit line');
+    const s2 = await sig(p); await p.selectOption('#pro-font', 'royal'); await p.waitForTimeout(150); ok(await sig(p) !== s2, slug + ': Pro font change');
+    const s3 = await sig(p); await p.fill('#pro-acc', '#ff0066'); await p.dispatchEvent('#pro-acc', 'input'); await p.waitForTimeout(150); ok(await sig(p) !== s3, slug + ': Pro custom colour');
+    const pdf = await dl(p, '#cd-pdf'); ok(pdf.buf.slice(0, 4).toString() === '%PDF' && pdf.buf.length > 200000, slug + ': Pro print PDF (' + Math.round(pdf.buf.length / 1024) + ' KB)');
+    await p.evaluate(() => { localStorage.removeItem('etb-pro'); document.dispatchEvent(new Event('etb-pro-change')); });
+    await p.reload(); await p.waitForSelector('.cd-app.ready');
+    ok(await p.inputValue(nm) === 'Zara', slug + ': details restored after reload');
+    await p.close();
+  }
+  const h = await ctx.newPage(); const r = await h.goto(BASE + '/cards/'); ok(r.status() === 200, 'hub loads');
+  ok(await h.locator('.cd-hub-card').count() === 3, 'hub: 3 makers');
+  const imgsOk = await h.evaluate(async () => { const im = [...document.querySelectorAll('.cd-hub-card img')]; await Promise.all(im.map(i => i.decode().catch(() => {}))); return im.every(i => i.naturalWidth === 600); });
+  ok(imgsOk, 'hub: preview images load');
+  ok(await h.locator('header a[href="/cards/"]').count() === 1, 'header has Cards link');
+  const home = await (await ctx.request.get(BASE + '/')).text(); ok(/id="cards"/.test(home) && /nikah-card-maker/.test(home), 'homepage has Cards & invitations section');
+  const sm = await (await ctx.request.get(BASE + '/sitemap.xml')).text(); ok(['/cards/', '/wedding-invitation-maker/', '/nikah-card-maker/', '/birthday-card-maker/'].every(s => sm.includes('etoolbox.co.uk' + s)), 'all in sitemap');
+  ok(errs.length === 0, 'no page errors ' + errs.join(' | '));
+  await b.close(); console.log(fails ? fails + ' FAILED' : 'ALL PASS'); process.exit(fails ? 1 : 0);
+})();

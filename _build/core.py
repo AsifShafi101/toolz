@@ -137,6 +137,11 @@ CATS = [
         ("vcard-qr-code-generator", "👤", "Contact card QR code", "Put your contact details on business cards and flyers."),
         ("whatsapp-qr-code-generator", "💬", "WhatsApp QR code", "Customers scan to start a WhatsApp chat with you."),
     ]),
+    ("cards", "Cards & invitations", "Wedding, Nikah and birthday cards with premium designs, free in 4K.", [
+        ("wedding-invitation-maker", "💍", "Wedding invitation maker", "Modern, abstract, art deco and vintage invitations, free in 4K."),
+        ("nikah-card-maker", "🌙", "Nikah & Shadi card maker", "Islamic wedding cards with Bismillah, Hijri date and Mughal designs."),
+        ("birthday-card-maker", "🎂", "Birthday card maker", "Birthday cards and party invitations: confetti, balloons, neon and more."),
+    ]),
     ("images", "Image tools", "Resize and shrink photos for your website and social media. Nothing is uploaded.", [
         ("passport-photo-maker", "🛂", "Passport photo maker", "UK and international passport and visa photos, plus a 6×4 print sheet."),
         ("image-cropper", "✂️", "Image cropper", "Crop photos freely or to an exact ratio, rotate and flip."),
@@ -263,6 +268,7 @@ ICONS = {
     "sick-pay-calculator": "thermometer", "marriage-allowance-calculator": "heart-handshake", "child-benefit-tax-charge-calculator": "baby", "rental-income-tax-calculator": "house",
     "pension-tax-relief-calculator": "landmark", "redundancy-pay-calculator": "package-open", "maternity-pay-calculator": "baby", "paternity-pay-calculator": "baby",
     "national-insurance-calculator": "id-card", "salary-sacrifice-calculator": "piggy-bank", "pay-rise-calculator": "trending-up", "net-to-gross-salary-calculator": "arrow-left-right", "100k-tax-trap-calculator": "triangle-alert", "dividend-tax-calculator": "chart-line", "capital-gains-tax-calculator": "chart-candlestick",
+    "wedding-invitation-maker": "heart", "nikah-card-maker": "moon-star", "birthday-card-maker": "cake",
     "self-employed-tax-calculator": "briefcase", "pro-rata-salary-calculator": "scale", "holiday-entitlement-calculator": "tree-palm", "ucas-points-calculator": "graduation-cap", "fuel-cost-calculator": "fuel",
     "mileage-allowance-calculator": "car", "loan-calculator": "landmark", "mortgage-calculator": "house", "compound-interest-calculator": "piggy-bank",
     "discount-calculator": "tag", "percentage-calculator": "percent", "currency-converter": "arrow-left-right",
@@ -279,9 +285,9 @@ ICONS = {
     "pdf-to-excel": "sheet", "heic-to-jpg": "image-up", "scientific-calculator": "calculator", "fraction-calculator": "divide",
     "statistics-calculator": "chart-column", "hex-to-decimal-converter": "binary",
 }
-CAT_ICON = {"docs": "receipt", "pdf": "file-text", "files": "folder-search", "money": "wallet", "qr": "qr-code", "images": "image",
+CAT_ICON = {"docs": "receipt", "pdf": "file-text", "files": "folder-search", "money": "wallet", "qr": "qr-code", "images": "image", "cards": "mail-open",
             "web": "globe", "plan": "calendar-days", "media": "volume-2", "everyday": "calculator", "maths": "sigma"}
-CAT_SHORT = {"docs": "Business docs", "pdf": "PDF", "files": "Files", "money": "Money & tax", "qr": "QR codes", "images": "Images",
+CAT_SHORT = {"docs": "Business docs", "pdf": "PDF", "files": "Files", "money": "Money & tax", "qr": "QR codes", "images": "Images", "cards": "Cards",
              "web": "Website", "plan": "Planners", "media": "Media", "maths": "Maths", "everyday": "Everyday"}
 UI_ICONS = ["globe", "lock", "shield", "sparkles", "zap", "smartphone", "badge-percent", "search", "arrow-right", "check", "upload", "download", "x", "share-2", "link", "message-circle", "mail"]
 
@@ -455,6 +461,7 @@ def head(title, desc, path, extra="", body_class=""):
     <ul class="search-results" id="search-results" role="listbox" hidden></ul></div>
   <nav class="nav" aria-label="{CH("main_nav")}">
     {navlinks}
+    {'<a href="/cards/"' + (' aria-current="page"' if path == '/cards/' else '') + '>Cards</a>' if LANG == "en" else ''}
     {'<a class="nav-svc" href="/web-development/"' + (' aria-current="page"' if path == '/web-development/' else '') + '>Web design</a>' if LANG == "en" else ''}
     <a class="nav-pricing" href="/pricing/"{' aria-current="page"' if path == '/pricing/' else ''}>{CH("pricing")}</a>
     <a class="nav-contact" href="/contact/"{' aria-current="page"' if path == '/contact/' else ''} title="hello@etoolbox.co.uk">{svg("mail")}<span>{CH("contact")}</span></a>
@@ -471,6 +478,7 @@ FOOT_PICKS = {"pdf": ["merge-pdf", "compress-pdf", "split-pdf", "pdf-to-word", "
               "images": ["background-remover", "image-compressor", "image-resizer", "passport-photo-maker", "image-to-text"],
               "money": ["take-home-pay-calculator", "vat-calculator", "loan-calculator", "mortgage-calculator", "percentage-calculator"],
               "web": ["json-formatter", "meta-description-generator", "website-speed-test", "dns-checker"],
+              "cards": ["wedding-invitation-maker", "nikah-card-maker", "birthday-card-maker"],
               "everyday": ["age-calculator", "word-counter", "bmi-calculator", "wheel-spinner", "password-generator"]}
 
 
