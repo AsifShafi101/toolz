@@ -20,7 +20,7 @@
     ["Playfair", "playfair-400.woff2", "400", "normal"], ["Playfair", "playfair-700i.woff2", "700", "italic"],
     ["Montserrat", "montserrat-500.woff2", "500", "normal"], ["Montserrat", "montserrat-700.woff2", "700", "normal"],
     ["Fredoka", "fredoka-600.woff2", "600", "normal"],
-    ["Amiri", "amiri-ar-400.woff2", "400", "normal"], ["Amiri", "amiri-ar-700.woff2", "700", "normal"], ["ArefRuqaa", "aref-ruqaa-700.woff2", "700", "normal"]
+    ["Amiri", "amiri-ar-400.woff2", "400", "normal"], ["Amiri", "amiri-ar-700.woff2", "700", "normal"], ["ArefRuqaa", "aref-ruqaa-700.woff2", "700", "normal"], ["ReemKufi", "reem-kufi-600.woff2", "600", "normal"], ["Tajawal", "tajawal-500.woff2", "500", "normal"], ["Tajawal", "tajawal-700.woff2", "700", "normal"]
   ];
   var fontsReady = Promise.all(FONT_FILES.map(function (f) {
     try {
@@ -212,6 +212,81 @@
   }
   function ruleDots(c, cx, y, w, col, u) { c.save(); c.fillStyle = col; for (var i = -3; i <= 3; i++) { c.beginPath(); c.arc(cx + i * 16 * u, y, (i === 0 ? 4.5 : 3) * u, 0, 7); c.fill(); } c.restore(); }
 
+
+  /* ---- Ramadan & Eid ornaments ---- */
+  function onionDome(c, cx, base, w, h) { // onion-shaped dome path (open at the base)
+    c.moveTo(cx - w / 2, base);
+    c.bezierCurveTo(cx - w * 0.62, base - h * 0.45, cx - w * 0.2, base - h * 0.72, cx, base - h);
+    c.bezierCurveTo(cx + w * 0.2, base - h * 0.72, cx + w * 0.62, base - h * 0.45, cx + w / 2, base);
+  }
+  function minaret(c, x, base, w, h) {
+    c.rect(x - w / 2, base - h, w, h);
+    c.rect(x - w * 0.8, base - h * 0.72, w * 1.6, w * 0.35); c.rect(x - w * 0.7, base - h * 0.42, w * 1.4, w * 0.3);
+    c.moveTo(x - w * 0.6, base - h); c.lineTo(x, base - h - w * 2.2); c.lineTo(x + w * 0.6, base - h); c.closePath();
+  }
+  function mosque(c, cx, base, s, col, crescentCol) {
+    c.save(); c.fillStyle = col; c.beginPath();
+    c.rect(cx - s * 0.9, base - s * 0.55, s * 1.8, s * 0.55);
+    onionDome(c, cx, base - s * 0.55, s * 1.1, s * 0.95); c.closePath();
+    c.moveTo(cx - s * 0.75, base - s * 0.55); onionDome(c, cx - s * 0.62, base - s * 0.55, s * 0.42, s * 0.42); c.closePath();
+    c.moveTo(cx + s * 0.75, base - s * 0.55); onionDome(c, cx + s * 0.62, base - s * 0.55, s * 0.42, s * 0.42); c.closePath();
+    minaret(c, cx - s * 1.12, base, s * 0.14, s * 1.75); minaret(c, cx + s * 1.12, base, s * 0.14, s * 1.75);
+    c.fill();
+    c.fillStyle = crescentCol || col; c.fillRect(cx - s * 0.012, base - s * 1.62, s * 0.024, s * 0.14);
+    crescent(c, cx, base - s * 1.7, s * 0.07, crescentCol || col);
+    c.restore();
+  }
+  function fanoos(c, x, y, s, p, glass, hang) { // ornate Egyptian lantern hanging from (x, y - hang)
+    c.save(); var g = gold(c, x - s, y, x + s, y + s * 3, p);
+    c.strokeStyle = g; c.lineWidth = s * 0.035; c.beginPath(); c.moveTo(x, y - hang); c.lineTo(x, y); c.stroke();
+    var gl = c.createRadialGradient(x, y + s * 1.5, 0, x, y + s * 1.5, s * 2.4); gl.addColorStop(0, rgba(glass[0], 0.45)); gl.addColorStop(1, rgba(glass[0], 0)); c.fillStyle = gl; c.beginPath(); c.arc(x, y + s * 1.5, s * 2.4, 0, 7); c.fill();
+    c.fillStyle = g; c.beginPath(); c.arc(x, y + s * 0.08, s * 0.1, 0, 7); c.fill();
+    c.beginPath(); c.moveTo(x, y + s * 0.15); c.lineTo(x + s * 0.55, y + s * 0.75); c.lineTo(x - s * 0.55, y + s * 0.75); c.closePath(); c.fill();
+    c.fillRect(x - s * 0.62, y + s * 0.75, s * 1.24, s * 0.12);
+    var top = y + s * 0.87, mid = y + s * 2.05, w1 = s * 0.6, w2 = s * 0.78;
+    var panes = [[-1, -0.33], [-0.33, 0.33], [0.33, 1]];
+    panes.forEach(function (pp, i) {
+      c.beginPath(); c.moveTo(x + pp[0] * w1, top); c.lineTo(x + pp[1] * w1, top); c.lineTo(x + pp[1] * w2, mid); c.lineTo(x + pp[0] * w2, mid); c.closePath();
+      var pg = c.createLinearGradient(0, top, 0, mid); pg.addColorStop(0, rgba(glass[i % glass.length], 0.95)); pg.addColorStop(1, rgba(mix(glass[i % glass.length], "#ffffff", 0.45), 0.95));
+      c.fillStyle = pg; c.fill(); c.strokeStyle = g; c.lineWidth = s * 0.05; c.stroke();
+      var cxp = x + (pp[0] + pp[1]) / 2 * (w1 + w2) / 2; c.beginPath(); pointedArchPath(c, cxp, s * 0.26, top + s * 0.55, mid - s * 0.12, 0.7); c.closePath(); c.strokeStyle = rgba("#ffffff", 0.7); c.lineWidth = s * 0.025; c.stroke();
+    });
+    c.fillStyle = g; c.fillRect(x - w2 - s * 0.06, mid, (w2 + s * 0.06) * 2, s * 0.12);
+    c.beginPath(); c.moveTo(x - w2, mid + s * 0.12); c.lineTo(x + w2, mid + s * 0.12); c.lineTo(x, mid + s * 0.75); c.closePath(); c.fill();
+    c.beginPath(); c.arc(x, mid + s * 0.82, s * 0.07, 0, 7); c.fill();
+    c.restore();
+  }
+  function starPoly(c, cx, cy, r, n, k, rot) { for (var i = 0; i <= n; i++) { var a = rot + i * k * Math.PI * 2 / n; i ? c.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r) : c.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); } c.closePath(); }
+  function rosette(c, cx, cy, R, col, fill, lw) {
+    c.save(); c.strokeStyle = col; c.lineWidth = lw; c.lineJoin = "round";
+    if (fill) { c.beginPath(); c.arc(cx, cy, R * 1.02, 0, 7); c.fillStyle = fill; c.fill(); }
+    [[R, 16, 5], [R * 0.78, 16, 7], [R * 0.5, 8, 3]].forEach(function (q, i) { c.beginPath(); starPoly(c, cx, cy, q[0], q[1], q[2], -Math.PI / 2 + (i === 1 ? Math.PI / 16 : 0)); c.stroke(); });
+    [1.02, 0.36, 0.2].forEach(function (k) { c.beginPath(); c.arc(cx, cy, R * k, 0, 7); c.stroke(); });
+    for (var i = 0; i < 16; i++) { var a = i * Math.PI / 8 - Math.PI / 2; c.beginPath(); c.arc(cx + Math.cos(a) * R * 1.12, cy + Math.sin(a) * R * 1.12, lw * 2.4, 0, 7); c.fillStyle = col; c.fill(); }
+    c.restore();
+  }
+  function zelligeBand(c, W, H, band, cols, line) {
+    var g = band / 2.2; c.save(); c.beginPath(); c.rect(0, 0, W, H); c.rect(band, band, W - 2 * band, H - 2 * band); c.clip("evenodd");
+    c.fillStyle = cols[0]; c.fillRect(0, 0, W, H);
+    for (var y = 0, row = 0; y < H + g; y += g, row++) for (var x = 0, col = 0; x < W + g; x += g, col++) {
+      c.beginPath(); star8(c, x, y, g * 0.42); c.fillStyle = cols[1 + (row + col) % 2]; c.fill(); c.strokeStyle = line; c.lineWidth = g * 0.04; c.stroke();
+      c.beginPath(); c.moveTo(x + g / 2, y + g * 0.2); c.lineTo(x + g * 0.8, y + g / 2); c.lineTo(x + g / 2, y + g * 0.8); c.lineTo(x + g * 0.2, y + g / 2); c.closePath(); c.fillStyle = cols[3]; c.fill(); c.stroke();
+    }
+    c.restore();
+  }
+  function moonPhase(c, cx, cy, r, k, lit, dark) { // k from -1 (new) to 1 (full)
+    c.save(); c.beginPath(); c.arc(cx, cy, r, 0, 7); c.fillStyle = dark; c.fill(); c.clip();
+    c.beginPath(); c.arc(cx, cy, r, -Math.PI / 2, Math.PI / 2); c.ellipse(cx, cy, Math.abs(k) * r, r, 0, Math.PI / 2, -Math.PI / 2, k > 0);
+    c.fillStyle = lit; c.fill(); c.restore();
+  }
+  function bunting(c, x0, x1, y, sag, n, cols, u) {
+    c.save(); c.strokeStyle = "rgba(0,0,0,.25)"; c.lineWidth = 1.5 * u; c.beginPath(); c.moveTo(x0, y); c.quadraticCurveTo((x0 + x1) / 2, y + sag * 2, x1, y); c.stroke();
+    for (var i = 0; i < n; i++) { var t = (i + 0.5) / n, x = x0 + (x1 - x0) * t, yy = y + sag * 4 * t * (1 - t), w = (x1 - x0) / n * 0.42;
+      c.beginPath(); c.moveTo(x - w, yy); c.lineTo(x + w, yy); c.lineTo(x, yy + w * 1.7); c.closePath(); c.fillStyle = cols[i % cols.length]; c.fill();
+      c.beginPath(); c.arc(x, yy + w * 0.55, w * 0.18, 0, 7); c.fillStyle = "rgba(255,255,255,.7)"; c.fill(); }
+    c.restore();
+  }
+
   /* ---------------- templates ---------------- */
   var P = function (n, bg, ink, acc, acc2, soft) { return { n: n, bg: bg, ink: ink, acc: acc, acc2: acc2, soft: soft || mix(bg, acc, 0.12) }; };
   var CLASSIC = { script: "GreatVibes", serif: "Cormorant", caps: "Cinzel", sans: "Montserrat" };
@@ -315,7 +390,7 @@
       }, crest: true },
 
     /* ---- Nikah / Shadi ---- */
-    { id: "mihrab", kind: ["nikah"], tag: "Islamic", name: "Mihrab Arch", fonts: CLASSIC, rule: ruleStar,
+    { id: "mihrab", kind: ["nikah", "ramadan", "eid"], tag: "Islamic", name: "Mihrab Arch", fonts: CLASSIC, rule: ruleStar,
       pal: [P("Ivory & gold", "#f7f1e5", "#2e2a24", "#a8843c", "#e7cf8e", "#ece1c9"), P("Blush & gold", "#f6e9e4", "#3b2a2a", "#b0803f", "#ecc995", "#efd9cf"), P("Mint & gold", "#ecf3ee", "#233229", "#9a8442", "#e2cf91", "#d9e8dd")],
       box: function (W, H) { return { x: W * 0.2, y: H * 0.3, w: W * 0.6, h: H * 0.6 }; },
       draw: function (c, W, H, p, u) {
@@ -327,7 +402,7 @@
         c.beginPath(); star8(c, cx, H * 0.105, 16 * u); c.fillStyle = g; c.fill();
         c.fillStyle = g; c.fillRect(W * 0.12 - 2 * u, H * 0.95, W * 0.76 + 4 * u, 6 * u);
       } },
-    { id: "emerald-girih", kind: ["nikah"], tag: "Islamic", name: "Emerald Girih", fonts: { script: "Pinyon", serif: "Cormorant", caps: "Cinzel", sans: "Montserrat" }, rule: ruleStar,
+    { id: "emerald-girih", kind: ["nikah", "ramadan", "eid"], tag: "Islamic", name: "Emerald Girih", fonts: { script: "Pinyon", serif: "Cormorant", caps: "Cinzel", sans: "Montserrat" }, rule: ruleStar,
       pal: [P("Emerald", "#0e3b2e", "#183027", "#c9a24b", "#f3dc98", "#f8f2e4"), P("Midnight", "#122038", "#1b2640", "#c9a24b", "#f3dc98", "#f7f2e6"), P("Teal", "#0f3d43", "#163a3e", "#c9a24b", "#f3dc98", "#f5f0e2")],
       inner: true,
       box: function (W, H) { return { x: W * 0.17, y: H * 0.2, w: W * 0.66, h: H * 0.62 }; },
@@ -351,7 +426,7 @@
         lantern(c, cx, H * 0.04, 34 * u, p, 0);
         c.fillStyle = g; c.fillRect(0, H * 0.96, W, H * 0.04);
       } },
-    { id: "crescent-night", kind: ["nikah"], tag: "Islamic", name: "Crescent Night", fonts: CLASSIC, rule: ruleStar,
+    { id: "crescent-night", kind: ["nikah", "ramadan", "eid"], tag: "Islamic", name: "Crescent Night", fonts: CLASSIC, rule: ruleStar,
       pal: [P("Midnight blue", "#0b1a3a", "#f3ead5", "#d4af5a", "#f7e3a6"), P("Deep purple", "#24123d", "#f2e9d8", "#d4af5a", "#f7e3a6"), P("Night teal", "#082f37", "#f0ead8", "#d4af5a", "#f7e3a6")],
       box: function (W, H) { return { x: W * 0.17, y: H * 0.3, w: W * 0.66, h: H * 0.6 }; },
       draw: function (c, W, H, p, u) {
@@ -372,7 +447,7 @@
         mandala(c, 0, H, W * 0.26, rgba(p.acc, 0.6), rgba(p.acc2, 0.25), 1.3 * u, 3); mandala(c, W, H, W * 0.26, rgba(p.acc, 0.6), rgba(p.acc2, 0.25), 1.3 * u, 3);
         c.save(); c.strokeStyle = p.acc2; c.lineWidth = 2 * u; c.setLineDash([2 * u, 10 * u]); c.lineCap = "round"; rect(c, 28 * u, 28 * u, W - 56 * u, H - 56 * u, 3 * u, p.acc2); c.restore();
       } },
-    { id: "pearl-calligraphy", kind: ["nikah"], tag: "Minimal", name: "Pearl Calligraphy", fonts: { script: "Pinyon", serif: "Cormorant", caps: "Cinzel", sans: "Montserrat" }, rule: ruleStar, bigBism: true,
+    { id: "pearl-calligraphy", kind: ["nikah", "ramadan", "eid"], tag: "Minimal", name: "Pearl Calligraphy", fonts: { script: "Pinyon", serif: "Cormorant", caps: "Cinzel", sans: "Montserrat" }, rule: ruleStar, bigBism: true,
       pal: [P("Pearl & gold", "#fbfaf7", "#2a2723", "#a8843c", "#e7cf8e"), P("Sand & bronze", "#f4ede2", "#2f261d", "#8b6a3e", "#d1b083"), P("Pearl & emerald", "#f8faf8", "#1f2b25", "#2b6b52", "#7fb39d")],
       box: function (W, H) { return { x: W * 0.16, y: H * 0.29, w: W * 0.68, h: H * 0.63 }; },
       draw: function (c, W, H, p, u) {
@@ -381,7 +456,7 @@
         [[m, m], [W - m, m], [m, H - m], [W - m, H - m]].forEach(function (q) { c.beginPath(); star8(c, q[0], q[1], 14 * u); c.fillStyle = p.bg; c.fill(); c.strokeStyle = g; c.lineWidth = 1.4 * u; c.stroke(); });
         c.save(); c.globalAlpha = 0.07; mandala(c, W / 2, H * 0.6, W * 0.42, p.acc, null, 1.2 * u, 4); c.restore();
       } },
-    { id: "arabesque", kind: ["nikah", "wedding"], tag: "Islamic", name: "Arabesque Medallion", fonts: { script: "GreatVibes", serif: "Cormorant", caps: "Cinzel", sans: "Montserrat" }, rule: ruleStar,
+    { id: "arabesque", kind: ["nikah", "wedding", "ramadan", "eid"], tag: "Islamic", name: "Arabesque Medallion", fonts: { script: "GreatVibes", serif: "Cormorant", caps: "Cinzel", sans: "Montserrat" }, rule: ruleStar,
       pal: [P("Turquoise & gold", "#eaf4f3", "#173835", "#1b7f78", "#d4a84b", "#cfe7e4"), P("Cream & navy", "#f7f2e8", "#1c2741", "#243b73", "#c59a45", "#e6ddcb"), P("Rose & gold", "#f8eef0", "#3b2028", "#a14a62", "#d2a24f", "#f0d9de")],
       box: function (W, H) { return { x: W * 0.19, y: H * 0.29, w: W * 0.62, h: H * 0.6 }; },
       draw: function (c, W, H, p, u, st) {
@@ -391,10 +466,112 @@
         c.fillStyle = p.acc; c.fillRect(0, H * 0.06, W, 3 * u); c.fillRect(0, H * 0.94 - 3 * u, W, 3 * u);
         c.save(); c.beginPath(); c.ellipse(cx, H * 0.17, W * 0.2, H * 0.085, 0, 0, 7); c.fillStyle = p.acc; c.fill(); c.strokeStyle = g; c.lineWidth = 3 * u; c.stroke();
         c.beginPath(); c.ellipse(cx, H * 0.17, W * 0.18, H * 0.073, 0, 0, 7); c.lineWidth = 1 * u; c.stroke(); c.restore();
-        if (!(st.f.bism && KIND === "nikah")) initials(c, st.f, cx, H * 0.172, 52 * u, st.fonts.script, mix(p.bg, "#ffffff", 0.6));
+        if (KIND === "eid" || KIND === "ramadan") { crescent(c, cx - 8 * u, H * 0.172, 30 * u, mix(p.bg, "#ffffff", 0.75)); c.save(); c.beginPath(); star5(c, cx + 26 * u, H * 0.158, 9 * u, 0); c.fillStyle = mix(p.bg, "#ffffff", 0.75); c.fill(); c.restore(); }
+        else if (!(st.f.bism && KIND === "nikah")) initials(c, st.f, cx, H * 0.172, 52 * u, st.fonts.script, mix(p.bg, "#ffffff", 0.6));
         var fs = 120 * u; flourish(c, 40 * u, H * 0.06 + 20 * u, fs, 1, 1, p.acc, 1.8 * u); flourish(c, W - 40 * u, H * 0.06 + 20 * u, fs, -1, 1, p.acc, 1.8 * u); flourish(c, 40 * u, H * 0.94 - 20 * u, fs, 1, -1, p.acc, 1.8 * u); flourish(c, W - 40 * u, H * 0.94 - 20 * u, fs, -1, -1, p.acc, 1.8 * u);
       }, medallionBism: true },
 
+    /* ---- Ramadan & Eid ---- */
+    { id: "fanoos-lanterns", kind: ["ramadan", "eid"], tag: "Lanterns", name: "Fanoos Lanterns", fonts: CLASSIC, rule: ruleStar,
+      pal: [P("Midnight teal", "#0a2a33", "#f4ecd8", "#d4af5a", "#f7e3a6"), P("Royal navy", "#0d1838", "#f3ead6", "#d4af5a", "#f7e3a6"), P("Aubergine", "#2a1033", "#f5e9ef", "#d9b25f", "#f6dea7")],
+      box: function (W, H) { return { x: W * 0.15, y: H * 0.42, w: W * 0.7, h: H * 0.5 }; },
+      draw: function (c, W, H, p, u) {
+        var g0 = c.createLinearGradient(0, 0, 0, H); g0.addColorStop(0, mix(p.bg, "#000000", 0.4)); g0.addColorStop(1, mix(p.bg, "#ffffff", 0.06)); c.fillStyle = g0; c.fillRect(0, 0, W, H);
+        var r = rng(61); c.fillStyle = p.acc2; for (var i = 0; i < 70; i++) { c.globalAlpha = 0.2 + r() * 0.6; c.beginPath(); c.arc(r() * W, r() * H, (0.6 + r() * 1.8) * u, 0, 7); c.fill(); } c.globalAlpha = 1;
+        var gl = [["#e8475a", "#f6c04d", "#3fb6a8"], ["#4a7de0", "#f6c04d", "#e8475a"], ["#3fb6a8", "#e88a3a", "#9b5de5"]];
+        [[0.2, 0.06, 30, 0], [0.38, 0.13, 40, 1], [0.62, 0.05, 34, 2], [0.8, 0.15, 42, 0], [0.5, 0.21, 22, 1]].forEach(function (k) { fanoos(c, W * k[0], H * k[1], k[2] * u, p, gl[k[3]], H * k[1] + 10 * u); });
+        crescent(c, W * 0.88, H * 0.06, 34 * u, p.acc2);
+        var gg = gold(c, 0, 0, W, H, p); c.save(); c.strokeStyle = gg; c.lineWidth = 1.5 * u; c.beginPath(); c.moveTo(W * 0.12, H * 0.385); c.lineTo(W * 0.88, H * 0.385); c.stroke(); c.restore();
+      } },
+    { id: "mosque-dusk", kind: ["ramadan", "eid"], tag: "Mosque", name: "Mosque at Dusk", fonts: { script: "GreatVibes", serif: "Cormorant", caps: "Cinzel", sans: "Montserrat" }, rule: ruleStar,
+      pal: [P("Sunset", "#2b1548", "#fff4e6", "#f2b45a", "#ffd88a", "#f07c6a"), P("Desert dawn", "#3a1d2e", "#fff3ea", "#f0a35e", "#ffd6a0", "#e86a7a"), P("Blue hour", "#0f2147", "#eef3ff", "#9ec5ff", "#e8f0ff", "#6f8de0")],
+      box: function (W, H) { return { x: W * 0.14, y: H * 0.1, w: W * 0.72, h: H * 0.5 }; },
+      draw: function (c, W, H, p, u) {
+        var g0 = c.createLinearGradient(0, 0, 0, H); g0.addColorStop(0, mix(p.bg, "#000000", 0.35)); g0.addColorStop(0.55, p.bg); g0.addColorStop(0.8, p.soft); g0.addColorStop(1, p.acc); c.fillStyle = g0; c.fillRect(0, 0, W, H);
+        var sun = c.createRadialGradient(W / 2, H * 0.86, 0, W / 2, H * 0.86, W * 0.55); sun.addColorStop(0, rgba(p.acc2, 0.85)); sun.addColorStop(1, rgba(p.acc2, 0)); c.fillStyle = sun; c.fillRect(0, H * 0.4, W, H * 0.6);
+        var r = rng(17); c.fillStyle = "#ffffff"; for (var i = 0; i < 60; i++) { c.globalAlpha = 0.25 + r() * 0.6; c.beginPath(); c.arc(r() * W, r() * H * 0.45, (0.6 + r() * 1.6) * u, 0, 7); c.fill(); } c.globalAlpha = 1;
+        crescent(c, W * 0.8, H * 0.08, 30 * u, "#fff4d2");
+        var dark = mix(p.bg, "#000000", 0.55);
+        mosque(c, W * 0.18, H * 0.96, 70 * u, mix(dark, p.bg, 0.35)); mosque(c, W * 0.84, H * 0.97, 62 * u, mix(dark, p.bg, 0.35));
+        mosque(c, W * 0.5, H, 150 * u, dark, p.acc2);
+        c.fillStyle = dark; c.fillRect(0, H * 0.985, W, H * 0.02);
+      } },
+    { id: "papercut-arches", kind: ["ramadan", "eid", "nikah"], tag: "Paper-cut", name: "Paper-cut Arches", fonts: CLASSIC, rule: ruleStar,
+      pal: [P("Emerald layers", "#0f4a3a", "#173a30", "#d4af5a", "#f4dea0", "#2f7a62"), P("Sapphire layers", "#162a63", "#18264a", "#d4af5a", "#f4dea0", "#3b5aa8"), P("Rose layers", "#7a2240", "#4a1426", "#e3b65e", "#f6dca3", "#b04a6b")],
+      box: function (W, H) { return { x: W * 0.22, y: H * 0.36, w: W * 0.56, h: H * 0.52 }; },
+      draw: function (c, W, H, p, u) {
+        c.fillStyle = mix(p.bg, "#000000", 0.25); c.fillRect(0, 0, W, H);
+        var cols = [p.bg, mix(p.bg, p.soft, 0.35), mix(p.bg, p.soft, 0.7), p.soft, mix(p.soft, "#ffffff", 0.25)], n = 5;
+        var glow = c.createRadialGradient(W / 2, H * 0.6, 0, W / 2, H * 0.6, W * 0.5); glow.addColorStop(0, rgba(p.acc2, 0.5)); glow.addColorStop(1, rgba(p.acc2, 0)); c.fillStyle = glow; c.fillRect(0, 0, W, H);
+        c.save(); c.beginPath(); pointedArchPath(c, W / 2, W * 0.54, H * 0.46, H + 10, 0.72); c.closePath(); c.fillStyle = mix(p.soft, "#ffffff", 0.88); c.fill(); c.restore();
+        for (var i = n - 1; i >= 0; i--) { // deepest layer (smallest opening) first, front layer last
+          var aw = W * (0.94 - i * 0.1), sy = H * (0.3 + i * 0.04);
+          c.save(); c.shadowColor = "rgba(0,0,0,.5)"; c.shadowBlur = 30 * u; c.shadowOffsetY = 10 * u;
+          c.beginPath(); c.rect(-20, -20, W + 40, H + 40); pointedArchPath(c, W / 2, aw, sy, H + 40, 0.72); c.closePath();
+          c.fillStyle = cols[i]; c.fill("evenodd"); c.restore();
+        }
+        var gg = gold(c, 0, 0, W, H, p); c.save(); c.beginPath(); pointedArchPath(c, W / 2, W * 0.54 - 2 * u, H * 0.46, H + 10, 0.72); c.strokeStyle = gg; c.lineWidth = 2 * u; c.stroke(); c.restore();
+        crescent(c, W / 2, H * 0.11, 26 * u, p.acc2); c.save(); c.beginPath(); star5(c, W / 2 + 30 * u, H * 0.085, 8 * u, 0); c.fillStyle = p.acc2; c.fill(); c.restore();
+      } },
+    { id: "star-rosette", kind: ["ramadan", "eid", "nikah"], tag: "Geometric", name: "Star Rosette", fonts: { script: "Pinyon", serif: "Cormorant", caps: "Cinzel", sans: "Montserrat" }, rule: ruleStar,
+      pal: [P("Emerald & gold", "#0d3b2e", "#f5edd9", "#d4af5a", "#f6e0a0"), P("Maroon & gold", "#4d0f1e", "#f7ebd8", "#d4af5a", "#f6e0a0"), P("Ivory & teal", "#f8f3e8", "#173a3a", "#1f7a74", "#8fcfc7")],
+      box: function (W, H) { return { x: W * 0.15, y: H * 0.43, w: W * 0.7, h: H * 0.5 }; },
+      draw: function (c, W, H, p, u) {
+        var g0 = c.createRadialGradient(W / 2, H * 0.22, 0, W / 2, H * 0.4, H * 0.8); g0.addColorStop(0, mix(p.bg, lum(p.bg) < 0.5 ? "#ffffff" : "#000000", 0.08)); g0.addColorStop(1, p.bg); c.fillStyle = g0; c.fillRect(0, 0, W, H);
+        c.save(); c.globalAlpha = 0.5; starField(c, W, H, 80 * u, rgba(p.acc, 0.3), 0.8 * u); c.restore();
+        var g = gold(c, 0, 0, W, H, p); rosette(c, W / 2, H * 0.22, W * 0.2, g, rgba(p.acc, 0.08), 1.6 * u);
+        rect(c, 30 * u, 30 * u, W - 60 * u, H - 60 * u, 1.5 * u, g);
+        [[30, 30], [W / u - 30, 30], [30, H / u - 30], [W / u - 30, H / u - 30]].forEach(function (q) { c.beginPath(); star8(c, q[0] * u, q[1] * u, 12 * u); c.fillStyle = p.bg; c.fill(); c.strokeStyle = g; c.lineWidth = 1.4 * u; c.stroke(); });
+      } },
+    { id: "zellige", kind: ["ramadan", "eid", "nikah"], tag: "Moroccan", name: "Moroccan Zellige", fonts: CLASSIC, rule: ruleStar, inner: true,
+      pal: [P("Fez blue", "#f7f2e6", "#1d2b45", "#1f4f9c", "#e9b949", "#2a8c82"), P("Marrakech", "#fbf3ea", "#3a1d14", "#b8452a", "#e9b949", "#2a7a52"), P("Mint & gold", "#f5f8f2", "#1d3329", "#2e8b6f", "#d8aa45", "#e07a5f")],
+      box: function (W, H) { return { x: W * 0.2, y: H * 0.17, w: W * 0.6, h: H * 0.66 }; },
+      draw: function (c, W, H, p, u) {
+        var band = W * 0.11; zelligeBand(c, W, H, band, ["#ffffff", p.acc, p.soft, p.acc2], "rgba(255,255,255,.9)");
+        c.fillStyle = p.bg; c.fillRect(band, band, W - 2 * band, H - 2 * band);
+        var g = gold(c, 0, 0, W, H, { acc: p.acc2, acc2: mix(p.acc2, "#ffffff", 0.4) });
+        rect(c, band, band, W - 2 * band, H - 2 * band, 4 * u, g); rect(c, band + 12 * u, band + 12 * u, W - 2 * band - 24 * u, H - 2 * band - 24 * u, 1.2 * u, p.acc);
+        c.save(); c.beginPath(); pointedArchPath(c, W / 2, W * 0.5, H * 0.32, H * 0.86, 0.75); c.strokeStyle = rgba(p.acc, 0.25); c.lineWidth = 1.2 * u; c.stroke(); c.restore();
+      } },
+    { id: "qamariya", kind: ["ramadan", "eid"], tag: "Stained glass", name: "Qamariya Window", fonts: CLASSIC, rule: ruleStar,
+      pal: [P("Sandstone", "#efe3cf", "#3a2b1c", "#a6742f", "#e2bf7a"), P("Night prayer", "#14213d", "#f1ead8", "#d4af5a", "#f6e0a0"), P("Pearl", "#f7f4ee", "#2b2a2a", "#8c7a5b", "#d7c39a")],
+      box: function (W, H) { return { x: W * 0.15, y: H * 0.5, w: W * 0.7, h: H * 0.44 }; },
+      draw: function (c, W, H, p, u) {
+        c.fillStyle = p.bg; c.fillRect(0, 0, W, H); noise(c, W, H, 0.06);
+        var cx = W / 2, ww = W * 0.44, sy = H * 0.2, by = H * 0.44, jewels = ["#e84855", "#f9a03f", "#3bb273", "#2d7dd2", "#7768ae", "#f6d55c"], r = rng(13);
+        c.save(); c.beginPath(); pointedArchPath(c, cx, ww, sy, by, 0.7); c.closePath(); c.clip();
+        c.fillStyle = mix(p.bg, "#000000", 0.25); c.fillRect(0, 0, W, H);
+        var cr = 15 * u; for (var y = H * 0.02; y < by; y += cr * 1.8) for (var x = cx - ww; x < cx + ww; x += cr * 1.8) { var ox = Math.round(y / (cr * 1.8)) % 2 ? cr * 0.9 : 0;
+          c.beginPath(); c.arc(x + ox, y, cr * 0.78, 0, 7); c.fillStyle = rgba(jewels[Math.floor(r() * jewels.length)], 0.85); c.fill(); c.strokeStyle = p.acc2; c.lineWidth = 2.2 * u; c.stroke(); }
+        c.restore();
+        var gg = gold(c, 0, 0, W, H, p); c.beginPath(); pointedArchPath(c, cx, ww, sy, by, 0.7); c.closePath(); c.strokeStyle = gg; c.lineWidth = 7 * u; c.stroke();
+        c.save(); c.globalCompositeOperation = lum(p.bg) < 0.5 ? "screen" : "multiply";
+        jewels.forEach(function (j, i) { var x0 = cx - ww * 0.4 + i * ww * 0.16, g = c.createLinearGradient(0, by, 0, H); g.addColorStop(0, rgba(j, 0.22)); g.addColorStop(1, rgba(j, 0));
+          c.fillStyle = g; c.beginPath(); c.moveTo(x0, by); c.lineTo(x0 + ww * 0.16, by); c.lineTo(x0 + ww * 0.4 + i * 10 * u, H); c.lineTo(x0 - ww * 0.1 + i * 10 * u, H); c.closePath(); c.fill(); });
+        c.restore();
+        c.fillStyle = gg; c.fillRect(cx - ww / 2 - 18 * u, by, ww + 36 * u, 10 * u);
+      } },
+    { id: "moon-phases", kind: ["ramadan", "eid"], tag: "Minimal", name: "Moon Phases", fonts: { script: "Pinyon", serif: "Cormorant", caps: "Cinzel", sans: "Montserrat" }, rule: ruleDots,
+      pal: [P("Pearl & gold", "#fbfaf6", "#26231f", "#b8933f", "#ead190"), P("Midnight & silver", "#0e1424", "#eef1f6", "#c9d1de", "#ffffff"), P("Sage & gold", "#eef2ea", "#25302a", "#a58a45", "#e0cc8e")],
+      box: function (W, H) { return { x: W * 0.15, y: H * 0.3, w: W * 0.7, h: H * 0.62 }; },
+      draw: function (c, W, H, p, u) {
+        c.fillStyle = p.bg; c.fillRect(0, 0, W, H); var g = gold(c, 0, 0, W, H, p), dark = mix(p.bg, p.ink, 0.1);
+        var N = 9; for (var i = 0; i < N; i++) { var t = i / (N - 1), a = Math.PI * (1.15 + t * 0.7), x = W / 2 + Math.cos(a) * W * 0.42, y = H * 0.3 + Math.sin(a) * W * 0.22, k = -1 + 2 * (1 - Math.abs(t - 0.5) * 2);
+          moonPhase(c, x, y, (i === 4 ? 30 : 18) * u, k, p.acc2, dark); c.beginPath(); c.arc(x, y, (i === 4 ? 30 : 18) * u, 0, 7); c.strokeStyle = g; c.lineWidth = 1.2 * u; c.stroke(); }
+        c.save(); c.strokeStyle = g; c.lineWidth = 1 * u; c.setLineDash([3 * u, 7 * u]); c.beginPath(); c.arc(W / 2, H * 0.3, W * 0.42, Math.PI * 1.15, Math.PI * 1.85); c.stroke(); c.restore();
+        rect(c, 34 * u, 34 * u, W - 68 * u, H - 68 * u, 1 * u, rgba(p.acc, 0.6));
+      } },
+    { id: "festive-bunting", kind: ["eid", "ramadan", "birthday"], tag: "Family", name: "Festive Bunting", fonts: { script: "GreatVibes", serif: "Playfair", caps: "Montserrat", sans: "Montserrat", display: "Fredoka" }, rule: ruleDots,
+      pal: [P("Sweet mint", "#f1fbf7", "#1f3a33", "#2fae8f", "#f7b733", "#f25f5c"), P("Candy pink", "#fff3f6", "#3d1f2c", "#e8578a", "#ffc94a", "#5ab0e8"), P("Sunny", "#fffaeb", "#3a2f14", "#f29e1f", "#3fb0a1", "#e9576a")],
+      box: function (W, H) { return { x: W * 0.14, y: H * 0.3, w: W * 0.72, h: H * 0.62 }; },
+      draw: function (c, W, H, p, u) {
+        c.fillStyle = p.bg; c.fillRect(0, 0, W, H); var cols = [p.acc, p.acc2, p.soft, mix(p.acc, p.acc2, 0.5)];
+        bunting(c, -10 * u, W + 10 * u, H * 0.03, 40 * u, 11, cols, u); bunting(c, -10 * u, W + 10 * u, H * 0.1, 30 * u, 9, cols.slice().reverse(), u);
+        var r = rng(4);
+        [[0.14, 0.22, 1], [0.3, 0.17, 0], [0.7, 0.18, 1], [0.86, 0.24, 0]].forEach(function (k, i) { var x = W * k[0], y = H * k[1]; c.save(); c.strokeStyle = rgba(p.ink, 0.35); c.lineWidth = 1.2 * u; c.beginPath(); c.moveTo(x, H * 0.08); c.lineTo(x, y - 18 * u); c.stroke(); c.restore();
+          if (k[2]) crescent(c, x, y, 18 * u, cols[i % 4]); else { c.beginPath(); star5(c, x, y, 16 * u, 0); c.fillStyle = cols[i % 4]; c.fill(); } });
+        confetti(c, W, H, cols, 80, u, r, { x: W * 0.12, y: H * 0.28, w: W * 0.76, h: H * 0.66 });
+      } },
     /* ---- Birthday ---- */
     { id: "confetti-pop", kind: ["birthday"], tag: "Fun", name: "Confetti Pop", fonts: { script: "GreatVibes", serif: "Playfair", caps: "Montserrat", sans: "Montserrat", display: "Fredoka" }, rule: ruleDots,
       pal: [P("Party", "#fffaf2", "#24203a", "#ff5a7a", "#ffc93c", "#3ec1d3"), P("Pastel", "#fdf7ff", "#3a2e4a", "#c28bf0", "#ffb3c7", "#8fd6e8"), P("Bold", "#14122a", "#fff7e8", "#ff4d6d", "#ffd23f", "#2ec4b6")],
@@ -466,9 +643,23 @@
   var FONT_PAIRS = { classic: { script: "GreatVibes", serif: "Cormorant", caps: "Cinzel", sans: "Montserrat" }, elegant: { script: "Pinyon", serif: "Cormorant", caps: "Cinzel", sans: "Cormorant" },
     modern: { script: "Playfair", serif: "Montserrat", caps: "Montserrat", sans: "Montserrat", italicNames: true }, royal: { script: "Cinzel", serif: "Cormorant", caps: "Cinzel", sans: "Cormorant" }, playful: { script: "Fredoka", serif: "Montserrat", caps: "Fredoka", sans: "Montserrat", display: "Fredoka" } };
   function ord(n) { n = parseInt(n, 10); if (!n) return ""; var s = ["th", "st", "nd", "rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
-  function fmtDate(v) { if (!v) return ""; var d = new Date(v + "T12:00:00"); if (isNaN(d)) return v; return d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); }
-  function fmtHijri(v) { if (!v) return ""; try { var d = new Date(v + "T12:00:00"); return new Intl.DateTimeFormat("en-GB-u-ca-islamic-umalqura", { day: "numeric", month: "long", year: "numeric" }).format(d).replace(/ AH$/, "") + " AH"; } catch (e) { return ""; } }
-  function fmtTime(v) { if (!v) return ""; var a = v.split(":"), h = +a[0], m = a[1] || "00"; return (h % 12 || 12) + (m === "00" ? "" : "." + m) + (h < 12 ? "am" : "pm"); }
+  var LC = (window.ETB_I18N && ETB_I18N.lang) || "en", DLOC = { en: "en-GB", es: "es-ES", ar: "ar-EG" }[LC] || "en-GB";
+  function fmtDate(v) { if (!v) return ""; var d = new Date(v + "T12:00:00"); if (isNaN(d)) return v; return d.toLocaleDateString(DLOC, { weekday: "long", day: "numeric", month: "long", year: "numeric" }); }
+  function fmtHijri(v) { if (!v) return ""; try { var d = new Date(v + "T12:00:00");
+    if (LC === "ar") return new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura", { day: "numeric", month: "long", year: "numeric" }).format(d);
+    return new Intl.DateTimeFormat((LC === "es" ? "es" : "en-GB") + "-u-ca-islamic-umalqura", { day: "numeric", month: "long", year: "numeric" }).format(d).replace(/ (AH|d\. H\.|H)$/, "") + " AH"; } catch (e) { return ""; } }
+  function fmtTime(v) { if (!v) return ""; var a = v.split(":"), h = +a[0], m = a[1] || "00";
+    if (LC === "es") return h + ":" + m + " h";
+    if (LC === "ar") { var d = new Date(2000, 0, 1, h, +m); return d.toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" }); }
+    return (h % 12 || 12) + (m === "00" ? "" : "." + m) + (h < 12 ? "am" : "pm"); }
+  function ageOrd(n) { return LC === "en" ? ord(n) : String(n); }
+  var AR_RE = /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/;
+  function arFont(l) { // Latin-only font roles -> matching Arabic face
+    if (/GreatVibes|Pinyon|Playfair|Fredoka/.test(l.f)) return { f: "ArefRuqaa", w: 700 };
+    if (/Cinzel/.test(l.f)) return { f: "ReemKufi", w: 600 };
+    if (/Montserrat/.test(l.f)) return { f: "Tajawal", w: (l.w || 500) >= 600 ? 700 : 500 };
+    return { f: "Amiri", w: (l.w || 400) >= 600 ? 700 : 400 };
+  }
 
   function lines(st, t, p, F) {
     var f = st.f, L = [], acc = p.acc, ink = p.ink, soft = mix(p.ink, p.bg, 0.25);
@@ -489,7 +680,7 @@
       A({ t: f.rsvp, f: F.sans, w: 500, s: 19, c: soft, ls: 0.1, g: 0, up: 1 });
     } else if (KIND === "nikah") {
       if (f.bism && !t.medallionBism) A({ t: BISM, f: t.bigBism ? "ArefRuqaa" : "Amiri", w: 700, s: t.bigBism ? 76 : 50, c: acc, ar: 1, g: f.bismtr ? 4 : 20 });
-      if (f.bism && f.bismtr) A({ t: "In the name of Allah, the Most Gracious, the Most Merciful", f: F.serif, i: 1, w: 500, s: 21, c: soft, g: 20 });
+      if (f.bism && f.bismtr) A({ t: TT("In the name of Allah, the Most Gracious, the Most Merciful"), f: F.serif, i: 1, w: 500, s: 21, c: soft, g: 20 });
       A({ t: f.intro, f: F.serif, i: 1, w: 500, s: 27, c: soft, g: 16 });
       A({ t: (f.evname || "").toUpperCase(), f: F.caps, w: 600, s: 36, c: acc, ls: 0.16, g: 18 });
       A({ t: f.n1, f: nameF.f, w: nameF.w, i: nameF.i, s: nameS * 0.92, c: ink, g: 0 });
@@ -505,13 +696,37 @@
       A({ t: f.addr, f: F.serif, w: 500, s: 23, c: soft, g: 14 });
       A({ t: f.extra, f: F.serif, i: 1, w: 500, s: 25, c: ink, g: 14 });
       A({ t: f.rsvp, f: F.sans, w: 500, s: 18, c: soft, ls: 0.1, g: 0, up: 1 });
+    } else if (KIND === "eid" || KIND === "ramadan") {
+      var heroS = t.bigBism ? 112 : 92;
+      if (f.mode === "invite") {
+        A({ t: f.hero, f: "ArefRuqaa", w: 700, s: heroS * 0.72, c: acc, ar: 1, g: 10 });
+        A({ t: f.host, f: F.serif, i: 1, w: 500, s: 28, c: soft, g: 4 });
+        A({ t: f.isub, f: F.serif, i: 1, w: 500, s: 26, c: soft, g: 10 });
+        A({ t: f.ihead, f: nameF.f, w: nameF.w, i: nameF.i, s: nameS * 0.86, c: ink, g: 18 });
+        L.push({ rule: 1, g: 18 });
+        A({ t: fmtDate(f.date).toUpperCase(), f: F.caps, w: 600, s: 28, c: acc, ls: 0.1, g: 4 });
+        A({ t: f.hijri ? fmtHijri(f.date) : "", f: F.serif, i: 1, w: 500, s: 23, c: soft, g: 6 });
+        A({ t: f.time ? TT("at {t}", { t: fmtTime(f.time) }) : "", f: F.serif, w: 500, s: 26, c: ink, g: 14 });
+        A({ t: (f.venue || "").toUpperCase(), f: F.caps, w: 600, s: 28, c: ink, ls: 0.08, g: 4 });
+        A({ t: f.addr, f: F.serif, w: 500, s: 23, c: soft, g: 14 });
+        A({ t: f.imsg, f: F.serif, i: 1, w: 500, s: 25, c: ink, g: 14 });
+        A({ t: f.rsvp, f: F.sans, w: 500, s: 18, c: soft, ls: 0.1, g: 0, up: 1 });
+      } else {
+        A({ t: f.hero, f: "ArefRuqaa", w: 700, s: heroS, c: acc, ar: 1, g: 2 });
+        A({ t: f.greet, f: nameF.f, w: nameF.w, i: nameF.i, s: nameS * 1.02, c: ink, g: 6 });
+        A({ t: f.yearline, f: F.caps, w: 600, s: 23, c: acc, ls: 0.22, g: 22, up: 1 });
+        L.push({ rule: 1, g: 22 });
+        A({ t: f.to, f: F.serif, i: 1, w: 500, s: 30, c: ink, g: 10 });
+        A({ t: f.msg, f: F.serif, i: 1, w: 500, s: 29, c: soft, g: 20, wrap: 1 });
+        A({ t: f.from, f: F.script, w: 400, s: 52, c: ink, g: 0 });
+      }
     } else {
       var disp = F.display || (t.kids ? "Fredoka" : null);
       if (f.mode === "invite") {
         A({ t: f.ihead || TT("You're invited"), f: disp || F.caps, w: 600, s: disp ? 54 : 34, c: acc, ls: disp ? 0.02 : 0.16, g: 12, up: !disp });
         A({ t: f.sub, f: F.serif, i: !disp, w: 500, s: 28, c: soft, g: 10 });
         A({ t: f.name, f: disp || nameF.f, w: disp ? 600 : nameF.w, i: disp ? 0 : nameF.i, s: disp ? 84 : nameS * 1.05, c: ink, g: 6 });
-        A({ t: f.age ? TT("{n} Birthday", { n: ord(f.age) }) : "", f: disp || F.caps, w: 600, s: disp ? 44 : 34, c: acc, ls: disp ? 0 : 0.1, g: 22, up: !disp });
+        A({ t: f.age ? TT("{n} Birthday", { n: ageOrd(f.age) }) : "", f: disp || F.caps, w: 600, s: disp ? 44 : 34, c: acc, ls: disp ? 0 : 0.1, g: 22, up: !disp });
         L.push({ rule: 1, g: 22 });
         A({ t: fmtDate(f.date), f: F.sans, w: 700, s: 28, c: ink, g: 8 });
         A({ t: f.time ? fmtTime(f.time) + (f.endtime ? " – " + fmtTime(f.endtime) : "") : "", f: F.sans, w: 500, s: 26, c: ink, g: 14 });
@@ -522,8 +737,8 @@
       } else {
         A({ t: f.head || TT("Happy Birthday"), f: disp || nameF.f, w: disp ? 600 : nameF.w, i: disp ? 0 : nameF.i, s: disp ? 92 : nameS * 1.1, c: acc, g: 8 });
         A({ t: f.name, f: disp || F.serif, w: disp ? 600 : 700, s: disp ? 64 : 58, c: ink, g: 8 });
-        if (!t.bigAge) A({ t: f.age ? TT("on your {n}", { n: ord(f.age) }) : "", f: disp || F.caps, w: 600, s: disp ? 40 : 30, c: acc, ls: disp ? 0 : 0.14, g: 22, up: !disp });
-        else A({ t: f.age ? ord(f.age).toUpperCase() : "", f: F.caps, w: 600, s: 34, c: acc, ls: 0.3, g: 22 });
+        if (!t.bigAge) A({ t: f.age ? TT("on your {n}", { n: ageOrd(f.age) }) : "", f: disp || F.caps, w: 600, s: disp ? 40 : 30, c: acc, ls: disp ? 0 : 0.14, g: 22, up: !disp });
+        else A({ t: f.age ? (LC === "en" ? ord(f.age).toUpperCase() : TT("{n} years", { n: f.age })) : "", f: F.caps, w: 600, s: 34, c: acc, ls: 0.3, g: 22 });
         L.push({ rule: 1, g: 22 });
         A({ t: f.msg, f: F.serif, i: !disp, w: 500, s: 31, c: ink, g: 22, wrap: 1 });
         A({ t: f.from, f: disp || F.script, w: disp ? 600 : 400, s: disp ? 36 : 52, c: soft, g: 0 });
@@ -531,7 +746,7 @@
     }
     return L;
   }
-  function fontStr(l, size) { return (l.i ? "italic " : "") + (l.w || 400) + " " + size + "px " + l.f + (l.ar ? ", Amiri, serif" : ", serif"); }
+  function fontStr(l, size) { return (l.i ? "italic " : "") + (l.w || 400) + " " + size + "px " + l.f + (l.ar ? ", Amiri, Tajawal, serif" : ", serif"); }
   function wrapText(c, s, maxW) { var words = s.split(/\s+/), out = [], cur = ""; words.forEach(function (w) { var t = cur ? cur + " " + w : w; if (c.measureText(t).width > maxW && cur) { out.push(cur); cur = w; } else cur = t; }); if (cur) out.push(cur); return out; }
   function drawLines(c, L, box, u, scale, rule, p, glow, reveal) {
     var m1 = measure(c, L, box, u, scale), tot = m1.reduce(function (a, it) { return a + it.h + it.g; }, 0);
@@ -542,6 +757,8 @@
     var items = [];
     L.forEach(function (l) {
       if (l.rule) { items.push({ rule: 1, h: 16 * u, g: l.g * u }); return; }
+      if (!l.ar && AR_RE.test(String(l.t))) { var af = arFont(l); l = Object.assign({}, l, { f: af.f, w: af.w, i: 0, ar: 1, ls: 0, s: l.s * (af.f === "ArefRuqaa" && l.s > 60 ? 0.85 : 1) }); }
+      if (l.ar) l = Object.assign({}, l, { ls: 0, i: 0 });
       var s = l.s * u * scale, t = l.up ? String(l.t).toUpperCase() : String(l.t);
       c.font = fontStr(l, s);
       var ls = (l.ls || 0) * s, parts = l.wrap ? wrapText(c, t, box.w) : t.split("\n");
@@ -580,12 +797,12 @@
   var isPro = function () { return !!(window.ETBPro && ETBPro.isPro()); };
   var st = { tpl: LIST[0].id, pal: 0, theme: -1, fx: null, size: "portrait", f: {}, pro: { bg: "", ink: "", acc: "", font: "", photo: null, shape: "circle", scale: 100, shift: 0, credit: true } };
   var SIZES = { portrait: [2743, 3840, "5×7 in"], a5: [2716, 3840, "A5"], square: [3840, 3840, "Square"], story: [2160, 3840, "Story 9:16"] };
-  var KEY = "etb-cards-" + KIND;
+  var KEY = "etb-cards-" + KIND + (LC === "en" ? "" : "-" + LC);
   try { var saved = JSON.parse(localStorage.getItem(KEY) || "null"); if (saved && saved.f) { st.tpl = LIST.some(function (t) { return t.id === saved.tpl; }) ? saved.tpl : st.tpl; st.pal = saved.pal || 0; st.theme = saved.theme != null ? saved.theme : -1; st.fx = saved.fx || null; st.size = SIZES[saved.size] ? saved.size : "portrait"; } } catch (e) {}
 
   function readForm() {
     var f = {}; Array.prototype.forEach.call(form.elements, function (el) { if (!el.name || el.closest(".cd-pro")) return; if (el.type === "checkbox") f[el.name] = el.checked; else if (el.type === "radio") { if (el.checked) f[el.name] = el.value; } else f[el.name] = el.value; });
-    if (KIND === "nikah") { var ev = form.elements.ev; f.evname = ev ? (ev.value === "custom" ? (f.evcustom || "") : ev.options[ev.selectedIndex].getAttribute("data-head")) : ""; }
+    if (KIND === "nikah") { var ev = form.elements.ev; f.evname = ev ? (ev.value === "custom" ? (f.evcustom || "") : TT(ev.options[ev.selectedIndex].getAttribute("data-head"))) : ""; }
     st.f = f;
   }
   function tplById(id) { return TPL.filter(function (t) { return t.id === id; })[0] || LIST[0]; }
@@ -627,7 +844,7 @@
     var scale = pro ? st.pro.scale / 100 : 1;
     if (pro && st.pro.shift) box = { x: box.x, y: box.y + st.pro.shift * H / 100, w: box.w, h: box.h };
     if (doText) drawLines(c, opts.lines || lines(ctx, t, p, F), box, u, scale, t.rule || ruleDiamond, p, t.glow, opts.reveal);
-    if (doText && !(pro && !st.pro.credit) && !opts.thumb) { c.save(); c.font = "500 " + 13 * u + "px Montserrat, sans-serif"; c.fillStyle = rgba(p.ink, 0.42); c.textAlign = "center"; c.textBaseline = "alphabetic"; c.fillText("Made free at etoolbox.co.uk", W / 2, H - 14 * u); c.restore(); }
+    if (doText && !(pro && !st.pro.credit) && !opts.thumb) { c.save(); c.font = "500 " + 13 * u + (LC === "ar" ? "px Tajawal, sans-serif" : "px Montserrat, sans-serif"); c.fillStyle = rgba(p.ink, 0.42); c.textAlign = "center"; c.textBaseline = "alphabetic"; c.fillText(TT("Made free at etoolbox.co.uk"), W / 2, H - 14 * u); c.restore(); }
   }
 
 
@@ -682,7 +899,8 @@
   };
   var FX_DEFAULT = { "gilded-arch": "shimmer", "botanical": "petals", "deco-noir": "shimmer", "abstract-blooms": "bokeh", "vintage-parchment": "sparkle", "monogram": "shimmer", "watercolour": "petals", "royal-velvet": "sparkle",
     "mihrab": "shimmer", "emerald-girih": "sparkle", "mughal-jharokha": "petals", "crescent-night": "stars", "mehndi-mandala": "petals", "pearl-calligraphy": "shimmer", "arabesque": "sparkle",
-    "confetti-pop": "confetti", "balloons": "confetti", "neon-glow": "sparkle", "memphis": "confetti", "gold-milestone": "sparkle", "kids-stars": "stars" };
+    "confetti-pop": "confetti", "balloons": "confetti", "neon-glow": "sparkle", "memphis": "confetti", "gold-milestone": "sparkle", "kids-stars": "stars",
+    "fanoos-lanterns": "stars", "mosque-dusk": "stars", "papercut-arches": "shimmer", "star-rosette": "sparkle", "zellige": "shimmer", "qamariya": "sparkle", "moon-phases": "stars", "festive-bunting": "confetti" };
   var REDUCE = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   function fxName() { return st.fx === "off" ? null : (st.fx || FX_DEFAULT[st.tpl] || "sparkle"); }
 
@@ -716,13 +934,13 @@
   function buildGallery() {
     var gal = $("cd-gal"); gal.innerHTML = "";
     LIST.forEach(function (t) {
-      var b = document.createElement("button"); b.type = "button"; b.className = "cd-thumb" + (t.id === st.tpl ? " on" : ""); b.setAttribute("data-id", t.id); b.setAttribute("data-tag", t.tag); b.setAttribute("aria-label", t.name + " (" + t.tag + ")");
+      var b = document.createElement("button"); b.type = "button"; b.className = "cd-thumb" + (t.id === st.tpl ? " on" : ""); b.setAttribute("data-id", t.id); b.setAttribute("data-tag", t.tag); b.setAttribute("aria-label", TT(t.name) + " (" + TT(t.tag) + ")");
       var k = document.createElement("canvas"); k.width = 200; k.height = 280; b.appendChild(k);
-      var s = document.createElement("span"); s.textContent = t.name; b.appendChild(s);
-      var tg = document.createElement("em"); tg.textContent = t.tag; b.appendChild(tg);
+      var s = document.createElement("span"); s.textContent = TT(t.name); b.appendChild(s);
+      var tg = document.createElement("em"); tg.textContent = TT(t.tag); b.appendChild(tg);
       b.addEventListener("click", function () { st.tpl = t.id; st.pal = 0; st.theme = -1; gal.querySelectorAll(".cd-thumb").forEach(function (x) { x.classList.toggle("on", x === b); }); buildPal(); buildThemes(); buildFx(); schedule(true); });
       gal.appendChild(b);
-      var f = Object.assign({}, st.f, SAMPLE[KIND]);
+      var f = Object.assign({}, SAMPLE[KIND] || {}, st.f);
       try { render(k.getContext("2d"), 200, 280, { tpl: t, pal: t.pal[0], fonts: t.fonts, f: f, thumb: true, lines: lines({ f: f }, t, t.pal[0], t.fonts) }); } catch (e) { console.error(e); }
     });
     var tags = ["All"].concat(LIST.map(function (t) { return t.tag; }).filter(function (v, i, a) { return a.indexOf(v) === i; }));
@@ -731,14 +949,14 @@
   }
   function buildPal() {
     var t = tplById(st.tpl), box = $("cd-pal"); box.innerHTML = "";
-    t.pal.forEach(function (p, i) { var b = document.createElement("button"); b.type = "button"; b.className = "cd-sw" + (i === st.pal ? " on" : ""); b.title = p.n; b.setAttribute("aria-label", p.n);
+    t.pal.forEach(function (p, i) { var b = document.createElement("button"); b.type = "button"; b.className = "cd-sw" + (i === st.pal ? " on" : ""); b.title = TT(p.n); b.setAttribute("aria-label", TT(p.n));
       b.style.background = "linear-gradient(135deg," + p.bg + " 0 50%," + p.acc + " 50% 100%)"; b.addEventListener("click", function () { st.pal = i; st.theme = -1; buildPal(); buildThemes(); schedule(true); }); box.appendChild(b); });
     if (st.theme < 0) box.querySelectorAll(".cd-sw").forEach(function (x, i) { x.classList.toggle("on", i === st.pal); }); else box.querySelectorAll(".cd-sw").forEach(function (x) { x.classList.remove("on"); });
-    $("cd-palname").textContent = st.theme >= 0 ? THEMES[st.theme].n : (t.pal[st.pal] || t.pal[0]).n;
+    $("cd-palname").textContent = TT(st.theme >= 0 ? THEMES[st.theme].n : (t.pal[st.pal] || t.pal[0]).n);
   }
   function buildThemes() {
     var box = $("cd-themes"); if (!box) return; box.innerHTML = "";
-    THEMES.forEach(function (p, i) { var b = document.createElement("button"); b.type = "button"; b.className = "cd-sw sm" + (i === st.theme ? " on" : ""); b.title = p.n; b.setAttribute("aria-label", p.n);
+    THEMES.forEach(function (p, i) { var b = document.createElement("button"); b.type = "button"; b.className = "cd-sw sm" + (i === st.theme ? " on" : ""); b.title = TT(p.n); b.setAttribute("aria-label", TT(p.n));
       b.style.background = "radial-gradient(circle at 70% 30%," + p.acc2 + " 0 18%, transparent 19%), linear-gradient(135deg," + p.bg + " 0 55%," + p.acc + " 55% 100%)";
       b.addEventListener("click", function () { st.theme = i; buildThemes(); buildPal(); schedule(true); }); box.appendChild(b); });
   }
@@ -774,7 +992,7 @@
   function toggleMode() { var m = form.elements.mode; if (!m) return; var inv = form.querySelector('input[name="mode"]:checked').value === "invite"; form.querySelectorAll("[data-inv]").forEach(function (el) { el.hidden = !inv; }); form.querySelectorAll("[data-card]").forEach(function (el) { el.hidden = inv; }); }
   function toggleEv() { var ev = form.elements.ev; if (!ev) return; var c = form.querySelector("[data-evcustom]"); if (c) c.hidden = ev.value !== "custom"; }
 
-  function fileName(ext) { var f = st.f, who = (KIND === "birthday" ? [f.name] : [f.n1, f.n2]).filter(Boolean).join(" ").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), tail = KIND === "wedding" ? "wedding-invitation" : KIND === "nikah" ? (form.elements.ev ? form.elements.ev.value : "nikah") + "-card" : (f.mode === "invite" ? "birthday-invitation" : "birthday-card"); return (who ? who + "-" : "") + tail + "." + ext; }
+  function fileName(ext) { var f = st.f, who = (KIND === "birthday" ? [f.name] : KIND === "eid" || KIND === "ramadan" ? [] : [f.n1, f.n2]).filter(Boolean).join(" ").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), tail = KIND === "wedding" ? "wedding-invitation" : KIND === "nikah" ? (form.elements.ev ? form.elements.ev.value : "nikah") + "-card" : KIND === "eid" ? (f.mode === "invite" ? "eid-invitation" : "eid-card") : KIND === "ramadan" ? (f.mode === "invite" ? "iftar-invitation" : "ramadan-card") : (f.mode === "invite" ? "birthday-invitation" : "birthday-card"); return (who ? who + "-" : "") + tail + "." + ext; }
   function bigCanvas() { var s = SIZES[st.size], k = document.createElement("canvas"); k.width = s[0]; k.height = s[1]; readForm(); render(k.getContext("2d"), s[0], s[1]); return k; }
   function save(blob, name) { var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
   function busy(btn, on) { btn.disabled = on; btn.classList.toggle("loading", on); }

@@ -1,7 +1,7 @@
 {
 "/": {
-"d": "2026-12-22",
-"h": "efb65dea31dcd67f"
+"d": "2026-12-23",
+"h": "13944899891e7290"
 },
 "/100k-tax-trap-calculator/": {
 "d": "2026-12-14",
@@ -40,8 +40,8 @@
 "h": "1645616bff510ea0"
 },
 "/ar/": {
-"d": "2026-12-22",
-"h": "f42c90db00ac80d7"
+"d": "2026-12-23",
+"h": "6ea34d3114c7162c"
 },
 "/ar/add-watermark-to-image/": {
 "d": "2026-12-10",
@@ -67,9 +67,17 @@
 "d": "2026-12-08",
 "h": "b20f03fbcd20d6bf"
 },
+"/ar/birthday-card-maker/": {
+"d": "2026-12-23",
+"h": "ae4ac664ce0881fb"
+},
 "/ar/bmi-calculator/": {
 "d": "2026-11-08",
 "h": "2d6b22e841638b1f"
+},
+"/ar/cards/": {
+"d": "2026-12-23",
+"h": "f8decc7ec42f516f"
 },
 "/ar/case-converter/": {
 "d": "2026-12-03",
@@ -106,6 +114,10 @@
 "/ar/discount-calculator/": {
 "d": "2026-12-10",
 "h": "da2e9c6d7c141d98"
+},
+"/ar/eid-card-maker/": {
+"d": "2026-12-23",
+"h": "6f04fd6080268283"
 },
 "/ar/fraction-calculator/": {
 "d": "2026-12-10",
@@ -175,6 +187,10 @@
 "d": "2026-12-03",
 "h": "36b7c0a644bba59c"
 },
+"/ar/nikah-card-maker/": {
+"d": "2026-12-23",
+"h": "d1fb4e5e0e2942a1"
+},
 "/ar/number-to-words/": {
 "d": "2026-12-03",
 "h": "dbed06295d9c1d06"
@@ -222,6 +238,10 @@
 "/ar/qr-code-generator/": {
 "d": "2026-11-08",
 "h": "d6d9fa054065a8a1"
+},
+"/ar/ramadan-card-maker/": {
+"d": "2026-12-23",
+"h": "390c97fe62a618d8"
 },
 "/ar/random-name-picker/": {
 "d": "2026-12-10",
@@ -278,6 +298,10 @@
 "/ar/video-to-mp3/": {
 "d": "2026-12-10",
 "h": "a38fb230ece65e5e"
+},
+"/ar/wedding-invitation-maker/": {
+"d": "2026-12-23",
+"h": "7ba47556e7a25604"
 },
 "/ar/whatsapp-qr-code-generator/": {
 "d": "2026-12-09",
@@ -372,8 +396,8 @@
 "h": "a295eb09f51361c2"
 },
 "/cards/": {
-"d": "2026-12-22",
-"h": "d33b74f9ffc27e76"
+"d": "2026-12-23",
+"h": "7e183d81545e3435"
 },
 "/case-converter/": {
 "d": "2026-11-03",
@@ -503,6 +527,10 @@
 "d": "2026-11-03",
 "h": "b7a0ed56c152783a"
 },
+"/eid-card-maker/": {
+"d": "2026-12-23",
+"h": "398a4522280b3a5b"
+},
 "/email-dns-checker/": {
 "d": "2026-11-03",
 "h": "be193f75c4fd1b29"
@@ -524,8 +552,8 @@
 "h": "5a774c86fce300d1"
 },
 "/es/": {
-"d": "2026-12-22",
-"h": "ad6079619fb6666b"
+"d": "2026-12-23",
+"h": "4a8e394489ca36a9"
 },
 "/es/calculadora-edad/": {
 "d": "2026-12-02",
@@ -815,6 +843,14 @@
 "d": "2026-12-03",
 "h": "d015c154adf60e15"
 },
+"/es/invitaciones-de-boda/": {
+"d": "2026-12-23",
+"h": "a8985c8a988f1d4d"
+},
+"/es/invitaciones-nikah/": {
+"d": "2026-12-23",
+"h": "897f9a7a9cc3cb11"
+},
 "/es/jpg-a-pdf/": {
 "d": "2026-11-08",
 "h": "26ca4632ec56629e"
@@ -878,6 +914,22 @@
 "/es/selector-de-color/": {
 "d": "2026-12-08",
 "h": "797b28cbe81eefdd"
+},
+"/es/tarjetas-de-cumpleanos/": {
+"d": "2026-12-23",
+"h": "00db21d9b03bf583"
+},
+"/es/tarjetas-eid-mubarak/": {
+"d": "2026-12-23",
+"h": "7d992f506312679a"
+},
+"/es/tarjetas-ramadan/": {
+"d": "2026-12-23",
+"h": "7eed035c4354c4ad"
+},
+"/es/tarjetas/": {
+"d": "2026-12-23",
+"h": "1f7ae67f2aad4dc0"
 },
 "/es/temporizador-cuenta-atras/": {
 "d": "2026-12-10",
@@ -2236,8 +2288,8 @@
 "h": "d312ba1b7fe565d3"
 },
 "/nikah-card-maker/": {
-"d": "2026-12-22",
-"h": "ac10873746d600a7"
+"d": "2026-12-23",
+"h": "6fc5a880a405701f"
 },
 "/number-to-words/": {
 "d": "2026-12-03",
@@ -2374,6 +2426,10 @@
 "/quote-generator/": {
 "d": "2026-11-03",
 "h": "37e5234518764cff"
+},
+"/ramadan-card-maker/": {
+"d": "2026-12-23",
+"h": "cf25536d7469ad26"
 },
 "/random-name-picker/": {
 "d": "2026-11-24",
@@ -3204,8 +3260,8 @@
 "h": "3c925d8aa4c36aa5"
 },
 "/web-development/": {
-"d": "2026-12-22",
-"h": "01f9d13602793e9e"
+"d": "2026-12-23",
+"h": "a234630d2d04095e"
 },
 "/webcam-mic-test/": {
 "d": "2026-11-03",

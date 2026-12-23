@@ -10,17 +10,17 @@ const pngDims = (buf) => [buf.readUInt32BE(16), buf.readUInt32BE(20)];
   const open = async (u) => { const p = await ctx.newPage(); p.on('pageerror', e => errs.push(u + ' ' + e.message)); const r = await p.goto(BASE + u); ok(r.status() === 200, 'load ' + u); await p.waitForSelector('.cd-app.ready', { timeout: 20000 }); return p; };
   const sig = (p) => p.evaluate(() => { const c = document.getElementById('cd-canvas'); return c.toDataURL('image/jpeg', 0.5).length + ':' + c.width; });
   const dl = async (p, sel) => { const [d] = await Promise.all([p.waitForEvent('download', { timeout: 60000 }), p.click(sel)]); const f = '/tmp/' + d.suggestedFilename(); await d.saveAs(f); return { name: d.suggestedFilename(), buf: fs.readFileSync(f) }; };
-  const counts = { 'wedding-invitation-maker': 9, 'nikah-card-maker': 10, 'birthday-card-maker': 12 };
+  const counts = { 'wedding-invitation-maker': 9, 'nikah-card-maker': 13, 'birthday-card-maker': 13, 'ramadan-card-maker': 13, 'eid-card-maker': 13 };
   for (const [slug, n] of Object.entries(counts)) {
     const p = await open('/' + slug + '/');
     ok(await p.locator('.cd-thumb').count() === n, slug + ': ' + n + ' designs');
     ok(await p.evaluate(() => document.querySelector('fieldset.cd-pro').disabled && document.getElementById('cd-pdf').disabled), slug + ': Pro controls locked for free users');
     const s0 = await sig(p);
-    const nm = slug === 'birthday-card-maker' ? '#name' : '#n1'; await p.fill(nm, 'Zara'); await p.waitForTimeout(150);
+    const nm = slug === 'birthday-card-maker' ? '#name' : /ramadan|eid/.test(slug) ? '#greet' : '#n1'; await p.fill(nm, 'Zara'); await p.waitForTimeout(150);
     ok(await sig(p) !== s0, slug + ': preview updates when typing');
     await p.locator('.cd-thumb').nth(3).click(); await p.waitForTimeout(150); ok(await p.locator('.cd-thumb.on').count() === 1, slug + ': picking a design selects it');
     await p.locator('.cd-sw').nth(1).click(); await p.waitForTimeout(100); ok(await p.locator('.cd-sw.on').count() === 1, slug + ': colourway switch');
-    const png = await dl(p, '#cd-png'); const dm = pngDims(png.buf); ok(dm[0] === 2743 && dm[1] === 3840 && /^zara-[a-z-]*(invitation|card)\.png$/.test(png.name) && !/(wedding|nikah|birthday)-\1/.test(png.name), slug + ': 4K PNG ' + dm.join('×') + ' ' + png.name);
+    const png = await dl(p, '#cd-png'); const dm = pngDims(png.buf); ok(dm[0] === 2743 && dm[1] === 3840 && (/ramadan|eid/.test(slug) ? /^(ramadan|eid)-card\.png$/ : /^zara-[a-z-]*(invitation|card)\.png$/).test(png.name) && !/(wedding|nikah|birthday)-\1/.test(png.name), slug + ': 4K PNG ' + dm.join('×') + ' ' + png.name);
     await p.selectOption('#cd-size', 'square'); const sq = await dl(p, '#cd-png'); ok(pngDims(sq.buf).join() === '3840,3840', slug + ': square 3840×3840');
     await p.selectOption('#cd-size', 'story'); const jpg = await dl(p, '#cd-jpg'); ok(jpg.buf[0] === 0xFF && jpg.buf[1] === 0xD8 && jpg.buf.length > 100000, slug + ': 4K JPG story (' + Math.round(jpg.buf.length / 1024) + ' KB)');
     await p.selectOption('#cd-size', 'portrait');
@@ -54,13 +54,40 @@ const pngDims = (buf) => [buf.readUInt32BE(16), buf.readUInt32BE(20)];
     ok(await p.inputValue(nm) === 'Zara', slug + ': details restored after reload');
     await p.close();
   }
+
+  // Ramadan / Eid: invite mode, Hijri line, file names
+  { const p = await open('/eid-card-maker/');
+    await p.check('input[name="mode"][value="invite"]'); await p.waitForTimeout(200); ok(await p.locator('#host').isVisible() && !(await p.locator('#greet').isVisible()), 'eid: invitation mode shows invite fields');
+    const d = await dl(p, '#cd-png'); ok(/^eid-invitation/.test(d.name) && pngDims(d.buf)[1] === 3840, 'eid: invitation PNG ' + d.name);
+    await p.close(); }
+  { const p = await open('/ramadan-card-maker/'); await p.selectOption('#hero', ''); await p.waitForTimeout(150);
+    const d = await dl(p, '#cd-png'); ok(/^ramadan-card/.test(d.name), 'ramadan: card PNG ' + d.name); await p.close(); }
+  // Spanish and Arabic pages
+  for (const [u, lang, want, label] of [['/es/invitaciones-de-boda/', 'es', 'Lucía María', 'Arco dorado'], ['/es/tarjetas-eid-mubarak/', 'es', '¡Eid Mubarak!', 'Faroles'],
+      ['/ar/nikah-card-maker/', 'ar', 'عائشة', 'قوس المحراب'], ['/ar/ramadan-card-maker/', 'ar', 'مبارك عليكم الشهر', 'فوانيس'], ['/ar/birthday-card-maker/', 'ar', 'نور', 'باقة البالونات']]) {
+    const p = await open(u);
+    ok(await p.evaluate(() => document.documentElement.lang) === lang, u + ': lang=' + lang);
+    const vals = await p.evaluate(() => [...document.querySelectorAll('.cd-app input[type=text], .cd-app textarea')].map(i => i.value).join(' | '));
+    ok(vals.includes(want), u + ': default text in the page language');
+    ok((await p.locator('#cd-gal').innerText()).includes(label) || (await p.locator('#cd-filter').innerText()).includes(label), u + ': design names translated');
+    const d = await dl(p, '#cd-png'); ok(pngDims(d.buf)[1] === 3840, u + ': 4K PNG downloads');
+    const st = await p.locator('#cd-status').innerText(); ok(lang === 'es' ? /Descargada/.test(st) : /تم التنزيل/.test(st), u + ': status message translated');
+    await p.close();
+  }
+  for (const u of ['/es/tarjetas/', '/ar/cards/']) {
+    const t = await (await ctx.request.get(BASE + u)).text();
+    ok((t.match(/class="cd-hub-card"/g) || []).length === 5 && (t.match(/class="cd-cat"/g) || []).length === 3, u + ': hub with 5 makers in 3 categories');
+    ok(t.includes('hreflang="en-GB" href="https://etoolbox.co.uk/cards/"'), u + ': hreflang to /cards/');
+  }
+  { const t = await (await ctx.request.get(BASE + '/cards/')).text(); ok(t.includes('hreflang="es" href="https://etoolbox.co.uk/es/tarjetas/"'), '/cards/: hreflang to es hub'); }
+  { const t = await (await ctx.request.get(BASE + '/es/')).text(); ok(/id="cards"/.test(t) && t.includes('/es/tarjetas-ramadan/'), 'es homepage has cards section'); }
   const h = await ctx.newPage(); const r = await h.goto(BASE + '/cards/'); ok(r.status() === 200, 'hub loads');
-  ok(await h.locator('.cd-hub-card').count() === 3, 'hub: 3 makers');
-  const imgsOk = await h.evaluate(async () => { const im = [...document.querySelectorAll('.cd-hub-card img')]; await Promise.all(im.map(i => i.decode().catch(() => {}))); return im.every(i => i.naturalWidth === 600); });
+  ok(await h.locator('.cd-hub-card').count() === 5 && await h.locator('.cd-cat').count() === 3, 'hub: 5 makers in 3 categories');
+  const imgsOk = await h.evaluate(async () => { const im = [...document.querySelectorAll('.cd-hub-card img')]; im.forEach(i => i.loading = 'eager'); await Promise.all(im.map(i => i.decode().catch(() => {}))); return im.every(i => i.naturalWidth === 600); });
   ok(imgsOk, 'hub: preview images load');
-  ok(await h.locator('header a[href="/cards/"]').count() === 1, 'header has Cards link');
+  ok(await h.locator('header a[href="/cards/"]', { hasText: 'Cards' }).count() === 1, 'header has Cards link');
   const home = await (await ctx.request.get(BASE + '/')).text(); ok(/id="cards"/.test(home) && /nikah-card-maker/.test(home), 'homepage has Cards & invitations section');
-  const sm = await (await ctx.request.get(BASE + '/sitemap.xml')).text(); ok(['/cards/', '/wedding-invitation-maker/', '/nikah-card-maker/', '/birthday-card-maker/'].every(s => sm.includes('etoolbox.co.uk' + s)), 'all in sitemap');
+  const sm = await (await ctx.request.get(BASE + '/sitemap.xml')).text(); ok(['/cards/', '/wedding-invitation-maker/', '/nikah-card-maker/', '/birthday-card-maker/', '/ramadan-card-maker/', '/eid-card-maker/', '/es/tarjetas/', '/ar/cards/', '/es/tarjetas-eid-mubarak/', '/ar/eid-card-maker/'].every(s => sm.includes('etoolbox.co.uk' + s)), 'all in sitemap');
   ok(errs.length === 0, 'no page errors ' + errs.join(' | '));
   await b.close(); console.log(fails ? fails + ' FAILED' : 'ALL PASS'); process.exit(fails ? 1 : 0);
 })();

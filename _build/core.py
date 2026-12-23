@@ -140,6 +140,8 @@ CATS = [
     ("cards", "Cards & invitations", "Wedding, Nikah and birthday cards with premium designs, free in 4K.", [
         ("wedding-invitation-maker", "💍", "Wedding invitation maker", "Modern, abstract, art deco and vintage invitations, free in 4K."),
         ("nikah-card-maker", "🌙", "Nikah & Shadi card maker", "Islamic wedding cards with Bismillah, Hijri date and Mughal designs."),
+        ("ramadan-card-maker", "🏮", "Ramadan card maker", "Ramadan Mubarak cards and Iftar invitations with Arabic calligraphy."),
+        ("eid-card-maker", "🌙", "Eid Mubarak card maker", "Eid al-Fitr and Eid al-Adha cards and party invitations."),
         ("birthday-card-maker", "🎂", "Birthday card maker", "Birthday cards and party invitations: confetti, balloons, neon and more."),
     ]),
     ("images", "Image tools", "Resize and shrink photos for your website and social media. Nothing is uploaded.", [
@@ -268,7 +270,7 @@ ICONS = {
     "sick-pay-calculator": "thermometer", "marriage-allowance-calculator": "heart-handshake", "child-benefit-tax-charge-calculator": "baby", "rental-income-tax-calculator": "house",
     "pension-tax-relief-calculator": "landmark", "redundancy-pay-calculator": "package-open", "maternity-pay-calculator": "baby", "paternity-pay-calculator": "baby",
     "national-insurance-calculator": "id-card", "salary-sacrifice-calculator": "piggy-bank", "pay-rise-calculator": "trending-up", "net-to-gross-salary-calculator": "arrow-left-right", "100k-tax-trap-calculator": "triangle-alert", "dividend-tax-calculator": "chart-line", "capital-gains-tax-calculator": "chart-candlestick",
-    "wedding-invitation-maker": "heart", "nikah-card-maker": "moon-star", "birthday-card-maker": "cake",
+    "wedding-invitation-maker": "heart", "nikah-card-maker": "heart-handshake", "birthday-card-maker": "cake", "ramadan-card-maker": "lamp", "eid-card-maker": "moon-star",
     "self-employed-tax-calculator": "briefcase", "pro-rata-salary-calculator": "scale", "holiday-entitlement-calculator": "tree-palm", "ucas-points-calculator": "graduation-cap", "fuel-cost-calculator": "fuel",
     "mileage-allowance-calculator": "car", "loan-calculator": "landmark", "mortgage-calculator": "house", "compound-interest-calculator": "piggy-bank",
     "discount-calculator": "tag", "percentage-calculator": "percent", "currency-converter": "arrow-left-right",
@@ -368,10 +370,16 @@ def lpath(slug, lang):
     return L10N[lang]["home"] + (L10N[lang]["slugs"][slug] + "/" if slug else "")
 
 
+EXTRA_ALTS = [{"en": "/cards/", "es": "/es/tarjetas/", "ar": "/ar/cards/"}]
+
+
 def alternates(path):
     """{lang: path} for a page that exists in every language, else None."""
     if len(L10N) + 1 < len(LANG_LIST):
         return None
+    for g in EXTRA_ALTS:
+        if path in g.values():
+            return dict(g)
     for s in [""] + list(dict.fromkeys(list(L10N["es"]["slugs"]) + list(L10N["ar"]["slugs"]))):
         group = {c: lpath(s, c) for c, _ in LANG_LIST if c == "en" or not s or s in L10N[c]["slugs"]}
         if path in group.values():
@@ -461,7 +469,7 @@ def head(title, desc, path, extra="", body_class=""):
     <ul class="search-results" id="search-results" role="listbox" hidden></ul></div>
   <nav class="nav" aria-label="{CH("main_nav")}">
     {navlinks}
-    {'<a href="/cards/"' + (' aria-current="page"' if path == '/cards/' else '') + '>Cards</a>' if LANG == "en" else ''}
+    {(lambda h, t: f'<a href="{h}"' + (' aria-current="page"' if path == h else '') + f'>{t}</a>')(*{"en": ("/cards/", "Cards"), "es": ("/es/tarjetas/", "Tarjetas"), "ar": ("/ar/cards/", "البطاقات")}[LANG])}
     {'<a class="nav-svc" href="/web-development/"' + (' aria-current="page"' if path == '/web-development/' else '') + '>Web design</a>' if LANG == "en" else ''}
     <a class="nav-pricing" href="/pricing/"{' aria-current="page"' if path == '/pricing/' else ''}>{CH("pricing")}</a>
     <a class="nav-contact" href="/contact/"{' aria-current="page"' if path == '/contact/' else ''} title="hello@etoolbox.co.uk">{svg("mail")}<span>{CH("contact")}</span></a>
@@ -478,7 +486,7 @@ FOOT_PICKS = {"pdf": ["merge-pdf", "compress-pdf", "split-pdf", "pdf-to-word", "
               "images": ["background-remover", "image-compressor", "image-resizer", "passport-photo-maker", "image-to-text"],
               "money": ["take-home-pay-calculator", "vat-calculator", "loan-calculator", "mortgage-calculator", "percentage-calculator"],
               "web": ["json-formatter", "meta-description-generator", "website-speed-test", "dns-checker"],
-              "cards": ["wedding-invitation-maker", "nikah-card-maker", "birthday-card-maker"],
+              "cards": ["wedding-invitation-maker", "nikah-card-maker", "ramadan-card-maker", "eid-card-maker", "birthday-card-maker"],
               "everyday": ["age-calculator", "word-counter", "bmi-calculator", "wheel-spinner", "password-generator"]}
 
 

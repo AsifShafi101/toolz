@@ -165,19 +165,99 @@ tool_page("birthday-card-maker",
      ("Can I add a photo?", "With Pro you can add a photo in a circle or arch frame, change the colours and fonts, and remove the credit line.")],
     _CJ, _FONT_PRELOAD.replace("great-vibes", "fredoka-600"))
 
-_CARD_TOOLS = [("wedding-invitation-maker", "Wedding invitations", "Modern, abstract, art deco, botanical, vintage and royal designs.", "wedding"),
-               ("nikah-card-maker", "Nikah & Shadi cards", "Islamic arches, geometric stars, Mughal and crescent designs, with Bismillah and the Hijri date.", "nikah"),
-               ("birthday-card-maker", "Birthday cards & invites", "Confetti, balloons, neon, Memphis, golden milestone and kids' designs.", "birthday")]
-_cc = "".join(f'<a class="cd-hub-card" href="/{s}/"><img src="/assets/cards/{k}.webp" width="600" height="840" alt="{t} example design" loading="lazy"><strong>{t}</strong><span>{d}</span><em>Make yours free →</em></a>' for s, t, d, k in _CARD_TOOLS)
-write("/cards/", head("Free Card & Invitation Maker – Wedding, Nikah, Birthday",
-      "Design wedding invitations, Nikah and Shadi cards and birthday cards online for free. 21 premium designs, 16 colour themes, animations, 4K and video downloads. Nothing uploaded.", "/cards/",
+
+def _er_fields(kind):
+    eid = kind == "eid"
+    heroes = (["عيد مبارك", "عيد سعيد", "تقبل الله منا ومنكم", "كل عام وأنتم بخير"] if eid else ["رمضان كريم", "رمضان مبارك", "كل عام وأنتم بخير"])
+    hero = "".join(f'<option{" selected" if i == 0 else ""}>{h}</option>' for i, h in enumerate(heroes))
+    d = dict(greet="Eid Mubarak" if eid else "Ramadan Mubarak", year="Eid al-Fitr 1448 · 2027" if eid else "Ramadan 1448 · 2027",
+             msg=("May Allah accept your fasts and prayers, and fill your home with peace, love and barakah. Eid Mubarak!" if eid else
+                  "May this blessed month bring you peace, mercy and countless blessings. Ramadan Kareem!"),
+             ihead="Eid Dinner" if eid else "Iftar Dinner", date="2027-03-10" if eid else "2027-02-20", time="18:00" if eid else "17:45",
+             imsg="Food, family and Eid gifts for the children" if eid else "Iftar at sunset, followed by Maghrib prayer and dinner",
+             inv="Eid party invitation" if eid else "Iftar invitation")
+    return f"""
+<div class="seg" role="radiogroup" aria-label="Card or invitation"><label><input type="radio" name="mode" value="card" checked><span>Greeting card</span></label><label><input type="radio" name="mode" value="invite"><span>{d["inv"]}</span></label></div>
+<label for="hero">Arabic calligraphy</label><select id="hero" name="hero">{hero}<option value="">None</option></select>
+<div data-card><label for="greet">Greeting</label><input type="text" id="greet" name="greet" value="{d["greet"]}" maxlength="40">
+<label for="yearline">Year line</label><input type="text" id="yearline" name="yearline" value="{d["year"]}" maxlength="50">
+<label for="to">To</label><input type="text" id="to" name="to" value="Dear Aunty Fatima &amp; family" maxlength="60">
+<label for="msg">Message</label><textarea id="msg" name="msg" rows="3" maxlength="240">{d["msg"]}</textarea>
+<label for="from">From</label><input type="text" id="from" name="from" value="With love, Sara &amp; Yusuf" maxlength="60"></div>
+<div data-inv hidden><label for="host">Host</label><input type="text" id="host" name="host" value="The Khan family" maxlength="60">
+<label for="isub">Invitation line</label><input type="text" id="isub" name="isub" value="warmly invites you to" maxlength="60">
+<label for="ihead">Event</label><input type="text" id="ihead" name="ihead" value="{d["ihead"]}" maxlength="40">
+<div class="row"><div><label for="date">Date</label><input type="date" id="date" name="date" value="{d["date"]}"></div>
+<div><label for="time">Time</label><input type="time" id="time" name="time" value="{d["time"]}"></div></div>
+<label class="check"><input type="checkbox" name="hijri" checked> Show the Islamic (Hijri) date too</label>
+<div class="row"><div><label for="venue">Venue</label><input type="text" id="venue" name="venue" value="Our home" maxlength="60"></div>
+<div><label for="addr">Address</label><input type="text" id="addr" name="addr" value="24 Oak Avenue, Birmingham B12" maxlength="80"></div></div>
+<label for="imsg">Extra line</label><input type="text" id="imsg" name="imsg" value="{d["imsg"]}" maxlength="80">
+<label for="rsvp">RSVP</label><input type="text" id="rsvp" name="rsvp" value="RSVP to Sara · 07700 900321" maxlength="80"></div>"""
+
+_AR_PRELOAD = _FONT_PRELOAD + '<link rel="preload" href="/assets/fonts/cards/aref-ruqaa-700.woff2" as="font" type="font/woff2" crossorigin>\n'
+
+tool_page("ramadan-card-maker",
+    "Ramadan Card Maker – Free Ramadan Mubarak & Iftar Cards | etoolbox",
+    "Ramadan card maker",
+    "Make a Ramadan Mubarak or Ramadan Kareem card, or an Iftar invitation, for free. Lantern, mosque, paper-cut, star rosette and stained-glass designs with Arabic calligraphy. Download in 4K or as an animated video for WhatsApp.",
+    _cd_app("ramadan", _er_fields("ramadan")),
+    """<h2>Ramadan 2027 (1448 AH)</h2>
+<p>Ramadan 1448 is expected to begin on or around <strong>Monday 8 February 2027</strong>, depending on the sighting of the crescent moon, with Eid al-Fitr on <strong>9 or 10 March 2027</strong>. Send your Ramadan greetings in the last days of Sha'ban, and your Iftar invitations a week or two ahead.</p>
+<h2>Greeting card or Iftar invitation</h2>
+<ul><li><strong>Greeting card:</strong> add Arabic calligraphy (رمضان كريم or رمضان مبارك), your greeting, the year, a message and who it's from.</li>
+<li><strong>Iftar invitation:</strong> add your family name, the date (with the Hijri date if you like), time, venue and an RSVP line.</li></ul>
+<h2>Designs</h2>
+<p><strong>Fanoos Lanterns</strong> with coloured glass, <strong>Mosque at Dusk</strong>, layered <strong>Paper-cut Arches</strong>, a 16-point <strong>Star Rosette</strong>, <strong>Moroccan Zellige</strong> tiles, a stained-glass <strong>Qamariya Window</strong>, minimal <strong>Moon Phases</strong>, and more. Pick an animation such as twinkling stars or gold shimmer and download an 8-second video for WhatsApp status.</p>
+<p>Next: make your <a href="/eid-card-maker/">Eid Mubarak card</a> in the same design.</p>""",
+    [("What's the difference between Ramadan Kareem and Ramadan Mubarak?", "Both are common greetings. Ramadan Mubarak means “blessed Ramadan” and Ramadan Kareem means “generous Ramadan”. Use whichever your family prefers."),
+     ("Can I make an Iftar invitation?", "Yes. Choose “Iftar invitation”, then add the date, time, place and RSVP. The Hijri date can be shown under the date."),
+     ("Can I send it on WhatsApp?", "Yes. Use Share on your phone, or download the animated video for your WhatsApp status."),
+     ("Is it free?", "Yes. All designs download free in 4K and as video. Pro adds your own colours, fonts, a photo and a print-ready PDF.")],
+    _CJ, _AR_PRELOAD)
+
+tool_page("eid-card-maker",
+    "Eid Mubarak Card Maker – Free Eid al-Fitr & Eid al-Adha Cards | etoolbox",
+    "Eid Mubarak card maker",
+    "Make a beautiful Eid Mubarak card or Eid party invitation for free, for Eid al-Fitr or Eid al-Adha. Arabic calligraphy, lanterns, mosques, zellige and paper-cut designs. Download in 4K or as an animated video.",
+    _cd_app("eid", _er_fields("eid")),
+    """<h2>Eid 2027 dates</h2>
+<p><strong>Eid al-Fitr 1448</strong> is expected on <strong>Tuesday 9 or Wednesday 10 March 2027</strong>, and <strong>Eid al-Adha</strong> on <strong>16 or 17 May 2027</strong>. The exact day depends on the sighting of the moon where you live. For Eid al-Adha, change the year line to “Eid al-Adha 1448 · 2027”.</p>
+<h2>What to write on an Eid card</h2>
+<ul><li><strong>Eid Mubarak</strong> (عيد مبارك): “blessed Eid”, the most common greeting.</li>
+<li><strong>Taqabbal Allahu minna wa minkum</strong> (تقبل الله منا ومنكم): “may Allah accept it from us and from you”.</li>
+<li><strong>Kul ‘am wa antum bi-khair</strong> (كل عام وأنتم بخير): “may you be well every year”.</li>
+<li>A short personal message, for example: “Wishing you and your family a joyful Eid filled with peace, love and blessings.”</li></ul>
+<h2>Eid party and dinner invitations</h2>
+<p>Switch to <strong>Eid party invitation</strong> to invite family and friends to Eid dinner, a family gathering or an Eid party for the children, with the date, time, place and RSVP.</p>
+<p>Also see the <a href="/ramadan-card-maker/">Ramadan card maker</a> for Ramadan greetings and Iftar invitations.</p>""",
+    [("Can I make a card for Eid al-Adha?", "Yes. Use the same designs and change the year line or greeting to Eid al-Adha. You can also choose “Eid Mubarak” or “Taqabbal Allahu minna wa minkum” in Arabic."),
+     ("Can I write the card in Arabic?", "Yes. Type any line in Arabic and it switches to an Arabic calligraphy or naskh font automatically, written right to left."),
+     ("Can I send an animated Eid card?", "Yes. Pick an animation, such as sparkles or falling petals, and tap Video to download an 8-second clip for WhatsApp, Instagram or TikTok."),
+     ("Is it free?", "Yes, every design is free in 4K and as video. Pro adds custom colours and fonts, a photo, print PDF and no credit line.")],
+    _CJ, _AR_PRELOAD)
+
+_CARD_CATS = [("Weddings & Nikah", "Invitations for the big day, from a classic church or registry wedding to Nikah, Shadi and Walima.", [
+                   ("wedding-invitation-maker", "Wedding invitations", "Modern, abstract, art deco, botanical, vintage and royal designs.", "wedding"),
+                   ("nikah-card-maker", "Nikah & Shadi cards", "Islamic arches, geometric stars, Mughal and crescent designs, with Bismillah and the Hijri date.", "nikah")]),
+              ("Islamic occasions", "Ramadan greetings, Iftar invitations and Eid Mubarak cards for Eid al-Fitr and Eid al-Adha.", [
+                   ("ramadan-card-maker", "Ramadan cards & Iftar invites", "Lanterns, mosques, paper-cut arches and stained glass, with Arabic calligraphy.", "ramadan"),
+                   ("eid-card-maker", "Eid Mubarak cards", "Eid greetings and Eid party invitations, for Eid al-Fitr and Eid al-Adha.", "eid")]),
+              ("Celebrations", "Birthday cards and party invitations for every age.", [
+                   ("birthday-card-maker", "Birthday cards & invites", "Confetti, balloons, neon, Memphis, golden milestone and kids' designs.", "birthday")])]
+_CARD_TOOLS = [x for _, _, xs in _CARD_CATS for x in xs]
+def _hub_card(s, t, d, k, cta="Make yours free →", alt="{t} example design", base=""):
+    return f'<a class="cd-hub-card" href="{base}/{s}/"><img src="/assets/cards/{k}.webp" width="600" height="840" alt="{alt.format(t=t)}" loading="lazy"><strong>{t}</strong><span>{d}</span><em>{cta}</em></a>'
+_cc = "".join(f'<section class="cd-cat"><h2>{n}</h2><p class="muted">{dd}</p><div class="cd-hub">{"".join(_hub_card(*x) for x in xs)}</div></section>' for n, dd, xs in _CARD_CATS)
+write("/cards/", head("Free Card & Invitation Maker – Wedding, Nikah, Eid, Birthday",
+      "Design wedding invitations, Nikah and Shadi cards, Ramadan and Eid Mubarak cards and birthday cards online for free. Premium designs, 16 colour themes, animations, 4K and video downloads. Nothing uploaded.", "/cards/",
       '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "CollectionPage", "name": "Cards & invitations", "url": SITE + "/cards/",
         "mainEntity": {"@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": t, "url": SITE + "/" + s + "/"} for i, (s, t, d, k) in enumerate(_CARD_TOOLS)]}}) + '</script>\n'
       + '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": SITE + "/"}, {"@type": "ListItem", "position": 2, "name": "Cards", "item": SITE + "/cards/"}]}) + '</script>\n') + f"""
 <div class="wrap">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><span aria-current="page">Cards</span></nav>
-  <div class="page-head"><h1>Cards &amp; invitations</h1><p>Premium designs, free to download in 4K. Pick a card, type your details and print it or share it on WhatsApp. Everything happens in your browser.</p></div>
-  <div class="cd-hub">{_cc}</div>
+  <div class="page-head"><h1>Cards &amp; invitations</h1><p>Premium designs, free to download in 4K or as an animated video. Pick a card, type your details and print it or share it on WhatsApp. Everything happens in your browser.</p></div>
+  {_cc}
   <section class="prose">
     <h2>Why use etoolbox cards?</h2>
     <ul><li><strong>Free 4K downloads</strong> of every design, sharp enough for printing at 5×7 in or A5.</li>
