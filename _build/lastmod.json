@@ -76,8 +76,8 @@
 "h": "2d6b22e841638b1f"
 },
 "/ar/cards/": {
-"d": "2026-12-23",
-"h": "f8decc7ec42f516f"
+"d": "2026-12-24",
+"h": "05262a71431b4101"
 },
 "/ar/case-converter/": {
 "d": "2026-12-03",
@@ -396,8 +396,8 @@
 "h": "a295eb09f51361c2"
 },
 "/cards/": {
-"d": "2026-12-23",
-"h": "7e183d81545e3435"
+"d": "2026-12-24",
+"h": "3dd4fdd0b69d6072"
 },
 "/case-converter/": {
 "d": "2026-11-03",
@@ -414,6 +414,10 @@
 "/child-benefit-tax-charge-calculator/": {
 "d": "2026-12-14",
 "h": "4ae736d7acea74d7"
+},
+"/christmas-card-maker/": {
+"d": "2026-12-24",
+"h": "0ce360f574f22d4b"
 },
 "/circle-crop-image/": {
 "d": "2026-11-23",
@@ -915,9 +919,21 @@
 "d": "2026-12-08",
 "h": "797b28cbe81eefdd"
 },
+"/es/tarjetas-de-ano-nuevo/": {
+"d": "2026-12-24",
+"h": "4c9ee9b80bd1eb41"
+},
 "/es/tarjetas-de-cumpleanos/": {
 "d": "2026-12-23",
 "h": "00db21d9b03bf583"
+},
+"/es/tarjetas-de-navidad/": {
+"d": "2026-12-24",
+"h": "b5cd2eae64fbb281"
+},
+"/es/tarjetas-de-reyes-magos/": {
+"d": "2026-12-24",
+"h": "d4284e0a4a6a18d8"
 },
 "/es/tarjetas-eid-mubarak/": {
 "d": "2026-12-23",
@@ -928,8 +944,8 @@
 "h": "7eed035c4354c4ad"
 },
 "/es/tarjetas/": {
-"d": "2026-12-23",
-"h": "1f7ae67f2aad4dc0"
+"d": "2026-12-24",
+"h": "56d567492588e7b6"
 },
 "/es/temporizador-cuenta-atras/": {
 "d": "2026-12-10",
@@ -2286,6 +2302,10 @@
 "/net-to-gross-salary-calculator/": {
 "d": "2026-12-14",
 "h": "d312ba1b7fe565d3"
+},
+"/new-year-card-maker/": {
+"d": "2026-12-24",
+"h": "bccc7449aaeb5036"
 },
 "/nikah-card-maker/": {
 "d": "2026-12-23",

@@ -1,9 +1,9 @@
 # ---------------- Cards & invitations (Dec 2026): wedding, Nikah/Shadi, birthday + /cards/ hub ----------------
 _CJ = ("cards.js",)
 
-def _cd_app(kind, fields):
+def _cd_app(kind, fields, occ=""):
     return f"""
-<div class="cd-app" data-cards="{kind}">
+<div class="cd-app" data-cards="{kind}"{f' data-occ="{occ}"' if occ else ""}>
   <form id="cd-form" class="panel cd-form" novalidate>
     <h3 class="pc-step"><b>1</b> Choose a design</h3>
     <div class="cd-filter" id="cd-filter"></div>

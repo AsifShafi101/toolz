@@ -10,7 +10,7 @@ const pngDims = (buf) => [buf.readUInt32BE(16), buf.readUInt32BE(20)];
   const open = async (u) => { const p = await ctx.newPage(); p.on('pageerror', e => errs.push(u + ' ' + e.message)); const r = await p.goto(BASE + u); ok(r.status() === 200, 'load ' + u); await p.waitForSelector('.cd-app.ready', { timeout: 20000 }); return p; };
   const sig = (p) => p.evaluate(() => { const c = document.getElementById('cd-canvas'); return c.toDataURL('image/jpeg', 0.5).length + ':' + c.width; });
   const dl = async (p, sel) => { const [d] = await Promise.all([p.waitForEvent('download', { timeout: 60000 }), p.click(sel)]); const f = '/tmp/' + d.suggestedFilename(); await d.saveAs(f); return { name: d.suggestedFilename(), buf: fs.readFileSync(f) }; };
-  const counts = { 'wedding-invitation-maker': 9, 'nikah-card-maker': 13, 'birthday-card-maker': 13, 'ramadan-card-maker': 13, 'eid-card-maker': 13 };
+  const counts = { 'wedding-invitation-maker': 17, 'nikah-card-maker': 18, 'birthday-card-maker': 20, 'ramadan-card-maker': 17, 'eid-card-maker': 18 };
   for (const [slug, n] of Object.entries(counts)) {
     const p = await open('/' + slug + '/');
     ok(await p.locator('.cd-thumb').count() === n, slug + ': ' + n + ' designs');
@@ -26,7 +26,7 @@ const pngDims = (buf) => [buf.readUInt32BE(16), buf.readUInt32BE(20)];
     await p.selectOption('#cd-size', 'portrait');
     ok(await p.locator('#cd-themes .cd-sw').count() === 16, slug + ': 16 extra colour themes');
     const t0 = await sig(p); await p.locator('#cd-themes .cd-sw').nth(9).click(); await p.waitForTimeout(3000); ok(await sig(p) !== t0 && await p.locator('#cd-themes .cd-sw.on').count() === 1, slug + ': theme recolours the card');
-    ok(await p.locator('#cd-fx .chip').count() === 8, slug + ': 7 animations + off');
+    ok(await p.locator('#cd-fx .chip').count() === 10, slug + ': 9 animations + off');
     await p.locator('#cd-fx .chip', { hasText: 'Confetti' }).click(); const a1 = await sig(p); await p.waitForTimeout(400); ok(await sig(p) !== a1, slug + ': animation moves in the preview');
     await p.locator('#cd-play').click(); await p.waitForTimeout(150); const a2 = await sig(p); await p.waitForTimeout(400); ok(await sig(p) === a2, slug + ': pause stops the animation');
     await p.locator('#cd-play').click();
@@ -76,13 +76,26 @@ const pngDims = (buf) => [buf.readUInt32BE(16), buf.readUInt32BE(20)];
   }
   for (const u of ['/es/tarjetas/', '/ar/cards/']) {
     const t = await (await ctx.request.get(BASE + u)).text();
-    ok((t.match(/class="cd-hub-card"/g) || []).length === 5 && (t.match(/class="cd-cat"/g) || []).length === 3, u + ': hub with 5 makers in 3 categories');
+    const want = u.startsWith('/es/') ? [8, 4] : [5, 3]; ok((t.match(/class="cd-hub-card"/g) || []).length === want[0] && (t.match(/class="cd-cat"/g) || []).length === want[1], u + ': hub with ' + want[0] + ' cards in ' + want[1] + ' categories');
     ok(t.includes('hreflang="en-GB" href="https://etoolbox.co.uk/cards/"'), u + ': hreflang to /cards/');
   }
   { const t = await (await ctx.request.get(BASE + '/cards/')).text(); ok(t.includes('hreflang="es" href="https://etoolbox.co.uk/es/tarjetas/"'), '/cards/: hreflang to es hub'); }
   { const t = await (await ctx.request.get(BASE + '/es/')).text(); ok(/id="cards"/.test(t) && t.includes('/es/tarjetas-ramadan/'), 'es homepage has cards section'); }
+
+  // Occasion greeting cards (Christmas, New Year, Reyes)
+  for (const [u, n, want, file] of [['/christmas-card-maker/', 10, 'Merry Christmas', 'christmas-card.png'], ['/new-year-card-maker/', 9, 'Happy New Year', 'newyear-card.png'],
+      ['/es/tarjetas-de-navidad/', 10, 'Feliz Navidad', 'christmas-card.png'], ['/es/tarjetas-de-reyes-magos/', 8, 'Felices Reyes', 'reyes-card.png']]) {
+    const p = await open(u);
+    ok(await p.locator('.cd-thumb').count() === n, u + ': ' + n + ' designs');
+    ok((await p.inputValue('#greet')) === want, u + ': default heading');
+    const d = await dl(p, '#cd-png'); ok(d.name === file && pngDims(d.buf)[1] === 3840, u + ': 4K PNG ' + d.name);
+    await p.close();
+  }
+  { const t = await (await ctx.request.get(BASE + '/christmas-card-maker/')).text(); ok(t.includes('hreflang="es" href="https://etoolbox.co.uk/es/tarjetas-de-navidad/"'), 'christmas: hreflang to es'); }
+  { const t = await (await ctx.request.get(BASE + '/cards/')).text(); ok(t.includes('href="/christmas-card-maker/"') && t.includes('id="xmas"'), 'hub: Christmas & New Year group'); }
+  { const t = await (await ctx.request.get(BASE + '/sitemap.xml')).text(); ok(t.includes('/es/tarjetas-de-reyes-magos/') && t.includes('/new-year-card-maker/'), 'sitemap has occasion pages'); }
   const h = await ctx.newPage(); const r = await h.goto(BASE + '/cards/'); ok(r.status() === 200, 'hub loads');
-  ok(await h.locator('.cd-hub-card').count() === 5 && await h.locator('.cd-cat').count() === 3, 'hub: 5 makers in 3 categories');
+  ok(await h.locator('.cd-hub-card').count() === 7 && await h.locator('.cd-cat').count() === 4, 'hub: 7 cards in 4 categories');
   const imgsOk = await h.evaluate(async () => { const im = [...document.querySelectorAll('.cd-hub-card img')]; im.forEach(i => i.loading = 'eager'); await Promise.all(im.map(i => i.decode().catch(() => {}))); return im.every(i => i.naturalWidth === 600); });
   ok(imgsOk, 'hub: preview images load');
   ok(await h.locator('header a[href="/cards/"]', { hasText: 'Cards' }).count() === 1, 'header has Cards link');
