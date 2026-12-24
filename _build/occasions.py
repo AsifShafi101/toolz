@@ -260,3 +260,28 @@ for _l, _p in _OCC_HUB.items():
         print("hub rewrite failed", _p, _e)
 
 EXTRA_PATHS = EXTRA_PATHS + [_occ_path(o) for o in OCCASIONS]
+
+
+# E-card viewer pages: the card lives in the URL hash, so these pages are noindex and stay out of the sitemap.
+_VIEW = {
+    "en": ("/cards/open/", "You've got a card! | etoolbox", "Open your card", "Tap to open", "↺ Replay", "⬇ Save card", "Make your own card, free →",
+           "This card link looks incomplete. Ask the sender to copy the whole link again.", "Made with the free etoolbox card maker. Cards are drawn in your browser from the link; nothing is stored on our servers."),
+    "es": ("/es/tarjetas/abrir/", "¡Tienes una tarjeta! | etoolbox", "Abre tu tarjeta", "Toca para abrir", "↺ Repetir", "⬇ Guardar tarjeta", "Crea tu propia tarjeta gratis →",
+           "Este enlace de tarjeta parece incompleto. Pide a quien te la envió que copie de nuevo el enlace completo.", "Hecha con el creador de tarjetas gratuito de etoolbox. La tarjeta se dibuja en tu navegador a partir del enlace; no se guarda nada en nuestros servidores."),
+    "ar": ("/ar/cards/open/", "وصلتك بطاقة! | etoolbox", "افتح بطاقتك", "اضغط للفتح", "↺ إعادة", "⬇ حفظ البطاقة", "صمّم بطاقتك مجانًا ←",
+           "يبدو أن رابط البطاقة غير مكتمل. اطلب من المرسل نسخ الرابط كاملًا مرة أخرى.", "صُممت بأداة البطاقات المجانية من etoolbox. تُرسم البطاقة في متصفحك من الرابط نفسه، ولا يُحفظ أي شيء على خوادمنا."),
+}
+for _l, _v in _VIEW.items():
+    LANG = _l
+    _pre = (_AR_PRELOAD if _l == "ar" else _FONT_PRELOAD) + '<meta name="robots" content="noindex, follow">\n'
+    _page = head(_v[1], _v[2], _v[0], _pre) + f"""
+<div class="cd-viewer" data-cards="view" data-view>
+  <canvas id="cv-scene" aria-label="{_v[2]}"></canvas>
+  <button type="button" class="cv-open" id="cv-open">💌 {_v[3]}</button>
+  <div class="cv-bar" id="cv-bar" hidden><button type="button" class="btn secondary" id="cv-replay">{_v[4]}</button><button type="button" class="btn secondary" id="cv-music" aria-pressed="true">♪</button><button type="button" class="btn secondary" id="cv-save">{_v[5]}</button><a class="btn" id="cv-make" href="{_OCC_HUB[_l]}">{_v[6]}</a></div>
+  <p class="cv-empty" id="cv-empty" hidden>{_v[7]} <a href="{_OCC_HUB[_l]}">{_v[6]}</a></p>
+</div>
+<div class="wrap"><p class="hint cv-note">{_v[8]}</p></div>
+""" + foot(_CJ)
+    write(_v[0], _page)
+LANG = "en"

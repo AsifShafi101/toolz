@@ -19,7 +19,7 @@ const pngDims = (buf) => [buf.readUInt32BE(16), buf.readUInt32BE(20)];
     const nm = slug === 'birthday-card-maker' ? '#name' : /ramadan|eid/.test(slug) ? '#greet' : '#n1'; await p.fill(nm, 'Zara'); await p.waitForTimeout(150);
     ok(await sig(p) !== s0, slug + ': preview updates when typing');
     await p.locator('.cd-thumb').nth(3).click(); await p.waitForTimeout(150); ok(await p.locator('.cd-thumb.on').count() === 1, slug + ': picking a design selects it');
-    await p.locator('.cd-sw').nth(1).click(); await p.waitForTimeout(100); ok(await p.locator('.cd-sw.on').count() === 1, slug + ': colourway switch');
+    await p.locator('#cd-pal .cd-sw').nth(1).click(); await p.waitForTimeout(100); ok(await p.locator('#cd-pal .cd-sw.on').count() === 1, slug + ': colourway switch');
     const png = await dl(p, '#cd-png'); const dm = pngDims(png.buf); ok(dm[0] === 2743 && dm[1] === 3840 && (/ramadan|eid/.test(slug) ? /^(ramadan|eid)-card\.png$/ : /^zara-[a-z-]*(invitation|card)\.png$/).test(png.name) && !/(wedding|nikah|birthday)-\1/.test(png.name), slug + ': 4K PNG ' + dm.join('×') + ' ' + png.name);
     await p.selectOption('#cd-size', 'square'); const sq = await dl(p, '#cd-png'); ok(pngDims(sq.buf).join() === '3840,3840', slug + ': square 3840×3840');
     await p.selectOption('#cd-size', 'story'); const jpg = await dl(p, '#cd-jpg'); ok(jpg.buf[0] === 0xFF && jpg.buf[1] === 0xD8 && jpg.buf.length > 100000, slug + ': 4K JPG story (' + Math.round(jpg.buf.length / 1024) + ' KB)');
@@ -95,6 +95,20 @@ const pngDims = (buf) => [buf.readUInt32BE(16), buf.readUInt32BE(20)];
   { const t = await (await ctx.request.get(BASE + '/christmas-card-maker/')).text(); ok(t.includes('hreflang="es" href="https://etoolbox.co.uk/es/tarjetas-de-navidad/"'), 'christmas: hreflang to es'); }
   { const t = await (await ctx.request.get(BASE + '/cards/')).text(); ok(t.includes('href="/christmas-card-maker/"') && t.includes('id="xmas"'), 'hub: Christmas & New Year group'); }
   { const t = await (await ctx.request.get(BASE + '/sitemap.xml')).text(); ok(t.includes('/es/tarjetas-de-reyes-magos/') && t.includes('/new-year-card-maker/') && t.includes('/ar/hajj-mabrour-cards/'), 'sitemap has occasion pages'); }
+
+  // Animated e-card: link from the maker opens in the viewer
+  for (const [u, lang, label] of [['/christmas-card-maker/', 'en', 'Replay'], ['/es/tarjetas-de-navidad/', 'es', 'Repetir'], ['/ar/eid-al-adha-cards/', 'ar', 'إعادة']]) {
+    const p = await open(u); await p.fill('#cd-envname', 'Sam'); await p.dispatchEvent('#cd-ecard-preview', 'focus');
+    const href = await p.getAttribute('#cd-ecard-preview', 'href'); await p.close();
+    ok(/\/(cards\/open|es\/tarjetas\/abrir|ar\/cards\/open)\/#/.test(href) && href.length < 2000, u + ': e-card link (' + href.length + ' chars)');
+    const v = await ctx.newPage(); v.on('pageerror', e => errs.push('viewer ' + e.message)); await v.goto(href.replace('https://etoolbox.co.uk', BASE)); await v.waitForSelector('.cd-viewer.ready', { timeout: 20000 });
+    ok(await v.evaluate(() => !!(ETBCards.view && ETBCards.view.n === 'Sam')), u + ': viewer decodes the card');
+    await v.click('#cv-open', { force: true }); await v.waitForSelector('#cv-bar:not([hidden])', { timeout: 15000 });
+    ok((await v.locator('#cv-replay').innerText()).includes(label), u + ': viewer opens, buttons in ' + lang);
+    await v.close();
+  }
+  { const v = await ctx.newPage(); await v.goto(BASE + '/cards/open/#broken'); await v.waitForSelector('.cd-viewer.ready'); ok(await v.isVisible('#cv-empty'), 'viewer: broken link message'); 
+    const t = await (await ctx.request.get(BASE + '/cards/open/')).text(); ok(t.includes('noindex'), 'viewer is noindex'); await v.close(); }
   const h = await ctx.newPage(); const r = await h.goto(BASE + '/cards/'); ok(r.status() === 200, 'hub loads');
   ok(await h.locator('.cd-hub-card').count() === 22 && await h.locator('.cd-cat').count() === 8, 'hub: 22 cards in 8 categories');
   const imgsOk = await h.evaluate(async () => { const im = [...document.querySelectorAll('.cd-hub-card img')]; im.forEach(i => i.loading = 'eager'); await Promise.all(im.map(i => i.decode().catch(() => {}))); return im.every(i => i.naturalWidth === 600); });

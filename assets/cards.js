@@ -6,7 +6,9 @@
   "use strict";
   var root = document.querySelector("[data-cards]");
   if (!root) return;
-  var KIND = root.getAttribute("data-cards");
+  var VIEW = root.hasAttribute("data-view"), VD = null;
+  if (VIEW) { try { VD = JSON.parse(b64d(location.hash.replace(/^#/, ""))); if (!VD || typeof VD !== "object") VD = null; } catch (e) { VD = null; } }
+  var KIND = VIEW ? (VD && /^(wedding|nikah|birthday|eid|ramadan|greeting)$/.test(VD.k) ? VD.k : "greeting") : root.getAttribute("data-cards");
   var $ = function (id) { return document.getElementById(id); };
   var form = $("cd-form");
   var TT = window.T || function (s, v) { return s.replace(/\{(\w+)\}/g, function (m, k) { return v && v[k] != null ? v[k] : m; }); };
@@ -1291,7 +1293,7 @@
     floral: FLORAL,
     any: FLORAL.concat(["deco-noir", "confetti-pop", "midnight-florals", "foil-wreath"])
   };
-  var OCC = root.getAttribute("data-occ") || "any";
+  var OCC = VIEW ? (VD && typeof VD.o === "string" && /^[a-z]{2,16}$/.test(VD.o) ? VD.o : "any") : (root.getAttribute("data-occ") || "any");
   var LIST = KIND === "greeting" ? (OCCS[OCC] || OCCS.any).map(function (id) { return TPL.filter(function (t) { return t.id === id; })[0]; }).filter(Boolean)
     : TPL.filter(function (t) { return t.kind.indexOf(KIND) >= 0; });
 
@@ -1452,7 +1454,7 @@
   }
 
   /* ---------------- state ---------------- */
-  var isPro = function () { return !!(window.ETBPro && ETBPro.isPro()); };
+  var isPro = function () { return VIEW ? !!(VD && VD.r) : !!(window.ETBPro && ETBPro.isPro()); };
   var st = { tpl: LIST[0].id, pal: 0, theme: -1, fx: null, size: "portrait", f: {}, pro: { bg: "", ink: "", acc: "", font: "", photo: null, shape: "circle", scale: 100, shift: 0, credit: true } };
   var SIZES = { portrait: [2743, 3840, "5×7 in"], a5: [2716, 3840, "A5"], square: [3840, 3840, "Square"], story: [2160, 3840, "Story 9:16"] };
   var KEY = "etb-cards-" + KIND + (KIND === "greeting" ? "-" + OCC : "") + (LC === "en" ? "" : "-" + LC);
@@ -1579,8 +1581,164 @@
     "peony-garden": "petals", "hydrangea": "petals", "foil-wreath": "shimmer", "marble-gold": "shimmer", "pressed-botanicals": "petals", "midnight-florals": "sparkle", "glitter-dip": "sparkle", "wc-lanterns": "stars", "wc-mosque": "stars", "silk-ribbon": "shimmer",
     "winter-wreath": "snow", "snowy-village": "snow", "foil-baubles": "sparkle", "gold-tree": "sparkle", "fireworks": "fireworks", "kings-star": "stars",
     "wc-hearts": "hearts", "tulips": "petals", "plaid": "sparkle", "spring-eggs": "petals", "white-lilies": "bokeh", "pastel-clouds": "stars", "grad-cap": "confetti", "diya-lights": "sparkle", "dove-wreath": "shimmer", "kaaba": "stars" };
+
+  /* ---------------- animated e-card: envelope scene (viewer page and video intro) ---------------- */
+  var ENVS = [["Ivory", "#f3ecdf", "#ddd0ba"], ["Blush", "#f2dcd5", "#dcbcb2"], ["Sage", "#dfe5d6", "#c3cdb7"], ["Navy", "#23314f", "#18233c"], ["Emerald", "#1e4b3e", "#14362c"], ["Black", "#262628", "#18181a"]];
+  var T_FLIP = [0, 0.7], T_SEAL = [0.75, 1.05], T_FLAP = [0.9, 1.75], T_SLIDE = [1.85, 3.15], T_ZOOM = [3.25, 4.45], T_CARD = 4.45;
+  function easeIO(x) { x = Math.max(0, Math.min(1, x)); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+  function segT(t, ab) { return Math.max(0, Math.min(1, (t - ab[0]) / (ab[1] - ab[0]))); }
+  function b64e(str) { var b = new TextEncoder().encode(str), s = ""; for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+  function b64d(s) { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; var b = atob(s), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new TextDecoder().decode(a); }
+  function isIslamic() { return KIND === "nikah" || KIND === "eid" || KIND === "ramadan" || (KIND === "greeting" && /^(adha|hijri|hajj|newhome|condolence)$/.test(OCC)); }
+  function isLove() { return KIND === "wedding" || (KIND === "greeting" && /^(valentine|anniversary|engagement)$/.test(OCC)); }
+  function linerTile(p, s) {
+    var k = document.createElement("canvas"); k.width = k.height = s; var x = k.getContext("2d"), dk = lum(p.bg) < 0.4;
+    x.fillStyle = dk ? mix(p.bg, "#000000", 0.15) : mix(p.soft || p.acc2, "#ffffff", 0.35); x.fillRect(0, 0, s, s);
+    x.strokeStyle = rgba(p.acc, 0.75); x.fillStyle = rgba(p.acc, 0.75); x.lineWidth = Math.max(1, s / 48);
+    if (isIslamic()) { [0, Math.PI / 4].forEach(function (r) { x.save(); x.translate(s / 2, s / 2); x.rotate(r); x.strokeRect(-s * 0.22, -s * 0.22, s * 0.44, s * 0.44); x.restore(); }); [[0, 0], [s, 0], [0, s], [s, s]].forEach(function (q) { x.beginPath(); x.arc(q[0], q[1], s * 0.06, 0, 7); x.fill(); }); }
+    else if (KIND === "birthday" || (KIND === "greeting" && /^(congrats|newyear|graduation|retirement|santo|quince|bonfire)$/.test(OCC))) { var r = rng(5), cols = [p.acc, p.acc2, p.soft || p.acc, "#ffffff"]; for (var i = 0; i < 9; i++) { x.fillStyle = rgba(cols[i % 4], 0.85); x.beginPath(); x.arc(r() * s, r() * s, s * (0.03 + r() * 0.04), 0, 7); x.fill(); } }
+    else if (isLove()) { x.beginPath(); heart(x, s / 2, s * 0.28, s * 0.16); x.fill(); x.globalAlpha = 0.5; x.beginPath(); heart(x, 0, -s * 0.22, s * 0.1); heart(x, s, -s * 0.22, s * 0.1); heart(x, 0, s * 0.78, s * 0.1); heart(x, s, s * 0.78, s * 0.1); x.fill(); }
+    else { for (var j = -1; j < 3; j++) { x.beginPath(); x.moveTo(j * s / 2, s); x.lineTo(j * s / 2 + s, 0); x.stroke(); } x.beginPath(); x.arc(s * 0.25, s * 0.25, s * 0.04, 0, 7); x.fill(); }
+    return k;
+  }
+  function sceneAssets(W, H, opt) { // pre-render everything the scene needs at this size
+    var s = SIZES[st.size], ratio = s[1] / s[0], ew = Math.min(W * 0.84, H * 0.5 * 1.42), eh = ew / 1.42;
+    var ch1 = Math.min(H * (opt.video ? 0.9 : 0.8), W * 0.92 * ratio), cw1 = ch1 / ratio; cw1 = Math.round(cw1); ch1 = Math.round(ch1);
+    var t = tplById(st.tpl), p = palette(t), bg = document.createElement("canvas"), tx = document.createElement("canvas"), stp = document.createElement("canvas");
+    bg.width = tx.width = cw1; bg.height = tx.height = ch1; render(bg.getContext("2d"), cw1, ch1, { layer: "bg" }); render(tx.getContext("2d"), cw1, ch1, { layer: "text" });
+    stp.width = 120; stp.height = Math.round(120 * ratio); render(stp.getContext("2d"), stp.width, stp.height, { thumb: true, layer: "bg" });
+    var env = ENVS[opt.env] || ENVS[0], u = Math.min(W / 1000, H / 1400), envDark = lum(env[1]) < 0.4;
+    return { W: W, H: H, ratio: ratio, ew: ew, eh: eh, ex: (W - ew) / 2, ey: H * 0.6 - eh / 2, cw0: Math.min(ew * 0.6, (H * 0.6 - eh / 2 - H * 0.03) / (0.72 * ratio)), cw1: cw1, ch1: ch1, cx1: (W - cw1) / 2, cy1: opt.video ? (H - ch1) / 2 : H * 0.03 + (H * 0.84 - ch1) / 2,
+      p: p, bg: bg, tx: tx, stamp: stp, env: env, envDark: envDark, liner: linerTile(p, Math.max(16, Math.round(ew / 9))), name: opt.name || "", u: u,
+      seal: envDark ? "#b48a3c" : (lum(p.bg) < 0.4 ? "#b48a3c" : "#8e1f30"), fx: fxName() };
+  }
+  function drawSeal(c, x, y, R, col, glyph) {
+    var r = rng(9); c.save(); c.shadowColor = "rgba(0,0,0,0.35)"; c.shadowBlur = R * 0.4; c.shadowOffsetY = R * 0.12;
+    c.beginPath(); for (var i = 0; i < 28; i++) { var a = i / 28 * 6.283, rr = R * (1 + (r() - 0.5) * 0.12); i ? c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr) : c.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } c.closePath();
+    var g = c.createRadialGradient(x - R * 0.3, y - R * 0.35, R * 0.1, x, y, R * 1.05); g.addColorStop(0, mix(col, "#ffffff", 0.35)); g.addColorStop(0.6, col); g.addColorStop(1, mix(col, "#000000", 0.35)); c.fillStyle = g; c.fill(); c.restore();
+    c.save(); c.strokeStyle = rgba(mix(col, "#000000", 0.4), 0.6); c.lineWidth = R * 0.06; c.beginPath(); c.arc(x, y, R * 0.7, 0, 7); c.stroke();
+    c.fillStyle = rgba(mix(col, "#000000", 0.45), 0.85); c.beginPath();
+    if (glyph === "star") star5(c, x, y, R * 0.42, 0); else if (glyph === "heart") heart(c, x, y - R * 0.32, R * 0.3); else { c.font = "600 " + R * 0.7 + "px Cinzel, serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(glyph, x, y + R * 0.04); }
+    c.fill(); c.restore();
+  }
+  function envName(S) { var n = (S.name || "").trim(); return n ? TT("For {name}", { name: n }) : TT("For you"); }
+  function drawEnvFront(c, S, x, y, w, h) {
+    var g = c.createLinearGradient(x, y, x + w, y + h); g.addColorStop(0, mix(S.env[1], "#ffffff", 0.12)); g.addColorStop(1, S.env[1]); c.fillStyle = g; c.fillRect(x, y, w, h);
+    c.strokeStyle = rgba(S.env[2], 0.9); c.lineWidth = 1; c.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+    var sw = w * 0.15, sh = sw * S.ratio > w * 0.24 ? w * 0.22 : sw * S.ratio, sx = x + w - sw - w * 0.06, sy = y + h * 0.08, pr = sw * 0.045;
+    c.save(); c.shadowColor = "rgba(0,0,0,0.18)"; c.shadowBlur = 6; c.fillStyle = "#fbfaf7"; c.fillRect(sx, sy, sw, sh); c.restore();
+    c.fillStyle = S.env[1]; for (var i = 0; i <= 10; i++) { [[sx + i * sw / 10, sy], [sx + i * sw / 10, sy + sh]].forEach(function (q) { c.beginPath(); c.arc(q[0], q[1], pr, 0, 7); c.fill(); }); }
+    for (i = 0; i <= 12; i++) { [[sx, sy + i * sh / 12], [sx + sw, sy + i * sh / 12]].forEach(function (q) { c.beginPath(); c.arc(q[0], q[1], pr, 0, 7); c.fill(); }); }
+    c.drawImage(S.stamp, sx + sw * 0.1, sy + sw * 0.1, sw * 0.8, sh - sw * 0.2);
+    var pc = S.envDark ? "rgba(255,255,255,0.45)" : "rgba(40,40,60,0.45)", pr2 = sw * 0.42, px = sx - sw * 0.05, py = sy + sh * 0.62;
+    c.strokeStyle = pc; c.lineWidth = Math.max(1, sw * 0.02); c.beginPath(); c.arc(px, py, pr2, 0, 7); c.stroke(); c.beginPath(); c.arc(px, py, pr2 * 0.78, 0, 7); c.stroke();
+    for (i = 0; i < 4; i++) { c.beginPath(); for (var k = 0; k <= 20; k++) { var xx = px - pr2 * 1.2 - k * sw * 0.08, yy = py - pr2 * 0.45 + i * pr2 * 0.3 + Math.sin(k * 0.9) * sw * 0.025; k ? c.lineTo(xx, yy) : c.moveTo(xx, yy); } c.stroke(); }
+    c.fillStyle = pc; c.font = "600 " + pr2 * 0.26 + "px Montserrat, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
+    c.fillText(new Date().toLocaleDateString(DLOC[LC] || "en-GB", { day: "numeric", month: "short", year: "numeric" }).toUpperCase(), px, py);
+    var nm = envName(S), ar = AR_RE.test(nm), fs = h * 0.15; c.fillStyle = S.envDark ? "#f3ead6" : "#3a3028"; c.textAlign = "center"; c.direction = ar ? "rtl" : "ltr";
+    c.font = (ar ? "700 " + fs * 0.85 + "px ArefRuqaa, Amiri, serif" : "400 " + fs + "px GreatVibes, serif"); while (c.measureText(nm).width > w * 0.8 && fs > 8) { fs *= 0.92; c.font = (ar ? "700 " + fs * 0.85 + "px ArefRuqaa, Amiri, serif" : "400 " + fs + "px GreatVibes, serif"); }
+    c.fillText(nm, x + w / 2, y + h * 0.6); c.direction = "ltr";
+    c.strokeStyle = S.envDark ? "rgba(243,234,214,0.35)" : "rgba(58,48,40,0.25)"; c.beginPath(); c.moveTo(x + w * 0.25, y + h * 0.74); c.lineTo(x + w * 0.75, y + h * 0.74); c.stroke();
+  }
+  function drawEnvBack(c, S, x, y, w, h, t, cardFn, idle) {
+    var fo = easeIO(segT(t, T_FLAP)), cosf = Math.cos(fo * Math.PI), tipY = y + h * 0.6 * cosf, cxm = x + w / 2, liner = c.createPattern(S.liner, "repeat");
+    function flap(inner) {
+      c.save(); c.beginPath(); c.moveTo(x, y); c.lineTo(x + w, y); c.lineTo(cxm, tipY); c.closePath();
+      if (inner) { c.fillStyle = liner; c.fill(); c.fillStyle = "rgba(0,0,0,0.12)"; c.fill(); }
+      else { c.shadowColor = "rgba(0,0,0,0.22)"; c.shadowBlur = h * 0.05; c.shadowOffsetY = h * 0.015; var g = c.createLinearGradient(0, y, 0, tipY); g.addColorStop(0, mix(S.env[1], "#ffffff", 0.08)); g.addColorStop(1, mix(S.env[1], S.env[2], 0.5)); c.fillStyle = g; c.fill(); }
+      c.restore();
+    }
+    if (cosf < 0) flap(true);
+    c.save(); c.fillStyle = liner; c.fillRect(x, y, w, h); c.fillStyle = "rgba(0,0,0,0.22)"; c.fillRect(x, y, w, h); c.restore();
+    if (cardFn) cardFn();
+    c.save(); c.beginPath(); c.moveTo(x, y); c.lineTo(cxm, y + h * 0.52); c.lineTo(x + w, y); c.lineTo(x + w, y + h); c.lineTo(x, y + h); c.closePath();
+    var pg = c.createLinearGradient(x, y, x, y + h); pg.addColorStop(0, mix(S.env[1], S.env[2], 0.25)); pg.addColorStop(1, S.env[1]); c.fillStyle = pg; c.fill();
+    c.strokeStyle = rgba(S.env[2], 0.9); c.lineWidth = Math.max(1, w * 0.002); c.beginPath(); c.moveTo(x, y); c.lineTo(cxm, y + h * 0.52); c.lineTo(x + w, y); c.stroke();
+    c.beginPath(); c.moveTo(x, y + h); c.lineTo(cxm, y + h * 0.5); c.lineTo(x + w, y + h); c.stroke(); c.restore();
+    if (cosf >= 0) {
+      flap(false);
+      var sa = 1 - segT(t, T_SEAL), sc = 1 + 0.35 * segT(t, T_SEAL) + (idle ? Math.sin(performance.now() / 380) * 0.04 : 0);
+      if (sa > 0) { c.save(); c.globalAlpha = sa; c.translate(cxm, tipY); c.scale(sc, sc); drawSeal(c, 0, 0, w * 0.075, S.seal, isIslamic() ? "star" : isLove() ? "heart" : ((S.name || "").trim().charAt(0).toUpperCase() || "star")); c.restore(); }
+    }
+  }
+  function drawScene(c, S, t, rv, fxT, idle) {
+    var W = S.W, H = S.H, p = S.p, dk = lum(p.bg) < 0.4;
+    var bg = c.createRadialGradient(W / 2, H * 0.45, 0, W / 2, H * 0.45, Math.max(W, H) * 0.75);
+    bg.addColorStop(0, dk ? mix(p.bg, "#ffffff", 0.14) : mix(p.bg, "#efe8dd", 0.5)); bg.addColorStop(1, dk ? mix(p.bg, "#000000", 0.5) : mix(p.bg, "#a99c88", 0.6)); c.fillStyle = bg; c.fillRect(0, 0, W, H);
+    var zo = easeIO(segT(t, T_ZOOM)), sl = easeIO(segT(t, T_SLIDE)), dy = zo * H * 0.75;
+    var cw0 = S.cw0, ch0 = cw0 * S.ratio, x0 = S.ex + (S.ew - cw0) / 2, yIn = S.ey + S.eh * 0.08, yOut = S.ey - ch0 * 0.72, cy0 = yIn + (yOut - yIn) * sl;
+    function cardRect() { return { x: x0 + (S.cx1 - x0) * zo, y: cy0 + dy * 0 + (S.cy1 - cy0) * zo, w: cw0 + (S.cw1 - cw0) * zo, h: ch0 + (S.ch1 - ch0) * zo }; }
+    function card(r, text) {
+      c.save(); c.shadowColor = "rgba(0,0,0,0.35)"; c.shadowBlur = r.w * 0.06; c.shadowOffsetY = r.w * 0.02; c.fillStyle = p.bg; c.fillRect(r.x, r.y, r.w, r.h); c.restore();
+      c.drawImage(S.bg, r.x, r.y, r.w, r.h);
+      if (text === 1) c.drawImage(S.tx, r.x, r.y, r.w, r.h);
+      else if (text === 2) { c.save(); c.translate(r.x, r.y); render(c, S.cw1, S.ch1, { layer: "text", reveal: rv }); c.restore(); }
+    }
+    if (t < T_ZOOM[1]) {
+      var fl = segT(t, T_FLIP), ex = S.ex, ey = S.ey + dy, ew = S.ew, eh = S.eh, cxm = ex + ew / 2;
+      c.save(); c.globalAlpha = 1 - zo * 0.9;
+      c.save(); c.fillStyle = "rgba(0,0,0,0.18)"; c.filter = "none"; c.beginPath(); c.ellipse(cxm, ey + eh * 1.04, ew * 0.5, eh * 0.06, 0, 0, 7); c.fill(); c.restore();
+      if (fl < 0.5) { var sx = Math.cos(fl * Math.PI); c.translate(cxm, 0); c.scale(Math.max(0.002, sx), 1); c.translate(-cxm, 0); drawEnvFront(c, S, ex, ey, ew, eh); }
+      else {
+        var sx2 = -Math.cos(fl * Math.PI); c.translate(cxm, 0); c.scale(Math.max(0.002, sx2), 1); c.translate(-cxm, 0);
+        drawEnvBack(c, S, ex, ey, ew, eh, t, t >= T_SLIDE[0] && zo === 0 ? function () { c.save(); c.beginPath(); c.rect(ex, -H, ew, ey + eh + H - 2); c.clip(); card({ x: x0, y: cy0, w: cw0, h: ch0 }, 0); c.restore(); } : null, idle);
+      }
+      c.restore();
+    }
+    if (zo > 0) card(cardRect(), t >= T_CARD ? (rv < 2.6 ? 2 : 1) : 0);
+    if (S.fx && FX[S.fx]) FX[S.fx].f(c, W, H, p, S.u, fxT);
+  }
+  function musicBox() {
+    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+    var ac = null, out = null, beat = 0.4;
+    var MEL = [[76, 0], [79, 1], [84, 2], [83, 3.5], [81, 4], [84, 5], [83, 6], [79, 7.5], [77, 8], [81, 9], [79, 10], [76, 11.5], [74, 12], [77, 13], [76, 14], [74, 15.5],
+      [76, 16], [79, 17], [84, 18], [88, 19.5], [86, 20], [84, 21], [83, 22], [81, 23], [77, 24], [81, 25], [84, 26], [83, 27], [84, 28]];
+    var CH = [[48, 55, 64], [45, 52, 60], [41, 48, 57], [43, 50, 59], [48, 55, 64], [45, 52, 60], [41, 48, 57], [43, 50, 55]];
+    function note(m, t, v) { var f = 440 * Math.pow(2, (m - 69) / 12); [[1, 1, 2.2], [2, 0.3, 1], [3.98, 0.1, 0.45]].forEach(function (h) { var o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.value = f * h[0]; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v * h[1], t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + h[2]); o.connect(g); g.connect(out); o.start(t); o.stop(t + h[2] + 0.05); }); }
+    return {
+      start: function () {
+        try { if (!ac) ac = new AC(); ac.resume(); } catch (e) { return; }
+        if (out) { try { out.disconnect(); } catch (e) {} }
+        out = ac.createGain(); out.gain.value = 0.18; var dl = ac.createDelay(1), fb = ac.createGain(), wet = ac.createGain(); dl.delayTime.value = 0.3; fb.gain.value = 0.3; wet.gain.value = 0.3;
+        out.connect(ac.destination); out.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(ac.destination);
+        var t0 = ac.currentTime + 0.15;
+        for (var loop = 0; loop < 2; loop++) { var base = t0 + loop * 32 * beat; MEL.forEach(function (n) { note(n[0], base + n[1] * beat, 0.32); }); CH.forEach(function (ch, b) { [0, 1, 2, 3].forEach(function (i) { note(ch[i % 3] + 12, base + (b * 4 + i) * beat, 0.12); }); }); }
+        out.gain.setValueAtTime(0.18, t0 + 60 * beat); out.gain.linearRampToValueAtTime(0.0001, t0 + 64 * beat);
+      },
+      stop: function () { if (out && ac) { try { out.gain.cancelScheduledValues(ac.currentTime); out.gain.setValueAtTime(out.gain.value, ac.currentTime); out.gain.linearRampToValueAtTime(0.0001, ac.currentTime + 0.3); } catch (e) {} } }
+    };
+  }
+  function viewerPath() { return { es: "/es/tarjetas/abrir/", ar: "/ar/cards/open/" }[LC] || "/cards/open/"; }
   var REDUCE = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   function fxName() { return st.fx === "off" ? null : (st.fx || FX_DEFAULT[st.tpl] || "sparkle"); }
+
+  /* ---------------- e-card viewer page ---------------- */
+  if (VIEW) {
+    var cvs = $("cv-scene"), vctx = cvs.getContext("2d"), obtn = $("cv-open"), vbar = $("cv-bar"), S = null, vt0 = 0, playing = false, mbox = musicBox(), musicOn = !(VD && VD.m === 0);
+    var syncMusic = function () { var b = $("cv-music"); if (b) { b.textContent = musicOn ? TT("♪ Music on") : TT("♪ Music off"); b.setAttribute("aria-pressed", musicOn ? "true" : "false"); } };
+    if (!VD) { $("cv-empty").hidden = false; obtn.hidden = true; cvs.hidden = true; root.classList.add("ready"); window.ETBCards = { view: null }; return; }
+    var num = function (v, lo, hi, d) { v = parseInt(v, 10); return isNaN(v) ? d : Math.max(lo, Math.min(hi, v)); };
+    st.tpl = TPL.some(function (t) { return t.id === VD.t; }) ? VD.t : (LIST[0] || TPL[0]).id;
+    st.pal = num(VD.p, 0, 2, 0); st.theme = num(VD.h, -1, THEMES.length - 1, -1); st.size = SIZES[VD.z] ? VD.z : "portrait";
+    st.fx = typeof VD.x === "string" && (VD.x === "off" || FX[VD.x]) ? VD.x : null;
+    var ff = {}; if (VD.f && typeof VD.f === "object") Object.keys(VD.f).forEach(function (k) { var v = VD.f[k]; if (/^[a-z0-9_]{1,12}$/.test(k) && (typeof v === "boolean" || (typeof v === "string" && v.length <= 400))) ff[k] = v; }); st.f = ff;
+    if (VD.r && typeof VD.r === "object") { var hx = function (v) { return typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v) ? v : ""; }; st.pro.bg = hx(VD.r.bg); st.pro.ink = hx(VD.r.ink); st.pro.acc = hx(VD.r.acc); st.pro.font = FONT_PAIRS[VD.r.font] ? VD.r.font : ""; st.pro.scale = num(VD.r.scale, 80, 125, 100); st.pro.shift = num(VD.r.shift, -15, 15, 0); st.pro.credit = VD.r.credit !== false; }
+    if (typeof VD.u === "string" && /^\/[a-z0-9\/-]{1,80}\/$/.test(VD.u)) $("cv-make").href = VD.u;
+    var fitH = function () { var top = root.getBoundingClientRect().top + window.scrollY; root.style.height = Math.max(460, Math.round(window.innerHeight - top)) + "px"; };
+    fitH();
+    var vsize = function () { var dpr = Math.min(window.devicePixelRatio || 1, 2), r = cvs.getBoundingClientRect(); cvs.width = Math.max(200, Math.round(r.width * dpr)); cvs.height = Math.max(200, Math.round(r.height * dpr)); S = sceneAssets(cvs.width, cvs.height, { env: num(VD.e, 0, ENVS.length - 1, 0), name: typeof VD.n === "string" ? VD.n.slice(0, 40) : "" }); };
+    var vframe = function (now) { if (S) { var t = playing ? (now - vt0) / 1000 : 0; drawScene(vctx, S, t, t - T_CARD, now / 1000, !playing); if (playing && t > T_CARD + 1.2 && vbar.hidden) vbar.hidden = false; } requestAnimationFrame(vframe); };
+    var vopen = function () { if (playing) return; playing = true; vt0 = performance.now(); obtn.hidden = true; if (musicOn && mbox) mbox.start(); };
+    obtn.addEventListener("click", vopen); cvs.addEventListener("click", vopen);
+    $("cv-replay").addEventListener("click", function () { vt0 = performance.now(); vbar.hidden = true; if (musicOn && mbox) mbox.start(); });
+    $("cv-music").addEventListener("click", function () { musicOn = !musicOn; if (mbox) { if (musicOn && playing) mbox.start(); else mbox.stop(); } syncMusic(); });
+    $("cv-save").addEventListener("click", function () { var s = SIZES[st.size], k = document.createElement("canvas"); k.width = s[0]; k.height = s[1]; render(k.getContext("2d"), s[0], s[1], {}); k.toBlob(function (b) { var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "card.png"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); }, "image/png"); });
+    window.addEventListener("resize", function () { fitH(); vsize(); });
+    syncMusic();
+    fontsReady.then(function () { vsize(); requestAnimationFrame(vframe); root.classList.add("ready"); });
+    window.ETBCards = { view: VD, state: st, open: vopen, scene: function () { return S; } };
+    return;
+  }
 
   /* ---------------- UI ---------------- */
   var cv = $("cd-canvas"), cx = cv.getContext("2d"), queued = false;
@@ -1707,6 +1865,27 @@
   if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { loop.visible = es[0].isIntersecting; if (loop.visible && !loop.raf) loop.raf = requestAnimationFrame(frame); }).observe(cv);
   document.addEventListener("visibilitychange", function () { if (!document.hidden && !loop.raf) loop.raf = requestAnimationFrame(frame); });
 
+  /* ---- send as an animated e-card (link) ---- */
+  var envIdx = 0, envBox = $("cd-envs");
+  function ecardLink() {
+    readForm(); var f = {}; Object.keys(st.f).forEach(function (k) { var v = st.f[k]; if (v === "" || v === false || v == null) return; f[k] = v; });
+    var o = { v: 1, k: KIND, t: st.tpl, p: st.pal, h: st.theme, z: st.size, f: f, e: envIdx, n: (($("cd-envname") || {}).value || "").slice(0, 40), u: location.pathname };
+    if (KIND === "greeting") o.o = OCC; if (st.fx) o.x = st.fx; if ($("cd-music") && !$("cd-music").checked) o.m = 0;
+    if (isPro()) o.r = { bg: st.pro.bg, ink: st.pro.ink, acc: st.pro.acc, font: st.pro.font, scale: st.pro.scale, shift: st.pro.shift, credit: st.pro.credit };
+    return location.origin + viewerPath() + "#" + b64e(JSON.stringify(o));
+  }
+  if (envBox) {
+    ENVS.forEach(function (e, i) { var b = document.createElement("button"); b.type = "button"; b.className = "cd-sw" + (i ? "" : " on"); b.style.background = e[1]; b.title = TT(e[0]); b.setAttribute("aria-label", TT(e[0]));
+      b.addEventListener("click", function () { envIdx = i; envBox.querySelectorAll(".cd-sw").forEach(function (x) { x.classList.toggle("on", x === b); }); }); envBox.appendChild(b); });
+    var pv = $("cd-ecard-preview"); if (pv) ["mousedown", "focus", "touchstart"].forEach(function (ev) { pv.addEventListener(ev, function () { pv.href = ecardLink(); }, { passive: true }); });
+    if (pv) pv.addEventListener("click", function () { pv.href = ecardLink(); });
+    var cp = $("cd-ecard-copy"); if (cp) cp.addEventListener("click", function () { var l = ecardLink(); var done = function () { status(TT("Link copied. Paste it into WhatsApp, a text message or an email.")); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(l).then(done, function () { window.prompt(TT("Copy this link:"), l); }); else window.prompt(TT("Copy this link:"), l); });
+    var sh2 = $("cd-ecard-share"); if (sh2) sh2.addEventListener("click", function () { var l = ecardLink();
+      if (navigator.share) navigator.share({ title: TT("You've got a card!"), text: TT("Open your card 💌"), url: l }).catch(function () {});
+      else if (cp) cp.click(); });
+  }
+
   var vb = $("cd-vid");
   if (vb) {
     var MIME = typeof MediaRecorder !== "undefined" && cv.captureStream ? ["video/mp4;codecs=avc1.42E01E", "video/mp4", "video/webm;codecs=vp9", "video/webm"].filter(function (m) { try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; } })[0] : null;
@@ -1718,15 +1897,18 @@
       var k = document.createElement("canvas"), b = document.createElement("canvas"), tx = document.createElement("canvas"); [k, b, tx].forEach(function (x) { x.width = W; x.height = H; });
       render(b.getContext("2d"), W, H, { layer: "bg" }); render(tx.getContext("2d"), W, H, { layer: "text" });
       var kc = k.getContext("2d"), p = palette(tplById(st.tpl)), u = Math.min(W / 1000, H / 1400), fx = fxName() || "sparkle", DUR = 8, chunks = [];
+      var envMode = $("cd-vid-env") && $("cd-vid-env").checked, S2 = envMode ? sceneAssets(W, H, { video: true, env: envIdx, name: (($("cd-envname") || {}).value || "").slice(0, 40) }) : null; if (envMode) DUR = T_CARD + 7;
       var rec = new MediaRecorder(k.captureStream(30), { mimeType: MIME, videoBitsPerSecond: 8000000 });
       rec.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
-      rec.onstop = function () { var ext = /mp4/.test(MIME) ? "mp4" : "webm"; save(new Blob(chunks, { type: MIME.split(";")[0] }), fileName(ext)); busy(vb, false); vb.textContent = TT("🎬 Video"); status(TT("Animated video downloaded ({w} × {h}, 8 seconds).", { w: W, h: H })); };
+      rec.onstop = function () { var ext = /mp4/.test(MIME) ? "mp4" : "webm"; save(new Blob(chunks, { type: MIME.split(";")[0] }), fileName(ext)); busy(vb, false); vb.textContent = TT("🎬 Video"); status(TT("Animated video downloaded ({w} × {h}, {n} seconds).", { w: W, h: H, n: Math.round(DUR) })); };
       var start = performance.now();
       kc.drawImage(b, 0, 0); rec.start(250);
-      (function step(now) { var tt = (now - start) / 1000; kc.drawImage(b, 0, 0); if (tt < 3.2) render(kc, W, H, { layer: "text", reveal: tt - 0.3 }); else kc.drawImage(tx, 0, 0); FX[fx].f(kc, W, H, p, u, tt);
+      (function step(now) { var tt = (now - start) / 1000;
+        if (envMode) { var ts = Math.max(0, tt - 0.8); drawScene(kc, S2, ts, ts - T_CARD, tt, tt < 0.8); }
+        else { kc.drawImage(b, 0, 0); if (tt < 3.2) render(kc, W, H, { layer: "text", reveal: tt - 0.3 }); else kc.drawImage(tx, 0, 0); FX[fx].f(kc, W, H, p, u, tt); }
         vb.textContent = TT("Recording… {n}s", { n: Math.max(0, Math.ceil(DUR - tt)) });
         if (tt < DUR) requestAnimationFrame(step); else rec.stop(); })(start);
-      status(TT("Recording your animated card. Keep this tab open for 8 seconds."));
+      status(TT("Recording your animated card. Keep this tab open for {n} seconds.", { n: Math.round(DUR) }));
     });
   }
 

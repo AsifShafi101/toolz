@@ -37,7 +37,7 @@
 },
 "/anniversary-card-maker/": {
 "d": "2026-12-24",
-"h": "f039527b5a07b544"
+"h": "db3cc8ef59337bb7"
 },
 "/api-request-builder/": {
 "d": "2026-11-03",
@@ -72,8 +72,8 @@
 "h": "b20f03fbcd20d6bf"
 },
 "/ar/birthday-card-maker/": {
-"d": "2026-12-23",
-"h": "ae4ac664ce0881fb"
+"d": "2026-12-24",
+"h": "45b8c4925f869eda"
 },
 "/ar/bmi-calculator/": {
 "d": "2026-11-08",
@@ -101,11 +101,11 @@
 },
 "/ar/condolence-cards/": {
 "d": "2026-12-24",
-"h": "d0dbced2f0ba9dd3"
+"h": "a4106e5e061f30f0"
 },
 "/ar/congratulations-cards/": {
 "d": "2026-12-24",
-"h": "a853dbf0dcb5b244"
+"h": "252f90c26036be0f"
 },
 "/ar/countdown-timer/": {
 "d": "2026-12-10",
@@ -129,15 +129,15 @@
 },
 "/ar/eid-al-adha-cards/": {
 "d": "2026-12-24",
-"h": "4008d8a5cedaefef"
+"h": "6b14cdcfa84d30df"
 },
 "/ar/eid-card-maker/": {
-"d": "2026-12-23",
-"h": "6f04fd6080268283"
+"d": "2026-12-24",
+"h": "c3f9f224034912ba"
 },
 "/ar/engagement-cards/": {
 "d": "2026-12-24",
-"h": "7b0cc0886b943430"
+"h": "a9584a83e8108879"
 },
 "/ar/fraction-calculator/": {
 "d": "2026-12-10",
@@ -145,15 +145,15 @@
 },
 "/ar/get-well-cards/": {
 "d": "2026-12-24",
-"h": "8060fdbb33f1b01e"
+"h": "58ddb4448ba48f6d"
 },
 "/ar/graduation-cards/": {
 "d": "2026-12-24",
-"h": "5e34fe087c8b28bb"
+"h": "1cd40622a215494c"
 },
 "/ar/hajj-mabrour-cards/": {
 "d": "2026-12-24",
-"h": "677e8ae453780fcd"
+"h": "7e6aab676296c92e"
 },
 "/ar/heic-to-jpg/": {
 "d": "2026-12-10",
@@ -165,7 +165,7 @@
 },
 "/ar/hijri-new-year-cards/": {
 "d": "2026-12-24",
-"h": "419874ca74a74550"
+"h": "56df5f9cfb1eb2b9"
 },
 "/ar/html-formatter/": {
 "d": "2026-12-03",
@@ -225,19 +225,19 @@
 },
 "/ar/mothers-day-cards/": {
 "d": "2026-12-24",
-"h": "d2fd7b56983aae47"
+"h": "7e499a58597e30e9"
 },
 "/ar/new-baby-cards/": {
 "d": "2026-12-24",
-"h": "ec1ce646d260a167"
+"h": "8c416f43eaa1687c"
 },
 "/ar/new-home-cards/": {
 "d": "2026-12-24",
-"h": "f911769e8b833045"
+"h": "4938b7e411b3255d"
 },
 "/ar/nikah-card-maker/": {
-"d": "2026-12-23",
-"h": "d1fb4e5e0e2942a1"
+"d": "2026-12-24",
+"h": "5ed46c2f71aec879"
 },
 "/ar/number-to-words/": {
 "d": "2026-12-03",
@@ -288,8 +288,8 @@
 "h": "d6d9fa054065a8a1"
 },
 "/ar/ramadan-card-maker/": {
-"d": "2026-12-23",
-"h": "390c97fe62a618d8"
+"d": "2026-12-24",
+"h": "96c879f7fd51f2dc"
 },
 "/ar/random-name-picker/": {
 "d": "2026-12-10",
@@ -337,7 +337,7 @@
 },
 "/ar/thank-you-cards/": {
 "d": "2026-12-24",
-"h": "e662e37c6f8018b2"
+"h": "e52f3a88fe9b4bd4"
 },
 "/ar/unit-converter/": {
 "d": "2026-12-03",
@@ -352,8 +352,8 @@
 "h": "a38fb230ece65e5e"
 },
 "/ar/wedding-invitation-maker/": {
-"d": "2026-12-23",
-"h": "7ba47556e7a25604"
+"d": "2026-12-24",
+"h": "24606eb441699936"
 },
 "/ar/whatsapp-qr-code-generator/": {
 "d": "2026-12-09",
@@ -420,8 +420,8 @@
 "h": "5794f32be40aaa01"
 },
 "/birthday-card-maker/": {
-"d": "2026-12-22",
-"h": "1e590a356d1ebb41"
+"d": "2026-12-24",
+"h": "8510cafa32ab6bf9"
 },
 "/bmi-calculator/": {
 "d": "2026-11-03",
@@ -437,7 +437,7 @@
 },
 "/bonfire-night-card-maker/": {
 "d": "2026-12-24",
-"h": "8ebeb1e9e4c12aaa"
+"h": "8faaf044c2e4eeb7"
 },
 "/budget-planner/": {
 "d": "2026-11-03",
@@ -473,7 +473,7 @@
 },
 "/christmas-card-maker/": {
 "d": "2026-12-24",
-"h": "0abee4fe9fb3ae6e"
+"h": "dd5f92563f0778b3"
 },
 "/circle-crop-image/": {
 "d": "2026-11-23",
@@ -517,7 +517,7 @@
 },
 "/congratulations-card-maker/": {
 "d": "2026-12-24",
-"h": "7f7f234d10b31927"
+"h": "53a4ebe1afd99a96"
 },
 "/contact/": {
 "d": "2026-11-03",
@@ -581,7 +581,7 @@
 },
 "/diwali-card-maker/": {
 "d": "2026-12-24",
-"h": "9b752148c53ee40a"
+"h": "68dd86ff6ecdba8f"
 },
 "/dni-nie-validator/": {
 "d": "2026-12-03",
@@ -597,11 +597,11 @@
 },
 "/easter-card-maker/": {
 "d": "2026-12-24",
-"h": "f8844ebc709e1446"
+"h": "00ec435202e593ee"
 },
 "/eid-card-maker/": {
-"d": "2026-12-23",
-"h": "398a4522280b3a5b"
+"d": "2026-12-24",
+"h": "08d2295299691f48"
 },
 "/email-dns-checker/": {
 "d": "2026-11-03",
@@ -625,7 +625,7 @@
 },
 "/engagement-card-maker/": {
 "d": "2026-12-24",
-"h": "18bbdfeb18228df0"
+"h": "b10e2402149afa04"
 },
 "/es/": {
 "d": "2026-12-23",
@@ -920,12 +920,12 @@
 "h": "d015c154adf60e15"
 },
 "/es/invitaciones-de-boda/": {
-"d": "2026-12-23",
-"h": "a8985c8a988f1d4d"
+"d": "2026-12-24",
+"h": "7b8618c4e16fd783"
 },
 "/es/invitaciones-nikah/": {
-"d": "2026-12-23",
-"h": "897f9a7a9cc3cb11"
+"d": "2026-12-24",
+"h": "62a192e773cbc70e"
 },
 "/es/jpg-a-pdf/": {
 "d": "2026-11-08",
@@ -993,83 +993,83 @@
 },
 "/es/tarjetas-de-agradecimiento/": {
 "d": "2026-12-24",
-"h": "bf60623ec615e4ed"
+"h": "7a6910626e08b39f"
 },
 "/es/tarjetas-de-aniversario/": {
 "d": "2026-12-24",
-"h": "246da2565ce3d57c"
+"h": "e8ce7ed59e39ae00"
 },
 "/es/tarjetas-de-ano-nuevo/": {
 "d": "2026-12-24",
-"h": "28f239d486b41603"
+"h": "eed7ad745f3e2087"
 },
 "/es/tarjetas-de-bautizo/": {
 "d": "2026-12-24",
-"h": "0282d1c9c52f87db"
+"h": "44dd8b8fd47e9d97"
 },
 "/es/tarjetas-de-condolencias/": {
 "d": "2026-12-24",
-"h": "3ddc6bb886cfc37e"
+"h": "f7500b719b2d5a22"
 },
 "/es/tarjetas-de-cumpleanos/": {
-"d": "2026-12-23",
-"h": "00db21d9b03bf583"
+"d": "2026-12-24",
+"h": "5579f1449c3fabe1"
 },
 "/es/tarjetas-de-felicitacion/": {
 "d": "2026-12-24",
-"h": "4231dd1d51a372c8"
+"h": "fec5cd856c2034fa"
 },
 "/es/tarjetas-de-graduacion/": {
 "d": "2026-12-24",
-"h": "9b4eef78b25c996d"
+"h": "f0290e0394361c41"
 },
 "/es/tarjetas-de-jubilacion/": {
 "d": "2026-12-24",
-"h": "113bd6ae49199758"
+"h": "787b18c2239a8427"
 },
 "/es/tarjetas-de-nacimiento/": {
 "d": "2026-12-24",
-"h": "b134b2955de4e4e2"
+"h": "60fef407b2c19a97"
 },
 "/es/tarjetas-de-navidad/": {
 "d": "2026-12-24",
-"h": "417d8bf36656f20d"
+"h": "e16de6cc89b2904c"
 },
 "/es/tarjetas-de-primera-comunion/": {
 "d": "2026-12-24",
-"h": "581e50037de27609"
+"h": "191b2ae737ac09b7"
 },
 "/es/tarjetas-de-quinceanera/": {
 "d": "2026-12-24",
-"h": "32cf1fd897b1f49c"
+"h": "7e54ac8f0a9999d8"
 },
 "/es/tarjetas-de-reyes-magos/": {
 "d": "2026-12-24",
-"h": "1db9a6bc6b6ff90b"
+"h": "ba209544c5096066"
 },
 "/es/tarjetas-de-san-valentin/": {
 "d": "2026-12-24",
-"h": "f3edcdbe9fea11d3"
+"h": "519f2a4261a310bc"
 },
 "/es/tarjetas-de-santo/": {
 "d": "2026-12-24",
-"h": "dbd1075bbba73278"
+"h": "d08633b3acb046e6"
 },
 "/es/tarjetas-dia-de-la-madre/": {
 "d": "2026-12-24",
-"h": "52b63af50345802c"
+"h": "bdcca72ac0c10e4f"
 },
 "/es/tarjetas-dia-del-padre/": {
 "d": "2026-12-24",
-"h": "49c614116e4334c8"
+"h": "6626a8e321ae169c"
 },
 "/es/tarjetas-eid-mubarak/": {
-"d": "2026-12-23",
-"h": "7d992f506312679a"
+"d": "2026-12-24",
+"h": "1c546c2dabbe0fe1"
 },
 "/es/tarjetas-ramadan/": {
-"d": "2026-12-23",
-"h": "7eed035c4354c4ad"
+"d": "2026-12-24",
+"h": "2665624d5d5fa18e"
 },
 "/es/tarjetas/": {
 "d": "2026-12-24",
@@ -1117,7 +1117,7 @@
 },
 "/fathers-day-card-maker/": {
 "d": "2026-12-24",
-"h": "e256c3ef669929b1"
+"h": "51c1544d0b23d8ec"
 },
 "/favicon-generator/": {
 "d": "2026-11-24",
@@ -1173,11 +1173,11 @@
 },
 "/get-well-soon-card-maker/": {
 "d": "2026-12-24",
-"h": "3e2429c4a723a4b5"
+"h": "b9f9128bf3f72cab"
 },
 "/graduation-card-maker/": {
 "d": "2026-12-24",
-"h": "4e3c1bf341ff6ff6"
+"h": "8f920897152bb478"
 },
 "/grams-to-ounces/": {
 "d": "2026-11-24",
@@ -2413,7 +2413,7 @@
 },
 "/mothers-day-card-maker/": {
 "d": "2026-12-24",
-"h": "0001d585b93c7401"
+"h": "89019c0164ede546"
 },
 "/mov-to-mp3/": {
 "d": "2026-11-05",
@@ -2449,15 +2449,15 @@
 },
 "/new-baby-card-maker/": {
 "d": "2026-12-24",
-"h": "130debc6711c72d5"
+"h": "7918418f7536c75d"
 },
 "/new-year-card-maker/": {
 "d": "2026-12-24",
-"h": "b4ac051d828af81a"
+"h": "15ac952fdae3c8b9"
 },
 "/nikah-card-maker/": {
-"d": "2026-12-23",
-"h": "6fc5a880a405701f"
+"d": "2026-12-24",
+"h": "16c359842c39b9f5"
 },
 "/number-to-words/": {
 "d": "2026-12-03",
@@ -2596,8 +2596,8 @@
 "h": "37e5234518764cff"
 },
 "/ramadan-card-maker/": {
-"d": "2026-12-23",
-"h": "cf25536d7469ad26"
+"d": "2026-12-24",
+"h": "0132d611a22bef8e"
 },
 "/random-name-picker/": {
 "d": "2026-11-24",
@@ -2641,7 +2641,7 @@
 },
 "/retirement-card-maker/": {
 "d": "2026-12-24",
-"h": "2b24eb1d79a6d3a6"
+"h": "dd5f12bcf9f7bff4"
 },
 "/reverse-text/": {
 "d": "2026-12-03",
@@ -3173,7 +3173,7 @@
 },
 "/sympathy-card-maker/": {
 "d": "2026-12-24",
-"h": "af0a915561e535d6"
+"h": "bb17412655d8c959"
 },
 "/take-home-pay-calculator/": {
 "d": "2026-11-03",
@@ -3193,7 +3193,7 @@
 },
 "/thank-you-card-maker/": {
 "d": "2026-12-24",
-"h": "78a1bd64746cdc9d"
+"h": "8a1e0a6291a9d34a"
 },
 "/travel-budget-planner/": {
 "d": "2026-11-03",
@@ -3229,7 +3229,7 @@
 },
 "/valentines-card-maker/": {
 "d": "2026-12-24",
-"h": "0e795efb5d47d9bc"
+"h": "44efc8eec6da63a2"
 },
 "/vat-calculator/": {
 "d": "2026-11-03",
@@ -3476,8 +3476,8 @@
 "h": "105d05e0bf42fbf7"
 },
 "/wedding-invitation-maker/": {
-"d": "2026-12-22",
-"h": "9c8d5a253a33d68d"
+"d": "2026-12-24",
+"h": "ae3b71a2664b08d0"
 },
 "/whatsapp-audio-to-mp3/": {
 "d": "2026-11-05",

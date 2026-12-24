@@ -46,6 +46,15 @@ def _cd_app(kind, fields, occ=""):
       <button type="button" class="btn secondary" id="cd-pdf">Print PDF <span class="cd-protag">PRO</span></button>
     </div>
     <p class="hint" id="cd-status" role="status">Every design is free to download in 4K, or as an animated video for WhatsApp status. Your details stay on this device.</p>
+    <div class="cd-ecard">
+      <h3>💌 Send as an animated e-card</h3>
+      <p class="hint">Your card arrives in an envelope with a wax seal. One tap opens it: the card slides out, the animation plays and gentle music starts. The card is stored inside the link itself, so nothing is uploaded; anyone with the link can open it.</p>
+      <div class="row"><div><label for="cd-envname">Name on the envelope</label><input type="text" id="cd-envname" maxlength="40" placeholder="e.g. Grandma"></div>
+      <div><span class="lbl">Envelope colour</span><div class="cd-envs" id="cd-envs"></div></div></div>
+      <label class="check"><input type="checkbox" id="cd-music" checked> Play gentle music when it opens</label>
+      <div class="cd-actions"><button type="button" class="btn" id="cd-ecard-share">💌 Send e-card link</button><button type="button" class="btn secondary" id="cd-ecard-copy">Copy link</button><a class="btn secondary" id="cd-ecard-preview" href="/cards/open/" target="_blank" rel="noopener">Preview</a></div>
+      <label class="check"><input type="checkbox" id="cd-vid-env" checked> Start the 🎬 video with the envelope opening</label>
+    </div>
   </div>
 </div>"""
 
