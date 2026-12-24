@@ -97,19 +97,31 @@ OCCASIONS = [
                ("¿Puedo enviarla por WhatsApp?", "Sí. Pulsa Compartir o descarga el vídeo animado."), ("¿Es gratis?", "Sí, todos los diseños son gratis en 4K y en vídeo.")]),
 ]
 
+OCCASIONS = OCCASIONS + globals().get("OCC_MORE", [])
+
 # Hub groups, in order, per language: (key, title, line)
 _OCC_GROUPS = {
-    "en": [("wed", "Weddings & Nikah", "Invitations for the big day, from a classic church or registry wedding to Nikah, Shadi and Walima."),
-           ("xmas", "Christmas & New Year", "Seasonal cards with watercolour, gold foil, falling snow and fireworks."),
-           ("islam", "Islamic occasions", "Ramadan greetings, Iftar invitations and Eid Mubarak cards for Eid al-Fitr and Eid al-Adha."),
-           ("cele", "Celebrations", "Birthday cards and party invitations for every age.")],
-    "es": [("wed", "Bodas y Nikah", "Invitaciones para el gran día, desde una boda clásica hasta Nikah, Shadi y Walima."),
-           ("xmas", "Navidad, Año Nuevo y Reyes", "Felicitaciones de temporada con acuarela, pan de oro, nieve y fuegos artificiales."),
-           ("islam", "Fiestas islámicas", "Felicitaciones de Ramadán, invitaciones al iftar y tarjetas de Eid Mubarak."),
-           ("cele", "Celebraciones", "Tarjetas de cumpleaños e invitaciones para todas las edades.")],
-    "ar": [("wed", "الزفاف وعقد القران", "دعوات لليوم الكبير، من حفل الزفاف إلى عقد القران والوليمة."),
-           ("islam", "المناسبات الإسلامية", "تهاني رمضان ودعوات الإفطار وبطاقات عيد الفطر وعيد الأضحى."),
-           ("cele", "الاحتفالات", "بطاقات ودعوات أعياد الميلاد لكل الأعمار.")],
+    "en": [("xmas", "Christmas & New Year", "Seasonal cards with watercolour, gold foil, falling snow and fireworks."),
+           ("wed", "Weddings & Nikah", "Invitations for the big day, from a classic church or registry wedding to Nikah, Shadi and Walima."),
+           ("love", "Love & family", "Valentine's, Mother's Day, Father's Day, anniversaries and engagements."),
+           ("cele", "Birthdays", "Birthday cards and party invitations for every age."),
+           ("life", "Life's milestones", "New babies, graduations and retirements."),
+           ("thought", "Thank you & thinking of you", "Thank you, congratulations, get well soon and sympathy cards."),
+           ("fest", "Festivals", "Easter, Diwali and Bonfire Night."),
+           ("islam", "Islamic occasions", "Ramadan greetings, Iftar invitations and Eid Mubarak cards for Eid al-Fitr and Eid al-Adha.")],
+    "es": [("xmas", "Navidad, Año Nuevo y Reyes", "Felicitaciones de temporada con acuarela, pan de oro, nieve y fuegos artificiales."),
+           ("wed", "Bodas y Nikah", "Invitaciones para el gran día, desde una boda clásica hasta Nikah, Shadi y Walima."),
+           ("love", "Amor y familia", "San Valentín, Día de la Madre, Día del Padre y aniversarios."),
+           ("cele", "Cumpleaños", "Tarjetas de cumpleaños e invitaciones para todas las edades."),
+           ("life", "Momentos especiales", "Nacimientos, santos, XV años, graduaciones y jubilaciones."),
+           ("fe", "Bautizo y comunión", "Invitaciones y recordatorios de bautizo y primera comunión."),
+           ("thought", "Gracias, enhorabuena y condolencias", "Para dar las gracias, felicitar o acompañar en el sentimiento."),
+           ("islam", "Fiestas islámicas", "Felicitaciones de Ramadán, invitaciones al iftar y tarjetas de Eid Mubarak.")],
+    "ar": [("islam", "المناسبات الإسلامية", "رمضان وعيد الفطر وعيد الأضحى ورأس السنة الهجرية والحج."),
+           ("wed", "الزفاف والخطوبة وعقد القران", "دعوات وتهاني لليوم الكبير."),
+           ("family", "الأسرة والبيت", "عيد الأم والمولود الجديد والبيت الجديد."),
+           ("life", "تهانٍ ومناسبات", "التخرج والتهاني والشكر والدعاء بالشفاء والتعزية."),
+           ("cele", "أعياد الميلاد", "بطاقات ودعوات أعياد الميلاد لكل الأعمار.")],
 }
 # The five makers built earlier, placed in groups: (group, slug, title, line, image key)
 _MAKERS = {
