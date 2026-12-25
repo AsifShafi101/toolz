@@ -13,6 +13,7 @@
     "html_handling": "auto-trailing-slash"
   },
   "browser": { "binding": "BROWSER" },
+  "ai": { "binding": "AI" },
   "d1_databases": [
     { "binding": "DB", "database_name": "etoolbox", "database_id": "f929c560-8723-419f-9a8f-599985a51ed9" },
     { "binding": "APDB", "database_name": "autopost", "database_id": "91a589b5-3898-4184-bcb5-df8226cc4556" }

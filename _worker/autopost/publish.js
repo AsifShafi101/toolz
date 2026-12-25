@@ -1,6 +1,7 @@
 // The part that posts. Runs every five minutes from the Worker's timer.
 import { DAY, GRAPH, HOUR, MIN, hosts, seal, unseal } from "./util.js";
-import { mediaInfo, publicUrl, settle } from "./posts.js";
+import { mediaInfo, publicUrl, settle, words } from "./posts.js";
+import { alertSpaces } from "./alerts.js";
 import { readSetup, tiktokKeys } from "./connect.js";
 
 const LATE = 6 * HOUR, LEASE = 16 * MIN, MAX_TRIES = 6;
@@ -11,13 +12,13 @@ const later = (message, wait = 5 * MIN) => new Stop(message, "retry", { wait });
 
 export async function tick(env, now = Date.now()) {
   if (!env.APDB) return;
-  const db = env.APDB;
-  await db.prepare("UPDATE posts SET status = 'missed', error = 'Not sent, because it was more than 6 hours late.', updated = ?2 WHERE status = 'scheduled' AND due < ?1").bind(now - LATE, now).run();
+  const db = env.APDB, tell = new Set(); // spaces with something their people should know about
+  for (const p of (await db.prepare("UPDATE posts SET status = 'missed', error = 'Not sent, because it was more than 6 hours late.', updated = ?2 WHERE status = 'scheduled' AND due < ?1 RETURNING space").bind(now - LATE, now).all()).results) tell.add(p.space);
   const due = (await db.prepare("SELECT id, space, accounts FROM posts WHERE status = 'scheduled' AND due <= ?1 ORDER BY due LIMIT 10").bind(now).all()).results;
   for (const p of due) {
     const all = (await db.prepare("SELECT id, platform FROM accounts WHERE space = ?1 AND status != 'choose'").bind(p.space).all()).results;
     const pick = p.accounts ? JSON.parse(p.accounts) : null, to = all.filter(a => !pick || pick.includes(a.id));
-    if (!to.length) { await db.prepare("UPDATE posts SET status = 'problem', error = 'No account was connected when this was due.', updated = ?2 WHERE id = ?1 AND status = 'scheduled'").bind(p.id, now).run(); continue; }
+    if (!to.length) { await db.prepare("UPDATE posts SET status = 'problem', error = 'No account was connected when this was due.', updated = ?2 WHERE id = ?1 AND status = 'scheduled'").bind(p.id, now).run(); tell.add(p.space); continue; }
     // Claiming the post and queueing its accounts happen together, and only if it is still scheduled.
     await db.batch([
       ...to.map(a => db.prepare("INSERT OR IGNORE INTO targets (id, post, account, platform, status, updated) SELECT ?1, id, ?3, ?4, 'queued', ?5 FROM posts WHERE id = ?2 AND status = 'scheduled'").bind(crypto.randomUUID(), p.id, a.id, a.platform, now)),
@@ -25,11 +26,12 @@ export async function tick(env, now = Date.now()) {
     ]);
   }
   const began = Date.now();
-  for (let i = 0; i < 6 && Date.now() - began < 6 * MIN; i++) if (!(await sendNext(env))) break;
+  for (let i = 0; i < 6 && Date.now() - began < 6 * MIN; i++) if (!(await sendNext(env, tell))) break;
+  await alertSpaces(env, tell).catch(e => console.error("autopost alerts", e && e.message));
   await tidy(env, now);
 }
 
-async function sendNext(env) {
+async function sendNext(env, tell) {
   const db = env.APDB, now = Date.now();
   const t = await db.prepare("UPDATE targets SET lease = ?2, attempts = attempts + 1, status = 'sending', updated = ?1 WHERE id = (SELECT id FROM targets WHERE status IN ('queued', 'sending') AND next <= ?1 AND lease < ?1 ORDER BY next LIMIT 1) RETURNING *").bind(now, now + LEASE).first();
   if (!t) return false;
@@ -58,6 +60,7 @@ async function sendNext(env) {
   await db.prepare("UPDATE targets SET status = ?2, next = ?3, attempts = ?4, url = ?5, error = ?6, ref = ?7, lease = 0, updated = ?8 WHERE id = ?1")
     .bind(t.id, set.status, set.next || 0, set.attempts ?? t.attempts, set.url || "", set.error || "", JSON.stringify(job.ref), Date.now()).run();
   await settle(env, t.post);
+  if (set.status === "failed" || set.status === "unsure" || (set.status === "done" && t.platform === "tiktok")) tell.add(post.space);
   return true;
 }
 
@@ -103,7 +106,7 @@ async function youtube(env, job, secret) {
       if (!ref.session) {
         const r = await fetch(H.google + "/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status", {
           method: "POST", headers: { ...auth, "content-type": "application/json; charset=UTF-8", "x-upload-content-length": String(src.size), "x-upload-content-type": "video/mp4" },
-          body: JSON.stringify({ snippet: { title: post.title, description: post.caption, tags: JSON.parse(post.tags), categoryId: "1" }, status: { privacyStatus: "public", selfDeclaredMadeForKids: !!post.kids } }),
+          body: JSON.stringify({ snippet: { title: post.title, description: words(post, "youtube"), tags: JSON.parse(post.tags), categoryId: "1" }, status: { privacyStatus: "public", selfDeclaredMadeForKids: !!post.kids } }),
         });
         if (!r.ok) throw await youtubeError(r);
         ref.session = r.headers.get("location"); ref.size = src.size; await r.body?.cancel();
@@ -160,7 +163,7 @@ async function facebook(env, job, secret) {
     if (!ref.video) {
       if (ref.sent) throw new Stop("Facebook didn't confirm this post. Look on your Page to see if it's there.", "unsure");
       const f = new FormData();
-      f.set("access_token", tok); f.set("file_url", await publicUrl(env, post.media)); f.set("title", post.title); f.set("description", post.caption);
+      f.set("access_token", tok); f.set("file_url", await publicUrl(env, post.media)); f.set("title", post.title); f.set("description", words(post, "facebook"));
       const img = post.thumb && await picture(env, post.thumb); if (img) f.set("thumb", img, "thumb.jpg");
       ref.sent = 1; await job.save();
       const r = await fetch(`${api}${account.ext}/videos`, { method: "POST", body: f }), j = await body(r);
@@ -187,7 +190,7 @@ async function facebook(env, job, secret) {
   if (s.uploading_phase?.status !== "complete") throw wait("Facebook is taking a long time to fetch this video.");
   if (s.publishing_phase?.status !== "complete" && s.publishing_phase?.publish_status !== "published" && !ref.done) {
     // Finishing the same upload twice can't make two Reels, so this step is safe to repeat.
-    const r = await fetch(`${api}${account.ext}/video_reels`, { method: "POST", body: form({ upload_phase: "finish", video_id: ref.video, video_state: "PUBLISHED", title: post.title, description: post.caption }) }), j = await body(r);
+    const r = await fetch(`${api}${account.ext}/video_reels`, { method: "POST", body: form({ upload_phase: "finish", video_id: ref.video, video_state: "PUBLISHED", title: post.title, description: words(post, "facebook") }) }), j = await body(r);
     if (!r.ok || !j.success) throw facebookError(r.status, j, false);
     ref.done = 1; await job.save();
     throw new Stop("", "wait", { wait: 2 * MIN });

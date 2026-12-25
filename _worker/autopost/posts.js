@@ -2,7 +2,10 @@
 import { DAY, MIN, Oops, origin, signLink, toLocal, toUtc } from "./util.js";
 
 export const PLATFORMS = { youtube: "YouTube", facebook: "Facebook", tiktok: "TikTok" }; // add a platform here, in publish.js and in connect.js
-const text = (v, max, what) => { const s = String(v ?? "").trim(); if (s.length > max) throw new Oops(`${what} is too long (${s.length} of ${max} characters).`); return s; };
+export const text = (v, max, what) => { const s = String(v ?? "").trim(); if (s.length > max) throw new Oops(`${what} is too long (${s.length} of ${max} characters).`); return s; };
+
+// The words for one platform: its own version if there is one, otherwise the main caption.
+export const words = (post, platform) => JSON.parse(post.texts || "{}")[platform] || post.caption;
 
 // Videos are either a public https link or a file uploaded to our own storage ("r2:<space>/<id>").
 export async function mediaInfo(env, media) {
@@ -38,31 +41,53 @@ function link(v, what, space, mayBeEmpty) {
   if (!u || u.protocol !== "https:" || u.username || s.length > 2000) throw new Oops(`${what} must be a full https:// link.`);
   return s;
 }
-function dueFrom(when, tz) {
+// The first usual posting time with nothing scheduled for it. Skip holds times just taken in the same request.
+export async function nextFree(env, me, skip = []) {
+  const slots = JSON.parse(me.slots), now = Date.now(); if (!slots.length) return null;
+  const taken = new Set([...skip, ...(await env.APDB.prepare("SELECT due FROM posts WHERE space = ?1 AND status IN ('scheduled', 'working') AND due > ?2").bind(me.space, now).all()).results.map(r => toLocal(r.due, me.tz))]);
+  const first = Date.parse(toLocal(now, me.tz).slice(0, 10));
+  for (let d = 0; d < 365; d++) for (const s of slots) {
+    const at = new Date(first + d * DAY).toISOString().slice(0, 10) + " " + s;
+    if (!taken.has(at) && toUtc(at, me.tz) > now + 10 * MIN) return at;
+  }
+  return null;
+}
+async function dueFrom(env, me, when) {
+  if (when === "draft") return null;
   if (when === "now") return Date.now();
-  const t = toUtc(when, tz);
+  if (when === "next") { when = await nextFree(env, me); if (!when) throw new Oops("Add your usual posting times in Settings first."); }
+  const t = toUtc(when, me.tz);
   if (t < Date.now() - MIN) throw new Oops("That time has already passed.");
   if (t > Date.now() + 366 * DAY) throw new Oops("Choose a time within the next year.");
   return t;
 }
 async function clean(env, me, b, old) {
   const has = k => b[k] !== undefined;
-  const p = { ...old };
+  const p = { ...old }, draft = b.when === "draft" || (old?.status === "draft" && !has("when")); // a draft may be unfinished
   if (has("kind") || !old) p.kind = b.kind === "short" ? "short" : b.kind === "video" ? "video" : (() => { throw new Oops("Choose Short / Reel or full video."); })();
   if (has("title") || !old) p.title = text(b.title, 100, "The title");
-  if (!p.title) throw new Oops("Add a title.");
+  if (!p.title && !draft) throw new Oops("Add a title.");
   if (/[<>]/.test(p.title)) throw new Oops("YouTube doesn't allow < or > in titles.");
   if (has("caption") || !old) p.caption = text(b.caption, 5000, "The caption");
   if (/[<>]/.test(p.caption)) throw new Oops("YouTube doesn't allow < or > in captions.");
   if (new TextEncoder().encode(p.caption).length > 5000) throw new Oops("The caption is too long for YouTube.");
+  if (has("texts") || !old) {
+    const t = {};
+    for (const [k, name] of Object.entries(PLATFORMS)) { const s = text(b.texts?.[k], k === "tiktok" ? 2200 : 5000, `The ${name} caption`); if (s) t[k] = s; }
+    if (/[<>]/.test(t.youtube || "")) throw new Oops("YouTube doesn't allow < or > in captions.");
+    if (new TextEncoder().encode(t.youtube || "").length > 5000) throw new Oops("The YouTube caption is too long.");
+    p.texts = JSON.stringify(t);
+  }
   if (has("tags") || !old) {
     const t = (Array.isArray(b.tags) ? b.tags : String(b.tags || "").split(",")).map(x => String(x).trim().replace(/[<>,"]/g, "")).filter(Boolean);
     if (t.reduce((n, x) => n + x.length + 3, 0) > 500) throw new Oops("Too many tags. YouTube allows about 500 characters in total.");
     p.tags = JSON.stringify(t);
   }
-  if (has("kids") || !old) { if (typeof b.kids !== "boolean") throw new Oops("Say whether the video is made for kids."); p.kids = b.kids ? 1 : 0; }
+  if (has("kids") || !old) p.kids = b.kids === true ? 1 : b.kids === false ? 0 : -1; // -1: not answered yet
+  if (p.kids === -1 && !draft) throw new Oops("Say whether the video is made for kids.");
   if (has("thumb") || !old) p.thumb = link(b.thumb, "The thumbnail", me.space, true);
-  if (has("media") || !old) { p.media = link(b.media, "The video", me.space); await mediaInfo(env, p.media); }
+  if (has("media") || !old) { p.media = link(b.media, "The video", me.space, draft); if (p.media) await mediaInfo(env, p.media); }
+  if (!p.media && !draft) throw new Oops("Choose a video.");
   if (has("accounts") || !old) {
     p.accounts = null; // null means every connected account
     if (Array.isArray(b.accounts)) {
@@ -79,14 +104,14 @@ export async function listAccounts(env, me) {
 }
 
 export async function createPost(env, me, b) {
-  const p = await clean(env, me, b, null), due = dueFrom(b.when, me.tz), now = Date.now();
-  if (!(await env.APDB.prepare("SELECT 1 FROM accounts WHERE space = ?1 AND status != 'choose' LIMIT 1").bind(me.space).first())) throw new Oops("Connect an account first, under Accounts.");
+  const p = await clean(env, me, b, null), due = await dueFrom(env, me, b.when), now = Date.now(), draft = b.when === "draft";
+  if (!draft && !(await env.APDB.prepare("SELECT 1 FROM accounts WHERE space = ?1 AND status != 'choose' LIMIT 1").bind(me.space).first())) throw new Oops("Connect an account first, under Accounts.");
   // The same video asked for twice in ten minutes is a repeated request, not a second post.
-  const twin = await env.APDB.prepare("SELECT id FROM posts WHERE space = ?1 AND media = ?2 AND title = ?3 AND status IN ('scheduled', 'working') AND created > ?4").bind(me.space, p.media, p.title, now - 10 * MIN).first();
+  const twin = !draft && await env.APDB.prepare("SELECT id FROM posts WHERE space = ?1 AND media = ?2 AND title = ?3 AND status IN ('scheduled', 'working') AND created > ?4").bind(me.space, p.media, p.title, now - 10 * MIN).first();
   if (twin) return getPost(env, me, twin.id);
   const id = crypto.randomUUID();
-  await env.APDB.prepare("INSERT INTO posts (id, space, kind, title, caption, tags, media, thumb, kids, accounts, due, status, created, updated) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, 'scheduled', ?12, ?12)")
-    .bind(id, me.space, p.kind, p.title, p.caption, p.tags, p.media, p.thumb, p.kids, p.accounts, due, now).run();
+  await env.APDB.prepare("INSERT INTO posts (id, space, kind, title, caption, tags, media, thumb, kids, accounts, due, status, created, updated, texts) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?13, ?12, ?12, ?14)")
+    .bind(id, me.space, p.kind, p.title, p.caption, p.tags, p.media, p.thumb, p.kids, p.accounts, due, now, draft ? "draft" : "scheduled", p.texts).run();
   return getPost(env, me, id);
 }
 
@@ -95,13 +120,13 @@ async function row(env, me, id) {
   if (!p) throw new Oops("That post doesn't exist.", 404);
   return p;
 }
-const NOT_STARTED = "('scheduled', 'missed', 'cancelled')";
+const NOT_STARTED = "('draft', 'scheduled', 'missed', 'cancelled')";
 export async function updatePost(env, me, id, b) {
   const old = await row(env, me, id), p = await clean(env, me, b, old);
-  const move = b.when !== undefined, due = move ? dueFrom(b.when, me.tz) : old.due;
+  const move = b.when !== undefined, due = move ? await dueFrom(env, me, b.when) : old.due;
   // The status is checked again inside the write, so a post that has just started can't be changed underneath itself.
-  const r = await env.APDB.prepare(`UPDATE posts SET kind = ?3, title = ?4, caption = ?5, tags = ?6, media = ?7, thumb = ?8, kids = ?9, accounts = ?10, due = ?11, status = CASE WHEN ?12 THEN 'scheduled' ELSE status END, error = '', updated = ?13 WHERE id = ?1 AND space = ?2 AND status IN ${NOT_STARTED}`)
-    .bind(old.id, me.space, p.kind, p.title, p.caption, p.tags, p.media, p.thumb, p.kids, p.accounts, due, move ? 1 : 0, Date.now()).run();
+  const r = await env.APDB.prepare(`UPDATE posts SET kind = ?3, title = ?4, caption = ?5, tags = ?6, media = ?7, thumb = ?8, kids = ?9, accounts = ?10, due = ?11, status = COALESCE(?12, status), error = '', updated = ?13, texts = ?14 WHERE id = ?1 AND space = ?2 AND status IN ${NOT_STARTED}`)
+    .bind(old.id, me.space, p.kind, p.title, p.caption, p.tags, p.media, p.thumb, p.kids, p.accounts, due, move ? (b.when === "draft" ? "draft" : "scheduled") : null, Date.now(), p.texts).run();
   if (!r.meta.changes) throw new Oops("This post has already started, so it can't be changed here.", 409);
   return getPost(env, me, old.id);
 }
@@ -146,6 +171,7 @@ const VIEWS = {
   next: ["status IN ('scheduled', 'working')", "due ASC"],
   attention: ["status IN ('problem', 'missed')", "due DESC"],
   posted: ["status = 'done'", "due DESC"],
+  drafts: ["status = 'draft'", "updated DESC"],
 };
 export async function listPosts(env, me, view, max = 20) {
   const [where, order] = VIEWS[view] || VIEWS.next;
@@ -154,6 +180,13 @@ export async function listPosts(env, me, view, max = 20) {
   const t = (await env.APDB.prepare(`SELECT t.post, t.status, t.url, t.error, t.platform, a.name FROM targets t JOIN (SELECT id FROM posts WHERE space = ?1 AND ${where} ORDER BY ${order} LIMIT ?2) p ON p.id = t.post LEFT JOIN accounts a ON a.id = t.account`).bind(me.space, n).all()).results;
   return posts.map(p => show(p, t.filter(x => x.post === p.id), me));
 }
+// Everything in one month, as light rows for the calendar.
+export async function calendar(env, me, month) {
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month || "")) throw new Oops("Choose a month.");
+  const [y, m] = month.split("-").map(Number), from = toUtc(month + "-01 00:00", me.tz), to = toUtc(new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 10) + " 00:00", me.tz);
+  const r = (await env.APDB.prepare("SELECT id, title, due, status FROM posts WHERE space = ?1 AND due >= ?2 AND due < ?3 AND status NOT IN ('cancelled', 'draft') ORDER BY due LIMIT 500").bind(me.space, from, to).all()).results;
+  return r.map(p => ({ id: p.id, title: p.title, when: toLocal(p.due, me.tz), status: p.status }));
+}
 export async function getPost(env, me, id) {
   const p = await row(env, me, id);
   const t = (await env.APDB.prepare("SELECT t.status, t.url, t.error, t.platform, a.name FROM targets t LEFT JOIN accounts a ON a.id = t.account WHERE t.post = ?1").bind(p.id).all()).results;
@@ -161,7 +194,7 @@ export async function getPost(env, me, id) {
 }
 function show(p, targets, me) {
   return {
-    id: p.id, kind: p.kind, title: p.title, caption: p.caption, tags: JSON.parse(p.tags), media: p.media, thumb: p.thumb, kids: !!p.kids,
+    id: p.id, kind: p.kind, title: p.title, caption: p.caption, tags: JSON.parse(p.tags), media: p.media, thumb: p.thumb, kids: p.kids < 0 ? null : !!p.kids, texts: JSON.parse(p.texts),
     accounts: p.accounts ? JSON.parse(p.accounts) : null, when: p.due ? toLocal(p.due, me.tz) : null, status: p.status, error: p.error,
     results: targets.map(t => ({ platform: PLATFORMS[t.platform] || t.platform, account: t.name || "", status: t.status, url: t.url, error: t.error })),
   };

@@ -7,7 +7,7 @@ import { userById } from "./auth.js";
 const NEW = "2026-07-28", OLD = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const SCOPE = "posts";
 const INFO = { name: "autopost", title: "Autopost", version: "1.0.0" };
-const HELP = "Autopost publishes videos to the person's own YouTube, Facebook and TikTok accounts. YouTube and Facebook posts are public once they go out. A TikTok video arrives in the person's TikTok inbox as a draft, and they add the caption and post it there. So show the person the title, caption, accounts and time and get their yes before scheduling, changing or retrying a post. Times are on the clock in the person's own time zone, which list_accounts returns.";
+const HELP = "Autopost publishes videos to the person's own YouTube, Facebook and TikTok accounts. YouTube and Facebook posts are public once they go out. A TikTok video arrives in the person's TikTok inbox as a draft, and they add the caption and post it there. So show the person the title, caption, accounts and time and get their yes before scheduling, changing or retrying a post. Drafts are safe to save without asking, because they never go out by themselves. Times are on the clock in the person's own time zone, which list_accounts returns.";
 
 const S = (description, extra = {}) => ({ type: "string", description, ...extra });
 const fields = {
@@ -16,7 +16,8 @@ const fields = {
   title: S("Title, up to 100 characters"),
   caption: S("Description or caption, including any hashtags"),
   made_for_kids: { type: "boolean", description: "Whether the video is made for children. This is a legal declaration to YouTube, so ask the person if it isn't clear." },
-  time: S('"now", or a local time such as 2027-01-05 16:00'),
+  captions: { type: "object", description: "Different captions for single platforms. Any left out use the main caption.", properties: { youtube: S("YouTube description"), facebook: S("Facebook caption"), tiktok: S("TikTok caption, up to 2,200 characters") }, additionalProperties: false },
+  time: S('"now", "next" for the next free usual posting time, "draft" to save it without scheduling, or a local time such as 2027-01-05 16:00'),
   tags: { type: "array", items: { type: "string" }, description: "YouTube tags" },
   thumbnail_url: S("Direct https link to a JPG or PNG thumbnail under 2 MB"),
   account_ids: { type: "array", items: { type: "string" }, description: "Account ids from list_accounts. Leave out to use every connected account." },
@@ -24,21 +25,21 @@ const fields = {
 const id = { post_id: S("The post's id, from list_posts") };
 const tool = (name, title, description, properties, required, hints) => ({ name, title, description, inputSchema: { type: "object", properties, required, additionalProperties: false }, annotations: { title, ...hints } });
 const TOOLS = [
-  tool("list_accounts", "List accounts", "Lists the connected YouTube, Facebook and TikTok accounts, the time zone and the current local time.", {}, [], { readOnlyHint: true, openWorldHint: false }),
-  tool("list_posts", "List posts", "Lists posts: upcoming, needs_attention (failed, missed or unconfirmed) or posted.", { view: S("Which posts", { enum: ["upcoming", "needs_attention", "posted"] }), limit: { type: "integer", minimum: 1, maximum: 100 } }, ["view"], { readOnlyHint: true, openWorldHint: false }),
-  tool("schedule_post", "Schedule a post", "Schedules a public post, or posts within about five minutes when time is now.", fields, ["type", "video_url", "title", "caption", "made_for_kids", "time"], { readOnlyHint: false, destructiveHint: false, openWorldHint: true }),
+  tool("list_accounts", "List accounts", "Lists the connected YouTube, Facebook and TikTok accounts, the time zone, the current local time, the usual posting times and the person's rules for captions.", {}, [], { readOnlyHint: true, openWorldHint: false }),
+  tool("list_posts", "List posts", "Lists posts: upcoming, needs_attention (failed, missed or unconfirmed), posted or drafts.", { view: S("Which posts", { enum: ["upcoming", "needs_attention", "posted", "drafts"] }), limit: { type: "integer", minimum: 1, maximum: 100 } }, ["view"], { readOnlyHint: true, openWorldHint: false }),
+  tool("schedule_post", "Schedule a post", "Schedules a public post, posts within about five minutes when time is now, or saves a draft. A draft needs only the type, title, caption and time.", fields, ["type", "title", "caption", "time"], { readOnlyHint: false, destructiveHint: false, openWorldHint: true }),
   tool("update_post", "Change a post", "Changes a post that hasn't started. Send only what should change.", { ...id, ...fields }, ["post_id"], { readOnlyHint: false, destructiveHint: true, openWorldHint: true }),
   tool("cancel_post", "Cancel a post", "Cancels a post that hasn't started. It can't remove something already published.", id, ["post_id"], { readOnlyHint: false, destructiveHint: true, openWorldHint: false }),
   tool("retry_post", "Try a post again", "Tries a failed or missed post again. Accounts that already have it are skipped.", { ...id, confirmed_not_posted: { type: "boolean", description: "Set to true only after the person has looked at the account and told you an unconfirmed post is not there." } }, ["post_id"], { readOnlyHint: false, destructiveHint: false, openWorldHint: true }),
 ];
 const toPost = a => {
-  const m = { type: "kind", video_url: "media", title: "title", caption: "caption", made_for_kids: "kids", time: "when", tags: "tags", thumbnail_url: "thumb", account_ids: "accounts" }, o = {};
+  const m = { type: "kind", video_url: "media", title: "title", caption: "caption", captions: "texts", made_for_kids: "kids", time: "when", tags: "tags", thumbnail_url: "thumb", account_ids: "accounts" }, o = {};
   for (const [k, v] of Object.entries(m)) if (a[k] !== undefined) o[v] = a[k];
   return o;
 };
 async function run(env, me, name, a) {
-  if (name === "list_accounts") return { time_zone: me.tz, local_time: toLocal(Date.now(), me.tz), accounts: await listAccounts(env, me) };
-  if (name === "list_posts") return { posts: await listPosts(env, me, { upcoming: "next", needs_attention: "attention", posted: "posted" }[a.view], a.limit) };
+  if (name === "list_accounts") return { time_zone: me.tz, local_time: toLocal(Date.now(), me.tz), usual_times: JSON.parse(me.slots), caption_rules: me.rules, caption_ending: me.ending, accounts: await listAccounts(env, me) };
+  if (name === "list_posts") return { posts: await listPosts(env, me, { upcoming: "next", needs_attention: "attention", posted: "posted", drafts: "drafts" }[a.view], a.limit) };
   if (name === "schedule_post") return createPost(env, me, toPost(a));
   if (name === "update_post") return updatePost(env, me, a.post_id, toPost(a));
   if (name === "cancel_post") return cancelPost(env, me, a.post_id);
