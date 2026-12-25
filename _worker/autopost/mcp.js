@@ -7,11 +7,11 @@ import { userById } from "./auth.js";
 const NEW = "2026-07-28", OLD = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const SCOPE = "posts";
 const INFO = { name: "autopost", title: "Autopost", version: "1.0.0" };
-const HELP = "Autopost publishes videos to the person's own YouTube and Facebook accounts. Posts are public once they go out, so show the person the title, caption, accounts and time and get their yes before scheduling, changing or retrying a post. Times are on the clock in the person's own time zone, which list_accounts returns.";
+const HELP = "Autopost publishes videos to the person's own YouTube, Facebook and TikTok accounts. YouTube and Facebook posts are public once they go out. A TikTok video arrives in the person's TikTok inbox as a draft, and they add the caption and post it there. So show the person the title, caption, accounts and time and get their yes before scheduling, changing or retrying a post. Times are on the clock in the person's own time zone, which list_accounts returns.";
 
 const S = (description, extra = {}) => ({ type: "string", description, ...extra });
 const fields = {
-  type: S("short for a vertical YouTube Short and Facebook Reel; video for a normal video", { enum: ["short", "video"] }),
+  type: S("short for a vertical YouTube Short and Facebook Reel or TikTok; video for a normal video", { enum: ["short", "video"] }),
   video_url: S("Direct, public https link to the video file"),
   title: S("Title, up to 100 characters"),
   caption: S("Description or caption, including any hashtags"),
@@ -24,7 +24,7 @@ const fields = {
 const id = { post_id: S("The post's id, from list_posts") };
 const tool = (name, title, description, properties, required, hints) => ({ name, title, description, inputSchema: { type: "object", properties, required, additionalProperties: false }, annotations: { title, ...hints } });
 const TOOLS = [
-  tool("list_accounts", "List accounts", "Lists the connected YouTube and Facebook accounts, the time zone and the current local time.", {}, [], { readOnlyHint: true, openWorldHint: false }),
+  tool("list_accounts", "List accounts", "Lists the connected YouTube, Facebook and TikTok accounts, the time zone and the current local time.", {}, [], { readOnlyHint: true, openWorldHint: false }),
   tool("list_posts", "List posts", "Lists posts: upcoming, needs_attention (failed, missed or unconfirmed) or posted.", { view: S("Which posts", { enum: ["upcoming", "needs_attention", "posted"] }), limit: { type: "integer", minimum: 1, maximum: 100 } }, ["view"], { readOnlyHint: true, openWorldHint: false }),
   tool("schedule_post", "Schedule a post", "Schedules a public post, or posts within about five minutes when time is now.", fields, ["type", "video_url", "title", "caption", "made_for_kids", "time"], { readOnlyHint: false, destructiveHint: false, openWorldHint: true }),
   tool("update_post", "Change a post", "Changes a post that hasn't started. Send only what should change.", { ...id, ...fields }, ["post_id"], { readOnlyHint: false, destructiveHint: true, openWorldHint: true }),

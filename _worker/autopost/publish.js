@@ -1,7 +1,7 @@
 // The part that posts. Runs every five minutes from the Worker's timer.
-import { DAY, GRAPH, HOUR, MIN, hosts, unseal } from "./util.js";
+import { DAY, GRAPH, HOUR, MIN, hosts, seal, unseal } from "./util.js";
 import { mediaInfo, publicUrl, settle } from "./posts.js";
-import { readSetup } from "./connect.js";
+import { readSetup, tiktokKeys } from "./connect.js";
 
 const LATE = 6 * HOUR, LEASE = 16 * MIN, MAX_TRIES = 6;
 
@@ -42,7 +42,7 @@ async function sendNext(env) {
     if (!account) throw new Stop("This account was disconnected.");
     const secret = await unseal(env, account.secret);
     if (!secret) throw new Stop("", "reconnect");
-    const url = await (t.platform === "youtube" ? youtube : facebook)(env, job, secret);
+    const url = await ({ youtube, facebook, tiktok })[t.platform](env, job, secret);
     set = { status: "done", url, error: job.note || "" };
   } catch (e) {
     const how = e instanceof Stop ? e.how : "retry", msg = e instanceof Stop ? e.message : "The connection was interrupted.";
@@ -194,6 +194,62 @@ async function facebook(env, job, secret) {
   }
   if (s.publishing_phase?.status !== "complete" && s.video_status !== "ready") throw wait("Facebook is taking a long time with this Reel. Look on your Page to see if it's there.");
   return `${H.facebook}/reel/${ref.video}`;
+}
+
+// ---------- TikTok ----------
+// An app that TikTok hasn't reviewed can't post publicly, so the video goes to the person's TikTok inbox as a draft and they post it there.
+const TT_CHUNK = 32 * 1024 * 1024; // TikTok takes pieces of 5 to 64 MB, and the last one also carries the remainder
+const TT_ERRORS = {
+  spam_risk_too_many_pending_share: "TikTok allows 5 unfinished drafts in 24 hours. Post or delete some in TikTok, then try again.",
+  spam_risk_user_banned_from_posting: "TikTok isn't letting this account post at the moment.",
+  file_format_check_failed: "TikTok doesn't accept this file type. Use an MP4 video.",
+  duration_check_failed: "The video is too long or too short for this TikTok account.",
+  frame_rate_check_failed: "TikTok needs a video with 23 to 60 frames a second.",
+  picture_size_check_failed: "TikTok needs a video between 360 and 4096 pixels on each side.",
+};
+async function tiktokToken(env, account, secret) {
+  if (secret.until > Date.now() + HOUR) return secret.access;
+  const t = await tiktokKeys(await readSetup(env), { grant_type: "refresh_token", refresh_token: secret.refresh });
+  if (!t.secret) throw t.status >= 500 || t.status === 429 ? later("TikTok is busy.") : new Stop("", "reconnect");
+  await env.APDB.prepare("UPDATE accounts SET secret = ?2 WHERE id = ?1").bind(account.id, await seal(env, t.secret)).run();
+  return t.secret.access;
+}
+async function tiktok(env, job, secret) {
+  const { post, account, ref } = job, token = await tiktokToken(env, account, secret);
+  const call = async (path, data) => {
+    const r = await fetch(hosts.tiktok + "/v2/post/publish/" + path, { method: "POST", headers: { authorization: "Bearer " + token, "content-type": "application/json; charset=UTF-8" }, body: JSON.stringify(data) }), j = await body(r), code = j.error?.code;
+    if (r.ok && code === "ok") return j.data || {};
+    if (r.status === 401 || code === "access_token_invalid" || code === "scope_not_authorized") throw new Stop("", "reconnect");
+    if (r.status >= 500 || r.status === 429 || !code) throw later("TikTok is busy.");
+    throw new Stop(TT_ERRORS[code] || "TikTok said: " + String(j.error.message || code).slice(0, 200), "failed", { restart: true });
+  };
+  const arrived = async () => {
+    const s = await call("status/fetch/", { publish_id: ref.id });
+    if (s.status === "FAILED") {
+      if (s.fail_reason === "auth_removed") throw new Stop("", "reconnect");
+      throw new Stop(TT_ERRORS[s.fail_reason] || "TikTok couldn't process this video.", "failed", { restart: true });
+    }
+    return s.status === "SEND_TO_USER_INBOX" || s.status === "PUBLISH_COMPLETE";
+  };
+  const done = () => { job.note = "It's waiting in your TikTok inbox. Open the notification in TikTok, add the caption and post it."; return ""; };
+  if (ref.id && await arrived()) return done();
+  if (!ref.up) { // a half-sent draft never shows up in TikTok, so starting again can't make two
+    const src = await mediaInfo(env, post.media).catch(e => { throw later(e.message); });
+    const chunk = src.size <= 2 * TT_CHUNK ? src.size : TT_CHUNK, count = Math.floor(src.size / chunk);
+    const type = /\.mov($|\?)/i.test(post.media) ? "video/quicktime" : /\.webm($|\?)/i.test(post.media) ? "video/webm" : "video/mp4";
+    const start = await call("inbox/video/init/", { source_info: { source: "FILE_UPLOAD", video_size: src.size, chunk_size: chunk, total_chunk_count: count } });
+    ref.id = start.publish_id; await job.save();
+    for (let i = 0; i < count; i++) {
+      const from = i * chunk, to = i === count - 1 ? src.size : from + chunk, pipe = new FixedLengthStream(to - from);
+      const copy = (await src.open(from, to)).pipeTo(pipe.writable).catch(() => {});
+      const put = await fetch(start.upload_url, { method: "PUT", body: pipe.readable, headers: { "content-type": type, "content-range": `bytes ${from}-${to - 1}/${src.size}` } });
+      await put.body?.cancel(); if (!put.ok) throw later("The upload to TikTok was interrupted."); await copy;
+    }
+    ref.up = 1; await job.save();
+    throw new Stop("", "wait", { wait: MIN });
+  }
+  ref.polls = (ref.polls || 0) + 1;
+  throw ref.polls > 24 ? new Stop("TikTok is taking a long time with this video. Look in your TikTok inbox to see if it's there.", "unsure") : new Stop("", "wait", { wait: 5 * MIN });
 }
 
 // Removes what is no longer needed: used links, old sign-ins, and uploaded files two days after they were posted.

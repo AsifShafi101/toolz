@@ -5,6 +5,7 @@ export const mcpUrl = env => origin(env) + "/autopost/mcp";
 export const hosts = {
   google: "https://www.googleapis.com", token: "https://oauth2.googleapis.com", consent: "https://accounts.google.com",
   graph: "https://graph.facebook.com", rupload: "https://rupload.facebook.com", facebook: "https://www.facebook.com",
+  tiktok: "https://open.tiktokapis.com", tiktokConsent: "https://www.tiktok.com",
 };
 export const GRAPH = "v26.0";
 

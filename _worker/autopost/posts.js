@@ -1,7 +1,7 @@
 // Posts: saving, changing and listing them. Used by both the website and AI assistants.
 import { DAY, MIN, Oops, origin, signLink, toLocal, toUtc } from "./util.js";
 
-export const PLATFORMS = { youtube: "YouTube", facebook: "Facebook" }; // add a platform here, in publish.js and in connect.js
+export const PLATFORMS = { youtube: "YouTube", facebook: "Facebook", tiktok: "TikTok" }; // add a platform here, in publish.js and in connect.js
 const text = (v, max, what) => { const s = String(v ?? "").trim(); if (s.length > max) throw new Oops(`${what} is too long (${s.length} of ${max} characters).`); return s; };
 
 // Videos are either a public https link or a file uploaded to our own storage ("r2:<space>/<id>").
@@ -9,16 +9,17 @@ export async function mediaInfo(env, media) {
   if (media.startsWith("r2:")) {
     const o = await env.APMEDIA.head(media.slice(3));
     if (!o) throw new Oops("The uploaded video is no longer in storage. Please upload it again.");
-    return { size: o.size, open: async from => (await env.APMEDIA.get(media.slice(3), from ? { range: { offset: from } } : undefined)).body };
+    return { size: o.size, open: async (from, to) => (await env.APMEDIA.get(media.slice(3), { range: { offset: from, length: (to ?? o.size) - from } })).body };
   }
   const head = { "accept-encoding": "identity" };
   const r = await fetch(media, { method: "HEAD", headers: head, signal: AbortSignal.timeout(20e3) }).catch(() => null);
   const size = r && r.ok ? Number(r.headers.get("content-length")) : 0;
   if (!size) throw new Oops("The video link couldn't be opened. It must be a direct, public link to the video file.");
   if (/^(text|image)\//.test(r.headers.get("content-type") || "")) throw new Oops("That link opens a web page or picture, not a video file.");
-  return { size, open: async from => {
-    const g = await fetch(media, { headers: from ? { ...head, range: `bytes=${from}-` } : head });
-    if (g.status !== (from ? 206 : 200)) { await g.body?.cancel(); throw new Error("video source answered " + g.status); }
+  return { size, open: async (from, to = size) => { // the bytes from "from" up to, not including, "to"
+    const some = from > 0 || to < size;
+    const g = await fetch(media, { headers: some ? { ...head, range: `bytes=${from}-${to - 1}` } : head });
+    if (g.status !== (some ? 206 : 200)) { await g.body?.cancel(); throw new Error("video source answered " + g.status); }
     return g.body;
   } };
 }
@@ -79,7 +80,7 @@ export async function listAccounts(env, me) {
 
 export async function createPost(env, me, b) {
   const p = await clean(env, me, b, null), due = dueFrom(b.when, me.tz), now = Date.now();
-  if (!(await env.APDB.prepare("SELECT 1 FROM accounts WHERE space = ?1 AND status != 'choose' LIMIT 1").bind(me.space).first())) throw new Oops("Connect YouTube or Facebook first, under Accounts.");
+  if (!(await env.APDB.prepare("SELECT 1 FROM accounts WHERE space = ?1 AND status != 'choose' LIMIT 1").bind(me.space).first())) throw new Oops("Connect an account first, under Accounts.");
   // The same video asked for twice in ten minutes is a repeated request, not a second post.
   const twin = await env.APDB.prepare("SELECT id FROM posts WHERE space = ?1 AND media = ?2 AND title = ?3 AND status IN ('scheduled', 'working') AND created > ?4").bind(me.space, p.media, p.title, now - 10 * MIN).first();
   if (twin) return getPost(env, me, twin.id);
@@ -94,7 +95,7 @@ async function row(env, me, id) {
   if (!p) throw new Oops("That post doesn't exist.", 404);
   return p;
 }
-const NOT_STARTED = "('waiting', 'scheduled', 'missed', 'cancelled')";
+const NOT_STARTED = "('scheduled', 'missed', 'cancelled')";
 export async function updatePost(env, me, id, b) {
   const old = await row(env, me, id), p = await clean(env, me, b, old);
   const move = b.when !== undefined, due = move ? dueFrom(b.when, me.tz) : old.due;
@@ -164,23 +165,4 @@ function show(p, targets, me) {
     accounts: p.accounts ? JSON.parse(p.accounts) : null, when: p.due ? toLocal(p.due, me.tz) : null, status: p.status, error: p.error,
     results: targets.map(t => ({ platform: PLATFORMS[t.platform] || t.platform, account: t.name || "", status: t.status, url: t.url, error: t.error })),
   };
-}
-
-// The prepared series: posts that wait for one start date, then go out day by day.
-export async function planInfo(env, me) {
-  const r = await env.APDB.prepare("SELECT COUNT(*) AS n, MAX(plan_day) AS days FROM posts WHERE space = ?1 AND status = 'waiting'").bind(me.space).first();
-  if (!r.n) return null;
-  const f = await env.APDB.prepare("SELECT title FROM posts WHERE space = ?1 AND status = 'waiting' ORDER BY plan_day, plan_time LIMIT 1").bind(me.space).first();
-  return { posts: r.n, days: r.days, first: f.title };
-}
-export async function startPlan(env, me, start) {
-  if (!/^\d{4}-\d\d-\d\d$/.test(start || "")) throw new Oops("Choose a start date.");
-  if (start <= toLocal(Date.now(), me.tz).slice(0, 10)) throw new Oops("Choose tomorrow or later.");
-  if (!(await env.APDB.prepare("SELECT 1 FROM accounts WHERE space = ?1 AND status = 'ok' LIMIT 1").bind(me.space).first())) throw new Oops("Connect YouTube or Facebook first, under Accounts.");
-  const slots = (await env.APDB.prepare("SELECT DISTINCT plan_day AS d, plan_time AS t FROM posts WHERE space = ?1 AND status = 'waiting'").bind(me.space).all()).results;
-  if (!slots.length) throw new Oops("There's no series waiting to start.");
-  const now = Date.now(), base = Date.parse(start + "T00:00:00Z");
-  await env.APDB.batch(slots.map(s => env.APDB.prepare("UPDATE posts SET status = 'scheduled', due = ?4, updated = ?5 WHERE space = ?1 AND status = 'waiting' AND plan_day = ?2 AND plan_time = ?3")
-    .bind(me.space, s.d, s.t, toUtc(new Date(base + (s.d - 1) * DAY).toISOString().slice(0, 10) + " " + s.t, me.tz), now)));
-  return { ok: true };
 }

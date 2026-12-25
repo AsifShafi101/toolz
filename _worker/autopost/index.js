@@ -1,13 +1,15 @@
-// Autopost: posts videos to YouTube and Facebook on a schedule. Pages are in /autopost/, the database is APDB, uploads are in APMEDIA.
+// Autopost: posts videos to YouTube, Facebook and TikTok on a schedule. Pages are in /autopost/, the database is APDB, uploads are in APMEDIA.
 import { DAY, HOUR, Oops, json, mcpUrl, origin, putOnce, same, signLink, toLocal } from "./util.js";
 import { authRoutes, currentUser } from "./auth.js";
-import { cancelPost, createPost, listAccounts, listPosts, markPosted, planInfo, retryPost, startPlan, updatePost } from "./posts.js";
+import { cancelPost, createPost, listAccounts, listPosts, markPosted, retryPost, updatePost } from "./posts.js";
 import { callbacks, chooseAccount, finishConnect, readSetup, removeAccount, saveSetup, startConnect } from "./connect.js";
 import { answerAsk, askInfo, assistants, mcp, metadata, oauth, removeAssistant } from "./mcp.js";
 export { tick } from "./publish.js";
 
 const PREFIX = "/api/autopost/";
 const PART = 20 * 1024 * 1024, BIGGEST = 1024 * 1024 * 1024;
+// Letting other people in is switched off until the AUTOPOST_INVITES variable is "on".
+const invites = env => env.AUTOPOST_INVITES === "on";
 export const isAutopost = p => p.startsWith(PREFIX) || p === "/autopost/mcp" || p.startsWith("/.well-known/oauth-");
 
 export async function autopost(request, env, url) {
@@ -41,29 +43,28 @@ async function route(path, request, env, url) {
   let m;
 
   if (path === "home" && get) {
-    const [next, attention, posted, plan, accounts] = await Promise.all([listPosts(env, me, "next", 14), listPosts(env, me, "attention", 20), listPosts(env, me, "posted", 6), planInfo(env, me), listAccounts(env, me)]);
-    return json(200, { next, attention, posted, plan, accounts });
+    const [next, attention, posted, accounts] = await Promise.all([listPosts(env, me, "next", 14), listPosts(env, me, "attention", 20), listPosts(env, me, "posted", 6), listAccounts(env, me)]);
+    return json(200, { next, attention, posted, accounts });
   }
   if (path === "posts" && !get) return json(200, await createPost(env, me, b));
   if (!get && (m = /^posts\/([\w-]+)(?:\/(\w+))?$/.exec(path))) {
     const act = { undefined: () => updatePost(env, me, m[1], b), cancel: () => cancelPost(env, me, m[1]), retry: () => retryPost(env, me, m[1], b.notPosted), posted: () => markPosted(env, me, m[1]) }[m[2]];
     if (act) return json(200, await act());
   }
-  if (path === "plan" && !get) return json(200, await startPlan(env, me, b.start));
 
   if (path === "accounts" && get) {
     const app = await readSetup(env);
-    return json(200, { accounts: await listAccounts(env, me), assistants: await assistants(env, me), mcp: mcpUrl(env), owner: me.role === "owner", ready: { google: !!(app.googleId && app.googleSecret), facebook: !!(app.metaId && app.metaSecret) }, callbacks: callbacks(env), privacy: origin(env) + "/autopost/privacy/" });
+    return json(200, { accounts: await listAccounts(env, me), assistants: await assistants(env, me), mcp: mcpUrl(env), owner: me.role === "owner", ready: { google: !!(app.googleId && app.googleSecret), facebook: !!(app.metaId && app.metaSecret), tiktok: !!(app.tiktokKey && app.tiktokSecret) }, invites: invites(env), callbacks: callbacks(env), privacy: origin(env) + "/autopost/privacy/" });
   }
   if (!get && (m = /^accounts\/([\w-]+)\/(choose|remove)$/.exec(path))) { await (m[2] === "choose" ? chooseAccount : removeAccount)(env, me, m[1]); return json(200, { ok: true }); }
   if (path === "setup" && !get) { owner(); await saveSetup(env, b); return json(200, { ok: true }); }
-  if (get && (m = /^connect\/(google|facebook)$/.exec(path))) return json(200, { go: await startConnect(env, me, m[1]) });
-  if (get && (m = /^callback\/(google|facebook)$/.exec(path))) {
+  if (get && (m = /^connect\/(google|facebook|tiktok)$/.exec(path))) return json(200, { go: await startConnect(env, me, m[1]) });
+  if (get && (m = /^callback\/(google|facebook|tiktok)$/.exec(path))) {
     await finishConnect(env, me, m[1], url.searchParams);
     return new Response(null, { status: 302, headers: { location: origin(env) + "/autopost/?connected=1#accounts" } });
   }
   if (path === "invite" && !get) {
-    if (b.who === "someone") owner();
+    if (b.who === "someone") { owner(); if (!invites(env)) throw new Oops("Autopost isn't open to other people yet.", 403); }
     const t = await putOnce(env, "invite", b.who === "someone" ? {} : { user: me.id }, b.who === "someone" ? 7 * DAY : HOUR);
     return json(200, { link: `${origin(env)}/autopost/?invite=${t}` });
   }

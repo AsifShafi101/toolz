@@ -1,6 +1,5 @@
 // Sign-in with passkeys (Face ID, fingerprint or device PIN). There are no passwords.
 import { DAY, MIN, Oops, b64u, unb64u, hash, json, limit, masterKey, origin, peekOnce, putOnce, rand, same, sha256, takeOnce } from "./util.js";
-import { series } from "./series.js";
 
 const COOKIE = "__Host-autopost";
 const SESSION = 30 * DAY;
@@ -86,7 +85,6 @@ export async function authRoutes(path, request, env, b) {
       s.push(env.APDB.prepare("INSERT OR IGNORE INTO spaces (id, name, created) VALUES (?1, ?2, ?3)").bind(space, reg.name, now));
       s.push(env.APDB.prepare("INSERT INTO users (id, space, name, role, created) VALUES (?1, ?2, ?3, ?4, ?5)").bind(reg.userId, space, reg.name, reg.owner ? "owner" : "member", now));
     }
-    if (reg.owner) s.push(...series(env));
     s.push(env.APDB.prepare("INSERT INTO passkeys (id, user, alg, spki, created) VALUES (?1, ?2, ?3, ?4, ?5)").bind(String(b.id), reg.userId, +b.alg, b.publicKey, now));
     await env.APDB.batch(s);
     return signedIn(env, reg.userId);

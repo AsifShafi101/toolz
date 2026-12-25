@@ -70,7 +70,7 @@ function signInView() {
     el("p", { className: "soft" }, "Sign in with Face ID, your fingerprint or your device PIN."),
     btn("Sign in", signIn, "main wide"),
     el("details", { style: "margin-top:20px" }, el("summary", {}, "First time, or a new device?"),
-      el("p", { className: "soft" }, "The owner can set up a device with the etoolbox admin key. Everyone else needs an invite link."),
+      el("p", { className: "soft" }, "The owner can set up a device with the etoolbox admin key. For another device, use a link from Accounts."),
       field("Your name", name), field("Admin key", code, "The ADMIN_TOKEN saved in Cloudflare. It isn't stored on this device."),
       btn("Set up this device", () => register({ code: code.value, name: name.value }))),
     el("p", { style: "margin-top:20px" }, el("a", { href: "/autopost/privacy/" }, "Privacy and terms")),
@@ -78,12 +78,15 @@ function signInView() {
 }
 
 // ---------- Home ----------
+const NAMES = { tiktok: "TikTok", youtube: "YouTube", facebook: "Facebook" };
 const WORDS = { queued: "Waiting", sending: "Sending", done: "Posted", failed: "Not posted", unsure: "Please check" };
 function postItem(p, kind) {
-  const lines = p.results.map(r => el("div", {}, `${r.platform}${r.account ? " (" + r.account + ")" : ""}: `, r.url ? el("a", { href: r.url, target: "_blank", rel: "noopener" }, WORDS[r.status]) : WORDS[r.status], r.error ? el("small", { className: r.status === "done" ? "" : "bad", style: "display:block" }, r.error) : null));
+  const word = r => r.platform === "TikTok" && r.status === "done" ? "In your TikTok inbox" : WORDS[r.status];
+  const lines = p.results.map(r => el("div", {}, `${r.platform}${r.account ? " (" + r.account + ")" : ""}: `, r.url ? el("a", { href: r.url, target: "_blank", rel: "noopener" }, word(r)) : word(r), r.error ? el("small", { className: r.status === "done" ? "" : "bad", style: "display:block" }, r.error) : null));
   const act = (path, body, msg) => async () => { await api(`posts/${p.id}/${path}`, body || {}); note(msg); await draw(); };
   const unsure = p.results.some(r => r.status === "unsure"), acts = [];
   if (kind === "next" && p.status === "scheduled") acts.push(el("a", { className: "button", href: "#edit-" + p.id }, "Change"), btn("Cancel post", async () => { if (confirm(`Cancel "${p.title}"?`)) await act("cancel", {}, "Cancelled.")(); }, "danger"));
+  if (kind === "posted" && p.caption && p.results.some(r => r.platform === "TikTok")) acts.push(btn("Copy caption", async () => { await navigator.clipboard.writeText(p.caption); note("Caption copied. Paste it in TikTok."); }));
   if (kind === "attention") {
     if (unsure) acts.push(btn("It's there", act("posted", {}, "Marked as posted.")), btn("It's not there, post again", act("retry", { notPosted: true }, "Trying again within 5 minutes.")));
     else acts.push(btn(p.status === "missed" ? "Post now" : "Try again", act("retry", {}, "Trying again within 5 minutes.")));
@@ -94,17 +97,9 @@ function postItem(p, kind) {
 async function homeView() {
   const h = await api("home"), out = [];
   const on = h.accounts.filter(a => a.status !== "choose");
-  if (!on.length) out.push(el("h1", {}, `Hello ${me.name}`), el("div", { className: "box" }, el("p", {}, "Connect YouTube or Facebook to start posting."), el("a", { className: "button", href: "#accounts" }, "Connect accounts")));
+  if (!on.length) out.push(el("h1", {}, `Hello ${me.name}`), el("div", { className: "box" }, el("p", {}, "Connect an account to start posting."), el("a", { className: "button", href: "#accounts" }, "Connect accounts")));
   if (on.some(a => a.status === "reconnect")) out.push(el("div", { className: "box warn" }, el("p", {}, "An account needs connecting again before it can post."), el("a", { className: "button", href: "#accounts" }, "Open Accounts")));
   if (h.attention.length) out.push(el("h2", {}, "Needs you"), el("ul", { className: "list" }, h.attention.map(p => postItem(p, "attention"))));
-  if (h.plan) {
-    const next = new Date(Date.parse(today) + 864e5).toISOString().slice(0, 10), d = el("input", { type: "date", min: next, value: next });
-    out.push(el("h2", {}, "Your series is ready"), el("div", { className: "box" }, el("p", {}, `${h.plan.posts} posts over ${h.plan.days} days, starting with "${h.plan.first}".`), field("Start on", d),
-      btn("Start the series", async () => {
-        if (!confirm(`Start on ${day(d.value + " 00:00").replace(/, 00:00$/, "")}? The posts will go out publicly on ${on.map(a => a.name).join(" and ") || "your accounts"}.`)) return;
-        await api("plan", { start: d.value }); note("Your series is scheduled."); await draw();
-      }, "main")));
-  }
   out.push(el("h2", {}, "Next"), h.next.length ? el("ul", { className: "list" }, h.next.map(p => postItem(p, "next"))) : el("p", { className: "soft" }, "Nothing is scheduled."));
   if (h.posted.length) out.push(el("h2", {}, "Posted"), el("ul", { className: "list" }, h.posted.map(p => postItem(p, "posted"))));
   return out;
@@ -128,11 +123,11 @@ async function send(file, onProgress) {
 async function postView(id) {
   const h = await api("home"), old = id ? h.next.find(p => p.id === id) : null, on = h.accounts.filter(a => a.status !== "choose");
   if (id && !old) return [el("h1", {}, "This post can't be changed"), el("p", {}, "It has already started or was cancelled.")];
-  if (!on.length) return [el("h1", {}, "New post"), el("p", {}, "Connect YouTube or Facebook first."), el("a", { className: "button", href: "#accounts" }, "Connect accounts")];
+  if (!on.length) return [el("h1", {}, "New post"), el("p", {}, "Connect an account first."), el("a", { className: "button", href: "#accounts" }, "Connect accounts")];
   const radio = (name, value, label, checked) => el("label", { className: "pick" }, el("input", { type: "radio", name, value, checked }), label);
   const file = el("input", { type: "file", accept: "video/mp4,video/quicktime,video/webm" }), url = el("input", { type: "url", inputMode: "url", placeholder: "https://" }), bar = el("progress", { max: 1, value: 0, hidden: true });
   const title = el("input", { maxLength: 100, required: true, value: old?.title || "" }), caption = el("textarea", { maxLength: 5000, value: old?.caption || "" }), tags = el("input", { value: (old?.tags || []).join(", ") }), thumb = el("input", { type: "file", accept: "image/jpeg,image/png" });
-  const when = el("input", { type: "datetime-local", value: old?.when?.replace(" ", "T") || "", min: today + "T00:00" }), ticks = on.map(a => el("label", { className: "pick" }, el("input", { type: "checkbox", value: a.id, checked: !old?.accounts || old.accounts.includes(a.id) }), `${a.platform === "youtube" ? "YouTube" : "Facebook"}: ${a.name}`));
+  const when = el("input", { type: "datetime-local", value: old?.when?.replace(" ", "T") || "", min: today + "T00:00" }), ticks = on.map(a => el("label", { className: "pick" }, el("input", { type: "checkbox", value: a.id, checked: !old?.accounts || old.accounts.includes(a.id) }), `${NAMES[a.platform]}: ${a.name}${a.platform === "tiktok" ? " (as a draft)" : ""}`));
   const form = el("form", { noValidate: true },
     old ? null : field("Video", file, "MP4 or MOV, up to 1 GB."), old ? null : bar,
     old ? null : el("details", {}, el("summary", {}, "Use a link instead"), field("Direct link to the video", url)),
@@ -169,9 +164,21 @@ async function postView(id) {
 
 // ---------- Accounts ----------
 const link = (href, text) => el("a", { href, target: "_blank", rel: "noopener" }, text);
+const SETUP = {
+  tiktok: ["TikTok", "TikTok", "Client key", "Client secret", "tiktokKey", "tiktokSecret"],
+  google: ["YouTube", "Google", "Client ID", "Client secret", "googleId", "googleSecret"],
+  facebook: ["Facebook", "Meta", "App ID", "App secret", "metaId", "metaSecret"],
+};
 function setupBox(which, a) {
-  const g = which === "google", id = el("input", { autocomplete: "off", spellcheck: false }), secret = el("input", { type: "password", autocomplete: "off" });
-  const steps = g ? [
+  const [site, company, idName, secretName, idKey, secretKey] = SETUP[which], id = el("input", { autocomplete: "off", spellcheck: false }), secret = el("input", { type: "password", autocomplete: "off" });
+  const steps = which === "tiktok" ? [
+    el("li", {}, "Sign in to ", link("https://developers.tiktok.com/apps/", "TikTok for Developers"), " and choose Connect an app. Your own name is fine as the owner."),
+    el("li", {}, "Switch the app to Sandbox and create a sandbox. This needs no review."),
+    el("li", {}, "Add the products Login Kit and Content Posting API, with the permissions user.info.basic and video.upload. Leave Direct Post off."),
+    el("li", {}, "In Login Kit, under Web, add this redirect address, then apply the changes:", copyRow(a.callbacks.tiktok)),
+    el("li", {}, "In Sandbox settings, under Target users, add the TikTok account you want to post to."),
+    el("li", {}, "Paste the sandbox's client key and secret below."),
+  ] : which === "google" ? [
     el("li", {}, "Open the ", link("https://console.cloud.google.com/auth/clients", "Google Cloud console"), " with the Google account that owns your YouTube channel. Set the app up in Personal mode."),
     el("li", {}, "Turn on the ", link("https://console.cloud.google.com/apis/library/youtube.googleapis.com", "YouTube Data API v3"), " for that project."),
     el("li", {}, "Create a client of type Web application, and add this redirect address:", copyRow(a.callbacks.google)),
@@ -184,8 +191,8 @@ function setupBox(which, a) {
     el("li", {}, "Publish the app so it is Live. Otherwise only you will see the posts."),
     el("li", {}, "Paste the app ID and secret below."),
   ];
-  return el("details", { open: !a.ready[which] }, el("summary", {}, a.ready[which] ? `Change the ${g ? "Google" : "Meta"} app details` : `One-time setup for ${g ? "YouTube" : "Facebook"}`), el("ol", {}, steps), field(g ? "Client ID" : "App ID", id), field(g ? "Client secret" : "App secret", secret, "Stored encrypted and never shown again."),
-    btn("Save", async () => { await api("setup", g ? { googleId: id.value, googleSecret: secret.value } : { metaId: id.value, metaSecret: secret.value }); note("Saved. Now connect the account."); await draw(); }));
+  return el("details", {}, el("summary", {}, a.ready[which] ? `Change the ${company} app details` : `One-time setup for ${site}`), el("ol", {}, steps), field(idName, id), field(secretName, secret, "Stored encrypted and never shown again."),
+    btn("Save", async () => { await api("setup", { [idKey]: id.value, [secretKey]: secret.value }); note("Saved. Now connect the account."); await draw(); }));
 }
 async function accountsView() {
   const a = await api("accounts");
@@ -200,12 +207,12 @@ async function accountsView() {
   const linkBox = el("div");
   const invite = (label, who, text) => btn(label, async () => { linkBox.replaceChildren(el("p", { style: "margin-top:12px" }, text), copyRow((await api("invite", { who })).link)); });
   return [
-    el("h1", {}, "Accounts"), ...platform("google", "youtube", "YouTube"), ...platform("facebook", "facebook", "Facebook"),
+    el("h1", {}, "Accounts"), ...platform("tiktok", "tiktok", "TikTok"), ...platform("google", "youtube", "YouTube"), ...platform("facebook", "facebook", "Facebook"),
     el("h2", {}, "Claude and other AI assistants"), el("p", {}, "Add this address as a custom connector in your assistant, then approve it here. It can then see, schedule, change and cancel your posts."), copyRow(a.mcp),
     a.assistants.length ? el("ul", { className: "list", style: "margin-top:12px" }, a.assistants.map(x => el("li", { className: "row" }, el("h3", {}, x.name), btn("Remove", async () => { await api("assistant/remove", { id: x.id }); note("Removed."); await draw(); }, "danger")))) : null,
-    el("h2", {}, "People and devices"), el("div", { className: "acts" }, invite("Add another device", "me", "Open this link on your other device within an hour. It works once and signs in as you, so don't share it."), a.owner ? invite("Invite someone", "someone", "Send this link to one person. It works once, for 7 days, and gives them their own separate space.") : null), linkBox,
+    el("h2", {}, "People and devices"), el("div", { className: "acts" }, invite("Add another device", "me", "Open this link on your other device within an hour. It works once and signs in as you, so don't share it."), a.owner && a.invites ? invite("Invite someone", "someone", "Send this link to one person. It works once, for 7 days, and gives them their own separate space.") : null), linkBox,
     el("h2", {}, "Your data"), el("p", {}, el("a", { href: "/autopost/privacy/" }, "Privacy and terms")),
-    btn("Delete my space", async () => { if (prompt("This deletes your schedule, connections and sign-in. Videos already posted stay on YouTube and Facebook. Type delete to go ahead.") !== "delete") return; await api("leave", { confirm: "delete" }); me = null; await draw(); note("Your space has been deleted."); }, "danger"),
+    btn("Delete my space", async () => { if (prompt("This deletes your schedule, connections and sign-in. Videos already posted stay where they are. Type delete to go ahead.") !== "delete") return; await api("leave", { confirm: "delete" }); me = null; await draw(); note("Your space has been deleted."); }, "danger"),
   ];
 }
 async function assistantView() {
