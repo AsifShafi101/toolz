@@ -77,21 +77,22 @@ Each change has:
 - n: the post's number, or 0 for a new draft.
 - when: the new time as YYYY-MM-DD HH:MM, only when it should move. Times must be in the future. Never give two posts the same time. A draft without a video can't be scheduled.
 - title and caption: the full new words, only when they should change or for a new draft.
-Use an empty string for anything that stays the same. Change only what was asked. If the request isn't clear or can't be done here, return no changes and say why.
+Use an empty string for anything that stays the same. Change only what was asked. If they mean a post that isn't in the list, say you can't find it and don't make a new one. If the request isn't clear or can't be done here, return no changes and say why.
 If they ask for ideas, give each one as a "draft" change with a title and caption.
 reply: one or two short, plain sentences to the person. Don't say that changes are done, because they aren't yet.
 Answer with JSON only, in exactly this shape, with an empty list when nothing changes:
 {"reply": "", "changes": [{"do": "change", "n": 1, "when": "", "title": "", "caption": ""}]}${rules(me)}`;
   const a = await think(env, me, system, want, { temperature: 0.2, max: 3000 }); // forcing a schema here made the model run on when there was nothing to change
+  const ended = t => me.ending && !t.includes(me.ending) ? (t.slice(0, 4600) + "\n\n" + me.ending).trim() : t;
   const changes = [], left = []; const seen = new Set();
   for (const c of (Array.isArray(a.changes) ? a.changes : []).slice(0, 40)) {
-    if (c.do === "draft") { const title = line(c.title, 100), caption = line(c.caption, 4000); if (title) changes.push({ do: "draft", title, set: { when: "draft", kind: "short", title, caption: me.ending && !caption.includes(me.ending) ? (caption + "\n\n" + me.ending).trim() : caption } }); continue; }
+    if (c.do === "draft") { const title = line(c.title, 100), caption = line(c.caption, 4000); if (title) changes.push({ do: "draft", title, set: { when: "draft", kind: "short", title, caption: ended(caption) } }); continue; }
     const p = posts[c.n - 1]; if (!p || seen.has(p.id) || p.status === "working" || p.status === "problem") continue;
     seen.add(p.id);
     if (c.do === "cancel") { changes.push({ do: "cancel", id: p.id, title: p.title || "Untitled draft", when: p.when }); continue; }
     const set = {}, title = line(c.title, 100), caption = line(c.caption, 5000);
     if (title && title !== p.title) set.title = title;
-    if (caption && caption !== p.caption.slice(0, SEEN)) { set.caption = caption; if (Object.keys(p.texts).length) set.texts = {}; }
+    if (caption && caption !== p.caption.slice(0, SEEN)) { set.caption = ended(caption); if (Object.keys(p.texts).length) set.texts = {}; }
     if (c.when && c.when !== p.when) {
       let t = 0; try { t = toUtc(c.when, me.tz); } catch { /* not a real time */ }
       if (t > now && t < now + 366 * DAY && !(p.status === "draft" && (!p.media || p.kids === null))) set.when = toLocal(t, me.tz); else left.push(p.title || "Untitled draft");
@@ -99,18 +100,4 @@ Answer with JSON only, in exactly this shape, with an empty list when nothing ch
     if (Object.keys(set).length) changes.push({ do: "change", id: p.id, title: p.title || "Untitled draft", when: p.when, set });
   }
   return { reply: line(a.reply, 600), changes, left };
-}
-
-// TEMPORARY: one check of the real model after going live, on made-up posts in a space nobody uses. Removed in the next update.
-export async function tryOnce(env) {
-  const db = env.APDB, now = Date.now(), space = "check", me = { id: "check", space, tz: "Europe/London", slots: '["16:00"]', rules: "For children aged 4 to 10. No romance and nothing scary.", ending: "animy.co.uk #animy" };
-  if (!(await db.prepare("INSERT OR IGNORE INTO setup (key, value) VALUES ('ai_check3', 'started')").run()).meta.changes) return;
-  const out = {}, go = async (k, f) => { const t = Date.now(); try { out[k] = await f(); } catch (e) { out[k] = "ERROR " + e.message; } out[k + "_ms"] = Date.now() - t; };
-  const add = (i, title) => db.prepare("INSERT INTO posts (id, space, kind, title, caption, media, kids, due, status, created, updated) VALUES (?1, ?2, 'short', ?3, 'Watch the full story on our channel.', 'https://example.com/v.mp4', 1, ?4, 'scheduled', 0, 0)").bind("check" + i, space, title, now + i * DAY);
-  await db.batch([add(3, "Milo finds a map"), add(4, "The rainy picnic"), add(5, "Goodnight, little owl")]);
-  for (const [i, q] of ["Give me three ideas for videos about kindness", "When does the owl video go out?", "Post my draft about dragons tomorrow", "What's coming up this week?", "Move the picnic one to the day after the owl one, at 5pm, and cancel Milo", "Push everything back by two days, same times", "Hello", "Write better captions for all of them"].entries()) await go("q" + i, () => ask(env, me, q));
-  await go("note", () => write(env, me, { about: "Bella paints a rainbow with her grandad", kids: true, frames: [] }));
-  await db.prepare("DELETE FROM posts WHERE space = ?1").bind(space).run();
-  out.use = await db.prepare("SELECT n, neurons FROM ai_use WHERE space = ?1").bind(space).first();
-  await db.prepare("UPDATE setup SET value = ?1 WHERE key = 'ai_check3'").bind(JSON.stringify(out)).run();
 }
