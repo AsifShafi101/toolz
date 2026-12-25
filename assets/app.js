@@ -139,7 +139,7 @@
     return lines;
   }
 
-  var MONO = new Image(); MONO.src = "/assets/logo-face.svg";
+  var MONO = new Image(); MONO.src = "/assets/logo-128.png";
   // "Powered by [logo] etoolbox.co.uk" – same footer as invoices and quotes
   function drawPowered(ctx, cx, y, size, font) {
     var a = window.T ? T("Powered by") : "Powered by", b = "etoolbox.co.uk", g = size * 0.45, logo = size * 1.5;

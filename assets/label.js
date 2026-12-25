@@ -6,6 +6,7 @@
   var SIZES = { "4x6": { w: 4 * DPI, h: 6 * DPI, pw: 288, ph: 432, name: "4x6" }, "a6": { w: Math.round(105 * MM), h: Math.round(148 * MM), pw: 297.64, ph: 419.53, name: "A6" },
     "100x150": { w: Math.round(100 * MM), h: Math.round(150 * MM), pw: 283.46, ph: 425.2, name: "100x150mm" } };
   var F = "Arial, Helvetica, sans-serif";
+  var LBLOGO = new Image(); LBLOGO.src = "/assets/logo-128.png";
   var PC = /\b(GIR ?0AA|[A-PR-UWYZ](?:\d[A-HJKPSTUW\d]?|[A-HK-Y]\d[ABEHMNPRV-Y\d]?) ?\d[ABD-HJLNP-UW-Z]{2})\b/i;
   var PHONE = /(?:\+?44\s?|0)(?:\d[\s-]?){9,10}\d?/;
 
@@ -136,7 +137,8 @@
       x.textAlign = "center"; x.font = "400 " + 34 * u + "px " + F; x.fillText(bc.text, W / 2, fy2 + 156 * u); x.textAlign = "left"; fy2 += 210 * u;
     }
     if (info.length) { x.font = "700 " + 34 * u + "px " + F; x.fillText(info.join("   ·   "), m, fy2 + 10 * u); fy2 += 66 * u; }
-    if (!d.pro) { x.textAlign = "center"; x.font = "400 " + 24 * u + "px " + F; x.fillStyle = "#444"; x.fillText("Label made free at etoolbox.co.uk", W / 2, fy2 + 6 * u); x.textAlign = "left"; x.fillStyle = "#000"; }
+    if (!d.pro) { x.font = "600 " + 26 * u + "px " + F; var lt = "Label made free at etoolbox.co.uk", lw = x.measureText(lt).width, lg = 34 * u, has = LBLOGO.complete && LBLOGO.naturalWidth > 0, lx = W / 2 - (lw + (has ? lg + 10 * u : 0)) / 2;
+      if (has) x.drawImage(LBLOGO, lx, fy2 + 6 * u - lg * 0.62, lg, lg); x.textAlign = "left"; x.fillStyle = "#111"; x.fillText(lt, lx + (has ? lg + 10 * u : 0), fy2 + 6 * u); x.fillStyle = "#000"; }
     return { size: S, overflow: y > bottom + 2 * u };
   }
 

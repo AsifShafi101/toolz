@@ -24,6 +24,20 @@
     ["Fredoka", "fredoka-600.woff2", "600", "normal"],
     ["Amiri", "amiri-ar-400.woff2", "400", "normal"], ["Amiri", "amiri-ar-700.woff2", "700", "normal"], ["ArefRuqaa", "aref-ruqaa-700.woff2", "700", "normal"], ["ReemKufi", "reem-kufi-600.woff2", "600", "normal"], ["Tajawal", "tajawal-500.woff2", "500", "normal"], ["Tajawal", "tajawal-700.woff2", "700", "normal"]
   ];
+  var LOGO = new Image(), logoReady = new Promise(function (res) { LOGO.onload = LOGO.onerror = function () { res(); }; }); LOGO.src = "/assets/logo-256.png";
+  function brandBadge(c, W, H, u) { // free cards carry a bright "[logo] Made free at etoolbox.co.uk" badge; Pro can remove it
+    var txt = TT("Made free at etoolbox.co.uk"), ar = LC === "ar", fs = 15 * u, lg = 24 * u, gap = 8 * u, pad = 14 * u, hh = 36 * u, y = H - 30 * u;
+    c.save(); c.font = "600 " + fs + (ar ? "px Tajawal, sans-serif" : "px Montserrat, sans-serif");
+    var has = LOGO.complete && LOGO.naturalWidth > 0, tw = c.measureText(txt).width, w = pad * 2 + tw + (has ? lg + gap : 0), x = W / 2 - w / 2;
+    c.shadowColor = "rgba(0,0,0,0.22)"; c.shadowBlur = 10 * u; c.shadowOffsetY = 2 * u;
+    c.beginPath(); if (c.roundRect) c.roundRect(x, y - hh / 2, w, hh, hh / 2); else c.rect(x, y - hh / 2, w, hh); c.fillStyle = "rgba(255,255,255,0.96)"; c.fill();
+    c.shadowColor = "transparent"; c.strokeStyle = "rgba(255,107,53,0.55)"; c.lineWidth = 1.2 * u; c.stroke();
+    var lx = ar ? x + w - pad - lg : x + pad, tx = ar ? x + pad : x + pad + (has ? lg + gap : 0);
+    if (has) c.drawImage(LOGO, lx, y - lg / 2, lg, lg);
+    c.fillStyle = "#0a2745"; c.textAlign = "left"; c.textBaseline = "middle"; c.direction = ar ? "rtl" : "ltr";
+    if (ar) { c.textAlign = "right"; c.fillText(txt, tx + tw, y + u); } else c.fillText(txt, tx, y + u);
+    c.restore();
+  }
   var fontsReady = Promise.all(FONT_FILES.map(function (f) {
     try {
       var ff = new FontFace(f[0], "url(" + FB + f[1] + ")", { weight: f[2], style: f[3] });
@@ -31,6 +45,7 @@
       return ff.load().catch(function () {});
     } catch (e) { return Promise.resolve(); }
   }));
+  fontsReady = Promise.all([fontsReady, logoReady]);
 
   /* ---------------- helpers ---------------- */
   function rng(seed) { var a = seed >>> 0; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -1504,7 +1519,7 @@
     var scale = pro ? st.pro.scale / 100 : 1;
     if (pro && st.pro.shift) box = { x: box.x, y: box.y + st.pro.shift * H / 100, w: box.w, h: box.h };
     if (doText) { var LL = opts.lines || lines(ctx, t, p, F); if (t.foil) LL.forEach(function (l) { if (!l.rule && (l.c === p.acc || l.s >= 60)) l.fo = 1; }); drawLines(c, LL, box, u, scale, t.rule || ruleDiamond, p, t.glow, opts.reveal); }
-    if (doText && !(pro && !st.pro.credit) && !opts.thumb) { c.save(); c.font = "500 " + 13 * u + (LC === "ar" ? "px Tajawal, sans-serif" : "px Montserrat, sans-serif"); c.fillStyle = rgba(p.ink, 0.42); c.textAlign = "center"; c.textBaseline = "alphabetic"; c.fillText(TT("Made free at etoolbox.co.uk"), W / 2, H - 14 * u); c.restore(); }
+    if (doText && !(pro && !st.pro.credit) && !opts.thumb) brandBadge(c, W, H, u);
   }
 
 

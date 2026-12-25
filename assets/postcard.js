@@ -89,7 +89,7 @@
     });
   }
 
-  var MONO = new Image(); MONO.src = "/assets/logo-face.svg";
+  var MONO = new Image(); MONO.src = "/assets/logo-128.png";
   // Standard "Powered by [logo] etoolbox.co.uk" footer, the same as on invoices, quotes and table cards
   function powered(ctx, right, y, size) {
     var a = "Powered by", b = "etoolbox.co.uk", g = size * 0.45, logo = size * 1.5;
