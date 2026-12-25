@@ -5,7 +5,7 @@ const COOKIE = "__Host-autopost";
 const SESSION = 30 * DAY;
 const cookie = (value, age) => `${COOKIE}=${value}; Path=/; Max-Age=${age}; HttpOnly; Secure; SameSite=Lax`;
 
-const USER = "SELECT u.id, u.name, u.role, u.space, s.name AS spaceName, s.tz FROM users u JOIN spaces s ON s.id = u.space";
+const USER = "SELECT u.id, u.name, u.role, u.space, s.name AS spaceName, s.tz, s.slots, s.rules, s.ending FROM users u JOIN spaces s ON s.id = u.space";
 export async function currentUser(request, env) {
   const m = new RegExp("(?:^|; )" + COOKIE + "=([^;]+)").exec(request.headers.get("cookie") || "");
   if (!m) return null;

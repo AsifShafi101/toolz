@@ -90,4 +90,6 @@ Posts videos to YouTube and Facebook on a schedule, and sends them to TikTok as 
 - The Worker's five-minute timer sends what is due. The same timer runs the daily IndexNow ping at 03:15 UTC.
 - Sign-in is by passkey. The owner sets up the first device with the `ADMIN_TOKEN` secret, which also encrypts the saved connections. **Changing `ADMIN_TOKEN` means entering the app details and connecting the accounts again**, unless `AUTOPOST_KEY` is set to the old value first.
 - Nobody else can be invited until the `AUTOPOST_INVITES` variable is `on`.
+- The AI helper (`ai.js`) uses Cloudflare Workers AI and stops for the day before the account's free allowance runs out. `think()` is the only place that calls a model.
+- Phone alerts (`alerts.js`) are standard web push with no content in the push. The key pair is made on first use and kept in the `setup` table.
 - AI assistants connect at `https://etoolbox.co.uk/autopost/mcp`.
