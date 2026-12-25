@@ -75,25 +75,25 @@ L10N["es"]["ui"]["{t} #"] = "Nº"; L10N["es"]["ui"]["{t} date"] = "Fecha"; L10N[
 
 L10N["es"]["pages"]["invoice-generator"] = _pg("Generador de facturas", "Crea facturas con IVA y retención de IRPF y descárgalas en PDF.",
     "Generador de facturas gratis – Factura con IVA e IRPF en PDF | etoolbox", "Generador de facturas gratis",
-    "Crea una factura profesional en minutos, con IVA (21%, 10% o 4%), retención de IRPF para autónomos, forma de pago y numeración automática. Descárgala en PDF, sin registro y sin marca de agua.",
+    "Crea una factura profesional en minutos, con IVA (21%, 10% o 4%), retención de IRPF para autónomos, forma de pago y numeración automática. Descárgala en PDF, sin registro y sin nada impreso encima de tu factura.",
     "<h2>Qué debe incluir una factura en España</h2><ul><li>Número y, si quieres, serie (las numeramos por ti: F-0001, F-0002…).</li><li>Fecha de expedición.</li>"
     "<li>Nombre o razón social, NIF y domicilio tuyos y del cliente. Escribe el NIF del cliente junto a su dirección.</li><li>Descripción de los servicios o productos, base imponible, tipo de IVA y cuota.</li>"
     "<li>Si eres autónomo y facturas a una empresa, la retención de IRPF (normalmente 15%, o 7% los primeros años).</li></ul>"
     "<p class='note'>Desde que entre en vigor la ley Crea y Crece y el reglamento Verifactu, muchas empresas y autónomos deberán usar un software de facturación homologado. Esta herramienta sirve para facturas sencillas: consulta a la Agencia Tributaria o a tu gestor si te afecta.</p>"
     "<p>¿Necesitas calcular el IVA aparte? Usa la <a href='/es/calculadora-iva/'>calculadora de IVA</a>.</p>",
-    [("¿Es gratis de verdad?", "Sí. Puedes crear facturas ilimitadas, sin marca de agua y sin registro."),
+    [("¿Es gratis de verdad?", "Sí. Puedes crear facturas ilimitadas sin registro. Las facturas gratuitas llevan una pequeña línea «Powered by etoolbox» al pie, que Pro elimina."),
      ("¿Dónde se guardan mis datos?", "Solo en tu navegador, en este dispositivo. Tus datos de empresa se recuerdan para no tener que escribirlos otra vez. No se sube nada."),
      ("¿Cómo la guardo en PDF?", "Pulsa «Descargar PDF / Imprimir» y elige «Guardar como PDF» como impresora. En el móvil, usa la opción de compartir o imprimir."),
      ("¿Cómo pongo la retención de IRPF?", "Elige el porcentaje en «Retención de IRPF», debajo de los conceptos. Se resta de la base imponible en el total.")])
 
 L10N["ar"]["pages"]["invoice-generator"] = _pg("منشئ الفواتير", "أنشئ فاتورة بضريبة القيمة المضافة ونزّلها بصيغة PDF.",
     "منشئ الفواتير المجاني – فاتورة ضريبية PDF | etoolbox", "منشئ الفواتير المجاني",
-    "أنشئ فاتورة احترافية في دقائق مع ضريبة القيمة المضافة (15% أو 5% أو 14% أو غيرها) وبيانات الدفع وترقيم تلقائي، ونزّلها بصيغة PDF. بدون تسجيل وبدون علامة مائية، وتدعم الريال والدرهم والجنيه وغيرها.",
+    "أنشئ فاتورة احترافية في دقائق مع ضريبة القيمة المضافة (15% أو 5% أو 14% أو غيرها) وبيانات الدفع وترقيم تلقائي، ونزّلها بصيغة PDF. بدون تسجيل وبدون أي شيء مطبوع فوق فاتورتك، وتدعم الريال والدرهم والجنيه وغيرها.",
     "<h2>ما الذي يجب أن تتضمنه الفاتورة؟</h2><ul><li>رقم فاتورة متسلسل وتاريخ الإصدار.</li><li>اسم البائع وعنوانه ورقمه الضريبي إن كان مسجلًا، واسم العميل وعنوانه.</li>"
     "<li>وصف السلع أو الخدمات والكمية والسعر، والمبلغ قبل الضريبة ونسبة الضريبة وقيمتها والإجمالي.</li></ul>"
     "<h2>نسب ضريبة القيمة المضافة</h2><p>السعودية 15%، ومصر 14%، والبحرين 10%، والإمارات وعُمان 5%. اختر النسبة لكل بند، أو «بدون ضريبة» إن لم تكن مسجلًا.</p>"
     "<p class='note'>في السعودية يُلزم نظام الفوترة الإلكترونية (فاتورة) المسجلين في ضريبة القيمة المضافة بإصدار الفواتير من نظام متوافق مع متطلبات هيئة الزكاة والضريبة والجمارك، وتطبّق دول أخرى أنظمة مشابهة. هذه الأداة مناسبة للفواتير البسيطة؛ تحقق من المتطلبات في بلدك.</p>",
-    [("هل الأداة مجانية فعلًا؟", "نعم. يمكنك إنشاء عدد غير محدود من الفواتير بدون علامة مائية وبدون تسجيل."),
+    [("هل الأداة مجانية فعلًا؟", "نعم. يمكنك إنشاء عدد غير محدود من الفواتير بدون تسجيل. وتحمل الفواتير المجانية سطرًا صغيرًا «Powered by etoolbox» في أسفلها، وتزيله Pro."),
      ("أين تُحفظ بياناتي؟", "في متصفحك على هذا الجهاز فقط. تُحفظ بيانات نشاطك لتجنب إعادة كتابتها، ولا يُرفع أي شيء إلى خوادمنا."),
      ("كيف أحفظ الفاتورة بصيغة PDF؟", "اضغط «تنزيل PDF / طباعة» واختر «حفظ بتنسيق PDF» كطابعة. على الهاتف استخدم خيار المشاركة أو الطباعة."),
      ("هل يمكنني إصدار فاتورة بالدولار أو اليورو؟", "نعم. اختر من نحو 40 عملة، ويمكنك أيضًا إظهار الإجمالي بعملة ثانية.")])
