@@ -83,3 +83,11 @@ Admin sign-in uses the `ADMIN_TOKEN` secret on the toolz Worker (Settings → Va
 - **Read feedback:** Cloudflare → Workers & Pages → D1 → etoolbox → Console:
   `SELECT tool, CASE vote WHEN 1 THEN '👍' ELSE '👎' END AS vote, comment, datetime(ts/1000,'unixepoch') AS time FROM feedback ORDER BY ts DESC LIMIT 100;`
 - **Usage by tool:** `SELECT key, n FROM counters ORDER BY n DESC;`
+
+## Autopost (`/autopost/`)
+Posts videos to YouTube and Facebook on a schedule, and sends them to TikTok as drafts. Pages are in `autopost/`, the code is in `_worker/autopost/`.
+- Data is in the D1 database `autopost` (binding `APDB`, tables in `_worker/autopost/schema.sql`); uploads are in the R2 bucket `autopost-media` (`APMEDIA`).
+- The Worker's five-minute timer sends what is due. The same timer runs the daily IndexNow ping at 03:15 UTC.
+- Sign-in is by passkey. The owner sets up the first device with the `ADMIN_TOKEN` secret, which also encrypts the saved connections. **Changing `ADMIN_TOKEN` means entering the app details and connecting the accounts again**, unless `AUTOPOST_KEY` is set to the old value first.
+- Nobody else can be invited until the `AUTOPOST_INVITES` variable is `on`.
+- AI assistants connect at `https://etoolbox.co.uk/autopost/mcp`.
