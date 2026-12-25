@@ -192,7 +192,7 @@ def doc_ui(kind):
 tool_page("invoice-generator",
     "Free Invoice Generator UK – Make a PDF Invoice | etoolbox",
     "Free invoice generator",
-    "Make a professional invoice in minutes, with VAT, payment details and automatic numbering. Download it as a PDF. There's no sign-up and no watermark.",
+    "Make a professional invoice in minutes, with VAT, payment details and automatic numbering. Download it as a PDF. There's no sign-up and nothing printed across your invoice.",
     doc_ui("invoice"),
     """<h2>What a UK invoice must include</h2>
 <ul><li>A unique invoice number (we number them for you: INV-0001, INV-0002…)</li>
@@ -202,7 +202,7 @@ tool_page("invoice-generator",
 <p>Check GOV.UK for the full rules, especially if you're a limited company or VAT registered.</p>
 <h2>Get paid faster</h2>
 <ul><li>Put your bank details on every invoice.</li><li>Set a clear due date; 14 or 30 days is common.</li><li>Send the invoice as soon as the work is done.</li></ul>""",
-    [("Is this invoice generator really free?", "Yes. You can make unlimited invoices with no watermark and no sign-up."),
+    [("Is this invoice generator really free?", "Yes. You can make unlimited invoices with no sign-up and nothing printed across the page. Free invoices have a small “Powered by etoolbox” line at the bottom, which Pro removes."),
      ("Where is my data stored?", "Only in your browser on this device. Your business details are remembered so you don't retype them. Nothing is uploaded to us."),
      ("How do I save it as a PDF?", "Click 'Download PDF / Print' and choose 'Save as PDF' as the printer. On a phone, use the share or print option."),
      ("I'm not VAT registered. What do I choose?", "Set each line's VAT to 'No VAT'. The VAT column then disappears from the invoice."),

@@ -28,7 +28,7 @@ HOME_FAQ = [
     ("Are my files uploaded?", "No, for almost every tool. PDFs, images, invoices and calculations are processed in your browser, so the files never leave your device. The few tools that need a server, such as the website screenshot tool, say so clearly on the page."),
     ("Do the tools work on a phone?", "Yes. etoolbox works in any modern browser on iPhone, Android, Windows, Mac and Chromebook. There's nothing to install."),
     ("Are the UK tax calculators up to date?", "Yes. The take-home pay, mileage and VAT calculators use the 2026/27 UK rates and thresholds, including Scottish income tax bands."),
-    ("Do you add a watermark to my files?", "No. etoolbox never adds its own branding or watermark to your PDFs, images or invoices."),
+    ("Do you add a watermark to my files?", "No. etoolbox never adds its branding or a watermark to your PDFs or images. Documents you create for free, such as invoices, cards and shipping labels, carry a small etoolbox credit line, which Pro removes."),
 ]
 
 ORG = {"@context": "https://schema.org", "@graph": [
@@ -60,7 +60,7 @@ home = head("Free Online Tools – PDF, Image & Calculators, No Sign-up | etoolb
 </div>
 <div class="wrap trust-wrap"><ul class="trust trust-card">
   <li>{svg("lock")}<div><strong>Private by design</strong><span>Files are processed on your device, not on our servers</span></div></li>
-  <li>{svg("badge-percent")}<div><strong>Free, no sign-up</strong><span>No accounts, no daily limits, no watermarks</span></div></li>
+  <li>{svg("badge-percent")}<div><strong>Free, no sign-up</strong><span>No accounts, no daily limits, no watermarks on your PDFs and photos</span></div></li>
   <li>{svg("zap")}<div><strong>Fast</strong><span>No upload queues. Results in seconds</span></div></li>
   <li>{svg("smartphone")}<div><strong>Works everywhere</strong><span>Phone, tablet, Mac, Windows and Chromebook</span></div></li>
 </ul></div>
@@ -79,7 +79,7 @@ home = head("Free Online Tools – PDF, Image & Calculators, No Sign-up | etoolb
     <h2>Why etoolbox?</h2>
     <p>Most PDF and image websites upload every file you give them to their servers. etoolbox works differently: the tools run <strong>inside your web browser</strong>, so contracts, payslips, ID scans and customer photos stay on your device. It's quicker too, because there's nothing to upload.</p>
     <ul>
-      <li><strong>Actually free.</strong> No sign-up, no watermarks, and QR codes that never expire.</li>
+      <li><strong>Actually free.</strong> No sign-up, no watermarks on your PDFs and photos, and QR codes that never expire. Cards, labels and invoices made free carry a small etoolbox credit, which Pro removes.</li>
       <li><strong>Made for UK businesses.</strong> Pounds, UK VAT, 2026/27 tax rates, HMRC mileage rates, UK dates and +44 phone numbers.</li>
       <li><strong>Everything in one place.</strong> PDF tools, an AI background remover, an invoice generator, calculators, QR codes and website tools.</li>
     </ul>

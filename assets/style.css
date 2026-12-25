@@ -1666,3 +1666,8 @@ a.site-notice:hover { text-decoration: underline; }
 .cv-empty a { color: #f6d9a8; }
 .cv-note { text-align: center; margin: 14px auto 28px; }
 @media (prefers-reduced-motion: reduce) { .cv-open { animation: none; } }
+/* guide tables and tool links (Dec 2026 content update) */
+.guide-body table { width: 100%; border-collapse: collapse; margin: 14px 0 18px; font-size: .95rem; }
+.guide-body th, .guide-body td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+.guide-body thead th { background: color-mix(in srgb, var(--card) 70%, var(--line) 30%); font-weight: 700; }
+.guide-tools { margin: 26px 0 8px; } .guide-tools h2 { font-size: 1.15rem; margin-bottom: 10px; }

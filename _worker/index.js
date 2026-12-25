@@ -411,6 +411,36 @@ async function adminKeys(request, env, path) {
   return json(404, { error: "Not found" });
 }
 
+// CSP violation reports (the site sends Content-Security-Policy-Report-Only while we tune the policy).
+// Aggregated by directive + blocked origin in D1; sampled, size-capped and row-capped so it can't be abused.
+let cspTable = false;
+async function cspReport(request, env) {
+  if (request.method !== "POST") return new Response(null, { status: 405 });
+  const txt = (await request.text()).slice(0, 8192);
+  if (Math.random() > 0.25) return new Response(null, { status: 204 });
+  let items = [];
+  try { const j = JSON.parse(txt); items = Array.isArray(j) ? j.map((r) => (r && r.body) || {}) : [(j && j["csp-report"]) || j || {}]; } catch (e) { return new Response(null, { status: 204 }); }
+  try {
+    if (!cspTable) { await env.DB.prepare("CREATE TABLE IF NOT EXISTS csp_reports (dir TEXT NOT NULL, blocked TEXT NOT NULL, page TEXT, n INTEGER NOT NULL, last INTEGER NOT NULL, PRIMARY KEY (dir, blocked))").run(); cspTable = true; }
+    for (const r of items.slice(0, 3)) {
+      const dir = String(r["effective-directive"] || r.effectiveDirective || r["violated-directive"] || "").split(" ")[0].replace(/[^a-z-]/g, "").slice(0, 40);
+      let blocked = String(r["blocked-uri"] || r.blockedURL || "").slice(0, 300);
+      try { if (/^https?:/i.test(blocked)) blocked = new URL(blocked).origin; } catch (e) { blocked = "invalid"; }
+      blocked = blocked.slice(0, 120);
+      let page = String(r["document-uri"] || r.documentURL || "");
+      try { page = new URL(page).pathname.slice(0, 120); } catch (e) { page = ""; }
+      if (!dir) continue;
+      const now = Date.now();
+      const up = await env.DB.prepare("UPDATE csp_reports SET n = n + 1, last = ?3, page = ?4 WHERE dir = ?1 AND blocked = ?2").bind(dir, blocked, now, page).run();
+      if (!up.meta || !up.meta.changes) {
+        const c = await env.DB.prepare("SELECT COUNT(*) AS n FROM csp_reports").first();
+        if (c && c.n < 500) await env.DB.prepare("INSERT OR IGNORE INTO csp_reports (dir, blocked, page, n, last) VALUES (?1, ?2, ?3, 1, ?4)").bind(dir, blocked, page, now).run();
+      }
+    }
+  } catch (e) { /* reporting must never fail loudly */ }
+  return new Response(null, { status: 204 });
+}
+
 export default {
   // One timer does both jobs: Autopost every five minutes, and the search-engine ping once a day at 03:15.
   async scheduled(event, env, ctx) {
@@ -429,6 +459,7 @@ export default {
     if (url.pathname === "/api/stats") return stats(url, env, ctx);
     if (url.pathname === "/api/feedback") return feedback(request, env);
     if (url.pathname === "/api/settings") return publicSettings(env);
+    if (url.pathname === "/api/csp-report") return cspReport(request, env);
     if (url.pathname.startsWith("/api/admin/")) return admin(request, env, url);
     if (url.pathname.startsWith("/logo/")) return serveLogo(env, url.pathname);
     if (url.pathname.startsWith("/api/")) return json(404, { error: "Not found" });

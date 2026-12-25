@@ -1,3 +1,4 @@
+import re
 # How-to guides. Each one answers a real question fully and links to the matching tool.
 # Facts checked November 2026 (GOV.UK / HMRC VAT Notice 700, provider help pages).
 GUIDE_DATE = "2026-11-06"
@@ -177,9 +178,137 @@ GUIDES = [
       ("Is the audio quality lower because the download is 720p?", "No. The resolution only affects the picture. The sound in the downloaded MP4 is the same, so a 128–192 kbps MP3 sounds just like the video."),
       ("Does the converter upload my video?", "No. The MP4 is converted on your own device, so private recordings stay private."),
       ("Can I convert a long video, like a one-hour talk?", "Yes. The converter reads the file in small pieces, so videos of an hour or more work in an up-to-date Chrome, Edge, Firefox or Safari.")]),
+
+    ("how-to-merge-pdf-files", "merge-pdf",
+     "How to Merge PDF Files on PC, Mac, iPhone and Android (Free) | etoolbox",
+     "Combine several PDFs into one file on any device, without uploading them: step by step, how to order pages, and what to do with big or protected files.",
+     "How to merge PDF files on any device",
+     f"""<p>Joining PDFs is one of the most common document jobs: sending payslips and bank statements for a mortgage, putting a signed contract back together, or turning a stack of scanned receipts into one file for your accountant. You don't need Adobe Acrobat or an app; a browser is enough.</p>
+<h2>On a computer (Windows, Mac, Chromebook)</h2>
+<ol><li>Open the <a href="/merge-pdf/">Merge PDF tool</a>.</li><li>Click <strong>Choose PDFs</strong> or drag the files onto the page. You can add up to 50.</li><li>Use the ↑ and ↓ arrows to put them in the order you want.</li><li>Click <strong>Merge PDFs</strong> and download the combined file.</li></ol>
+<h2>On an iPhone or Android phone</h2>
+<p>The steps are the same in Safari or Chrome. When you tap <strong>Choose PDFs</strong>, your phone lets you pick files from Files, iCloud Drive, Google Drive or Downloads. The merged PDF is saved to your downloads, ready to share. On a Mac you can also merge in Preview by dragging thumbnails between documents, but the browser method works everywhere.</p>
+{cta("merge-pdf", "Up to 50 PDFs, in your order, processed on your device. Nothing is uploaded.")}
+<h2>Getting the pages right</h2>
+<ul><li><strong>Only need some pages from a file?</strong> Take them out first with <a href="/split-pdf/">Split PDF</a> (e.g. pages <code>1-3, 7</code>), then merge.</li>
+<li><strong>A page is sideways?</strong> Fix it with <a href="/rotate-pdf/">Rotate PDF</a>.</li>
+<li><strong>Pages in the wrong order after merging?</strong> Drag them into place with <a href="/reorder-pdf-pages/">Reorder PDF pages</a>.</li>
+<li><strong>Some of your documents are photos?</strong> Turn them into a PDF with <a href="/jpg-to-pdf/">JPG to PDF</a>, then merge.</li></ul>
+<h2>Big or password-protected files</h2>
+<p>Merging doesn't compress anything, so the result is roughly the size of all the files added together. If it's too big to email (most services limit attachments to 20–25 MB), run it through <a href="/compress-pdf/">Compress PDF</a>. A PDF that asks for a password when you open it can't be merged until you remove the password with <a href="/unlock-pdf/">Unlock PDF</a>, using the password you already have.</p>
+<h2>Is it safe to merge confidential documents online?</h2>
+<p>Many PDF websites upload your files to their servers to process them. etoolbox does the merging inside your browser, so bank statements, ID documents and contracts never leave your device.</p>""",
+     [("Does merging PDFs reduce quality?", "No. Pages are copied as they are, without re-compressing text or images."),
+      ("How many PDFs can I combine?", "Up to 50 files at once with the etoolbox tool. Very large files depend on your device's memory."),
+      ("Can I merge PDFs without Adobe Acrobat?", "Yes. A browser-based tool does it for free on Windows, Mac, iPhone and Android.")]),
+
+    ("how-to-convert-heic-to-jpg", "heic-to-jpg",
+     "How to Convert iPhone HEIC Photos to JPG (Windows, Mac & Online) | etoolbox",
+     "Why iPhone photos are HEIC, how to convert them to JPG for free on any computer, and how to make your iPhone take JPGs instead.",
+     "How to convert iPhone HEIC photos to JPG",
+     f"""<p>You've copied photos from your iPhone to a Windows PC, or tried to upload them to a website, and they won't open. The files end in <strong>.HEIC</strong>. Here's what that means and the quickest ways to fix it.</p>
+<h2>What is a HEIC file?</h2>
+<p>Since 2017, iPhones save photos as HEIC (High Efficiency Image Container) by default. The files are about half the size of a JPG of the same quality, which saves space on your phone. The catch is that many Windows apps, older software, printing kiosks and upload forms don't support it.</p>
+<h2>Convert HEIC to JPG in your browser</h2>
+<ol><li>Open the <a href="/heic-to-jpg/">HEIC to JPG converter</a>.</li><li>Choose your photos, up to 50 at a time.</li><li>Pick <strong>JPG</strong> (best for sharing) and download each photo, or all of them as a zip.</li></ol>
+{cta("heic-to-jpg", "Converts up to 50 iPhone photos at once in your browser. Your photos are never uploaded.")}
+<h2>Other ways</h2>
+<ul><li><strong>On a Mac:</strong> open the photo in Preview, then File → Export and choose JPEG.</li>
+<li><strong>On the iPhone itself:</strong> sharing a photo by email or AirDrop to a non-Apple device often converts it automatically. For files copied by cable on Windows, you can set Settings → Photos → Transfer to Mac or PC → <strong>Automatic</strong>.</li>
+<li><strong>Stop it happening:</strong> Settings → Camera → Formats → <strong>Most Compatible</strong> makes the camera save JPGs from now on (the files are larger).</li></ul>
+<h2>After converting</h2>
+<ul><li>Photos too big for an email or upload form? Shrink them with the <a href="/image-compressor/">image compressor</a>.</li>
+<li>Sending documents you photographed? Put them in one file with <a href="/jpg-to-pdf/">JPG to PDF</a>.</li>
+<li>Sharing online? Photos can contain your GPS location; remove it with the <a href="/photo-metadata-remover/">photo metadata remover</a>.</li></ul>""",
+     [("Does converting HEIC to JPG lose quality?", "At high quality settings the difference isn't visible. JPG files are usually larger than the HEIC originals."),
+      ("Can Windows open HEIC files?", "Windows needs extra codecs from the Microsoft Store to open HEIC. Converting to JPG avoids that."),
+      ("Are my photos uploaded when I convert them?", "Not with etoolbox. The conversion happens in your browser.")]),
+
+    ("how-to-reduce-image-file-size", "image-compressor",
+     "How to Reduce an Image's File Size Without It Looking Worse | etoolbox",
+     "Make photos and images smaller for email, websites and upload forms: resize, choose the right format and quality, with worked examples and free tools.",
+     "How to reduce an image's file size (without it looking worse)",
+     f"""<p>A photo straight from a phone is often 3–5 MB and 4000 pixels wide, far bigger than any screen needs. Three changes, usually used together, bring it down to a few hundred kilobytes with no visible difference.</p>
+<h2>1. Resize it to the size you need</h2>
+<p>Pixels are the biggest factor. Halving the width and height cuts the number of pixels to a quarter. For most uses, 1600–2000 pixels on the longest side is plenty: it fills a laptop screen and looks sharp on phones. Use the <a href="/image-resizer/">image resizer</a> for exact sizes, or set a max width in the compressor.</p>
+<h2>2. Choose the right format</h2>
+<ul><li><strong>JPG</strong> for photos: small and accepted everywhere.</li><li><strong>WebP</strong> for websites: typically 25–35% smaller than JPG at the same quality.</li><li><strong>PNG</strong> only for logos, screenshots and images that need transparency; it's much larger for photos.</li></ul>
+<p>Switch formats with the <a href="/image-converter/">image converter</a>.</p>
+<h2>3. Lower the quality a little</h2>
+<p>JPG and WebP quality settings between 70% and 85% remove detail your eye won't notice. Going below 60% starts to show blocky patches, especially in skies and skin.</p>
+{cta("image-compressor", "Resize, convert and compress up to 30 images at once, in your browser.")}
+<h2>Worked example</h2>
+<table><thead><tr><th>Step</th><th>Typical size</th></tr></thead><tbody>
+<tr><td>Original phone photo, 4032 × 3024 JPG</td><td>about 4 MB</td></tr>
+<tr><td>Resized to 1600 px wide</td><td>about 700 KB</td></tr>
+<tr><td>Saved at 75% quality</td><td>about 300 KB</td></tr>
+<tr><td>Saved as WebP at 75%</td><td>about 200 KB</td></tr></tbody></table>
+<p>Exact numbers vary with the photo: busy scenes like grass and crowds compress less than plain walls and skies.</p>
+<h2>Hitting a specific limit</h2>
+<p>Upload forms often ask for images under 1 MB, 500 KB or even 100 KB. Resize first, then lower the quality step by step until the file fits. For profile photos and ID uploads, 800 px on the longest side is usually enough. For a whole set of social images, the <a href="/social-media-image-resizer/">social media image resizer</a> has the right dimensions built in.</p>""",
+     [("What's the best image size for a website?", "1600–2000 px wide for full-width images and 800–1200 px for images in the text, saved as WebP at 70–80% quality."),
+      ("Does compressing an image remove its location data?", "Re-saving through the compressor doesn't keep EXIF data such as GPS location."),
+      ("Why did my PNG get bigger as a JPG?", "It usually gets smaller. Very simple graphics with few colours can be smaller as PNG, so keep those as PNG.")]),
+
+    ("how-to-scan-documents-to-pdf-with-your-phone", "jpg-to-pdf",
+     "How to Scan Documents to PDF With Your Phone (Free, No App) | etoolbox",
+     "Turn phone photos of letters, receipts and forms into a clean, readable PDF: how to take the photos, combine them, make them smaller and searchable.",
+     "How to scan documents to PDF with your phone",
+     f"""<p>You don't need a scanner to send a signed form, proof of address or a pile of receipts. A phone camera and a browser are enough, as long as you take the photos well.</p>
+<h2>1. Take good photos</h2>
+<ul><li>Put the page on a dark, plain surface so the edges stand out.</li><li>Use daylight or a bright room, and avoid your own shadow over the page.</li><li>Hold the phone directly above the page, not at an angle, and fill the screen.</li><li>Tap the screen on the text to focus before you take the picture.</li></ul>
+<h2>2. Tidy them up (optional)</h2>
+<p>Trim the background with the <a href="/image-cropper/">image cropper</a>. iPhone photos are often HEIC; convert them with <a href="/heic-to-jpg/">HEIC to JPG</a> if they won't load.</p>
+<h2>3. Combine them into one PDF</h2>
+<ol><li>Open <a href="/jpg-to-pdf/">JPG to PDF</a> and choose all the photos, up to 50.</li><li>Put them in page order with the arrows.</li><li>Choose <strong>A4</strong>, <strong>Automatic</strong> orientation and a small margin, then <strong>Create PDF</strong>.</li></ol>
+{cta("jpg-to-pdf", "Photos to one PDF, sized to A4, in your browser. Nothing is uploaded.")}
+<h2>4. Make it smaller or searchable</h2>
+<ul><li>Too big to email or upload? <a href="/compress-pdf/">Compress PDF</a> with <strong>Recommended</strong> usually shrinks photo PDFs a lot.</li>
+<li>Want to search or copy the text? Run it through <a href="/ocr-pdf/">OCR PDF</a>.</li>
+<li>A page came out sideways? Fix it with <a href="/rotate-pdf/">Rotate PDF</a>.</li>
+<li>Need to add a signature? Use <a href="/sign-pdf/">Sign PDF</a>.</li></ul>
+<h2>Will it be accepted?</h2>
+<p>Most landlords, employers, universities and online forms accept clear phone scans. Check that every corner of the page is visible and the text is readable when you zoom in. HMRC and other official services may set their own file type and size limits, so check the upload page before you submit.</p>""",
+     [("Do I need a scanning app?", "No. Take photos with the normal camera and combine them into a PDF in your browser."),
+      ("How do I make a scanned PDF searchable?", "Use OCR PDF, which adds a hidden text layer so you can search and copy the words."),
+      ("Are my documents uploaded?", "No. JPG to PDF, Compress PDF and OCR PDF all run in your browser.")]),
+
+    ("how-is-take-home-pay-calculated-uk", "take-home-pay-calculator",
+     "How UK Take-Home Pay Is Calculated (2026/27 Tax and NI Explained) | etoolbox",
+     "How Income Tax and National Insurance are taken from your salary in 2026/27, with worked examples for £35,000 and £60,000 and what changes your take-home pay.",
+     "How UK take-home pay is calculated (2026/27)",
+     f"""<p>Your take-home pay is your salary minus Income Tax, National Insurance and anything else taken through payroll, such as pension contributions and student loan repayments. Here's how the two main deductions work for the 2026/27 tax year (6 April 2026 to 5 April 2027) in England, Wales and Northern Ireland.</p>
+<h2>Income Tax</h2>
+<table><thead><tr><th>Band</th><th>Taxable income</th><th>Rate</th></tr></thead><tbody>
+<tr><td>Personal Allowance</td><td>up to £12,570</td><td>0%</td></tr>
+<tr><td>Basic rate</td><td>£12,571 to £50,270</td><td>20%</td></tr>
+<tr><td>Higher rate</td><td>£50,271 to £125,140</td><td>40%</td></tr>
+<tr><td>Additional rate</td><td>over £125,140</td><td>45%</td></tr></tbody></table>
+<p>The Personal Allowance shrinks by £1 for every £2 of income over £100,000, so it disappears completely at £125,140. Scotland has its own Income Tax bands; the calculator lets you choose Scotland.</p>
+<h2>National Insurance</h2>
+<p>Employees pay Class 1 National Insurance of <strong>8%</strong> on earnings between £12,570 and £50,270 a year, and <strong>2%</strong> on anything above that. You stop paying it once you reach State Pension age.</p>
+<h2>Worked example: £35,000 salary</h2>
+<ul><li>Income Tax: (£35,000 − £12,570) × 20% = <strong>£4,486</strong></li>
+<li>National Insurance: (£35,000 − £12,570) × 8% = <strong>£1,794.40</strong></li>
+<li>Take-home pay: £35,000 − £4,486 − £1,794.40 = <strong>£28,719.60 a year</strong>, about £2,393 a month.</li></ul>
+<h2>Worked example: £60,000 salary</h2>
+<ul><li>Income Tax: £37,700 × 20% = £7,540, plus (£60,000 − £50,270) × 40% = £3,892, so <strong>£11,432</strong> in total.</li>
+<li>National Insurance: £37,700 × 8% = £3,016, plus £9,730 × 2% = £194.60, so <strong>£3,210.60</strong>.</li>
+<li>Take-home pay: <strong>£45,357.40 a year</strong>, about £3,780 a month.</li></ul>
+{cta("take-home-pay-calculator", "Add your pension, student loan, tax code and region for your exact figure.")}
+<h2>What else changes your take-home pay?</h2>
+<ul><li><strong>Pension contributions:</strong> through salary sacrifice they reduce both tax and NI. See the <a href="/salary-sacrifice-calculator/">salary sacrifice calculator</a>.</li>
+<li><strong>Student loans:</strong> you repay a percentage of earnings above your plan's threshold. Check yours with the <a href="/student-loan-repayment-calculator/">student loan repayment calculator</a>.</li>
+<li><strong>Your tax code:</strong> 1257L is standard. A different code (for example, for company benefits or a second job) changes how much tax is taken.</li>
+<li><strong>Earning between £100,000 and £125,140:</strong> the allowance taper creates an effective 60% tax rate. The <a href="/100k-tax-trap-calculator/">£100k tax trap calculator</a> shows how pension contributions can help.</li></ul>
+<p>Want a quick look-up? See <a href="/salary-after-tax/35000/">£35,000 after tax</a> and other salaries, or work out your <a href="/monthly-salary-after-tax/">monthly take-home pay</a>.</p>
+<p class="note">General information, not tax advice. Rates from GOV.UK for 2026/27.</p>""",
+     [("How much tax do I pay on £30,000?", "In 2026/27, Income Tax is £3,486 and National Insurance £1,394.40, leaving £25,119.60 a year (England, Wales and NI, no pension or student loan)."),
+      ("What is the tax-free Personal Allowance for 2026/27?", "£12,570, reduced by £1 for every £2 of income over £100,000."),
+      ("Do I pay National Insurance on all my salary?", "No. Employees pay 8% on earnings between £12,570 and £50,270, and 2% above that.")]),
 ]
 
-GUIDE_DATES = {"youtube-to-mp3-your-own-videos": "2026-12-20"}
+GUIDE_DATES = {"youtube-to-mp3-your-own-videos": "2026-12-20", "how-to-merge-pdf-files": "2026-12-25", "how-to-convert-heic-to-jpg": "2026-12-25", "how-to-reduce-image-file-size": "2026-12-25", "how-to-scan-documents-to-pdf-with-your-phone": "2026-12-25", "how-is-take-home-pay-calculated-uk": "2026-12-25"}
 
 for slug, tool, title, desc, h1, body, faqs in GUIDES:
     path = f"/guides/{slug}/"
@@ -192,6 +321,12 @@ for slug, tool, title, desc, h1, body, faqs in GUIDES:
         {"@type": "ListItem", "position": 2, "name": "Guides", "item": SITE + "/guides/"},
         {"@type": "ListItem", "position": 3, "name": html.unescape(h1), "item": SITE + path}]}
     others = "".join(f'<li><a href="/guides/{g[0]}/">{g[4]}</a></li>' for g in GUIDES if g[0] != slug)
+    _names = dict((t[0], t[2]) for c in CATS for t in c[3])
+    _used = []
+    for _m in re.finditer(r'href="/([a-z0-9-]+)/"', body):
+        if _m.group(1) in _names and _m.group(1) not in _used:
+            _used.append(_m.group(1))
+    tools_box = ('<section class="guide-tools"><h2>Tools in this guide</h2><div class="pops">' + "".join(f'<a class="pop" href="/{t}/">{_names[t]}</a>' for t in _used[:10]) + "</div></section>") if _used else ""
     write(path, head(title, desc, path, faq_ld(faqs) + f'<script type="application/ld+json">{json.dumps(ld)}</script>\n<script type="application/ld+json">{json.dumps(bc)}</script>\n') + f"""
 <div class="wrap guide">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><a href="/guides/">Guides</a><span aria-hidden="true">›</span><span aria-current="page">{h1}</span></nav>
@@ -201,17 +336,18 @@ for slug, tool, title, desc, h1, body, faqs in GUIDES:
     {body}
   </article>
   {share_bar(path, html.unescape(h1))}
+  {tools_box}
   {faq_html(faqs)}
   <section class="prose"><h2>More guides</h2><ul>{others}</ul></section>
 </div>
 """ + foot(()))
 
 _cards = "".join(f'<a class="guide-card" href="/guides/{g[0]}/">{tool_icon(g[1])}<strong>{g[4]}</strong><span>{g[3]}</span></a>' for g in GUIDES)
-write("/guides/", head("Guides – UK Invoices, VAT, PDFs, QR Codes & MP3 Explained | etoolbox",
-      "Plain-English how-to guides for UK small businesses and freelancers: VAT invoices, VAT sums, hourly rates, PDF sizes and QR codes.", "/guides/") + f"""
+write("/guides/", head("Guides – PDFs, Images, VAT, Take-Home Pay & Invoices Explained | etoolbox",
+      "Plain-English how-to guides: VAT invoices and sums, take-home pay, hourly rates, merging and shrinking PDFs, scanning with your phone, HEIC photos, image sizes and QR codes.", "/guides/") + f"""
 <div class="wrap">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><span aria-current="page">Guides</span></nav>
-  <div class="page-head"><h1>Guides</h1><p>Short, plain-English answers to everyday business questions, each with a free tool to get it done.</p></div>
+  <div class="page-head"><h1>Guides</h1><p>Short, plain-English answers to everyday questions about documents, photos, money and business, each with a free tool to get it done.</p></div>
   <div class="guide-grid">{_cards}</div>
 </div>
 """ + foot(()))

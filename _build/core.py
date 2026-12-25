@@ -678,8 +678,16 @@ def variant_links(slug):
             + "".join(f'<a class="pop" href="/{s}/">{l}</a>' for s, l in v) + "</div></section>")
 
 
+def tool_guides(slug):
+    gl = ([GUIDE_LINKS[slug]] if slug in GUIDE_LINKS else []) + [g for g in globals().get("GUIDE_MORE", {}).get(slug, []) if not (slug in GUIDE_LINKS and g[0] == GUIDE_LINKS[slug][0])]
+    if not gl:
+        return ""
+    return '<p class="guide-link">📘 ' + ("Guide" if len(gl) == 1 else "Guides") + ": " + " · ".join(f'<a href="/guides/{g}/">{t}</a>' for g, t in gl) + "</p>"
+
+
 def tool_page(slug, title, h1, intro, ui, body, faqs, scripts, extra=""):
     body = body + globals().get("TOOL_EXTRA", {}).get(slug, "")
+    faqs = list(faqs) + [q for q in globals().get("TOOL_FAQS", {}).get(slug, []) if q[0] not in [f[0] for f in faqs]]
     TOOL_SRC[slug] = {"ui": ui, "scripts": scripts, "extra": extra}
     path = f"/{slug}/"
     nav, bld = crumbs(slug, h1)
@@ -690,7 +698,7 @@ def tool_page(slug, title, h1, intro, ui, body, faqs, scripts, extra=""):
   {ui}
   {share_bar(path, html.unescape(h1) + " – free, no sign-up, nothing uploaded")}
   {'<p class="embed-cta">Run a website or blog? <a href="/embed/">Add this calculator to your site for free →</a></p>' if slug in ("take-home-pay-calculator", "vat-calculator", "mileage-allowance-calculator", "hourly-rate-calculator") else ""}
-  {('<p class="guide-link">📘 Guide: <a href="/guides/' + GUIDE_LINKS[slug][0] + '/">' + GUIDE_LINKS[slug][1] + '</a></p>') if slug in GUIDE_LINKS else ""}
+  {tool_guides(slug)}
   <section class="prose">{body}</section>
   {variant_links(slug)}
   {faq_html(faqs)}
