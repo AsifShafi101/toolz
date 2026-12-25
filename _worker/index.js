@@ -1,7 +1,6 @@
 // etoolbox Worker: serves the static site and provides /api/screenshot using Cloudflare Browser Rendering.
 import puppeteer from "@cloudflare/puppeteer";
 import { autopost, isAutopost, tick } from "./autopost/index.js";
-import { tryOnce } from "./autopost/ai.js"; // temporary
 
 const DEVICES = {
   desktop: { width: 1366, height: 768, deviceScaleFactor: 1 },
@@ -447,7 +446,6 @@ export default {
   async scheduled(event, env, ctx) {
     const at = new Date(event.scheduledTime);
     ctx.waitUntil(tick(env));
-    ctx.waitUntil(tryOnce(env));
     if (at.getUTCHours() === 3 && at.getUTCMinutes() === 15) ctx.waitUntil(indexNow(env, at.getUTCDay() !== 1));
   },
   async fetch(request, env, ctx) {
