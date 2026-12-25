@@ -1,5 +1,6 @@
 // etoolbox Worker: serves the static site and provides /api/screenshot using Cloudflare Browser Rendering.
 import puppeteer from "@cloudflare/puppeteer";
+import { autopost, isAutopost, tick } from "./autopost/index.js";
 
 const DEVICES = {
   desktop: { width: 1366, height: 768, deviceScaleFactor: 1 },
@@ -411,9 +412,15 @@ async function adminKeys(request, env, path) {
 }
 
 export default {
-  async scheduled(event, env, ctx) { ctx.waitUntil(indexNow(env, new Date(event.scheduledTime).getUTCDay() !== 1)); },
+  // One timer does both jobs: Autopost every five minutes, and the search-engine ping once a day at 03:15.
+  async scheduled(event, env, ctx) {
+    const at = new Date(event.scheduledTime);
+    ctx.waitUntil(tick(env));
+    if (at.getUTCHours() === 3 && at.getUTCMinutes() === 15) ctx.waitUntil(indexNow(env, at.getUTCDay() !== 1));
+  },
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (isAutopost(url.pathname)) return autopost(request, env, url);
     if (url.pathname === "/api/screenshot") return screenshot(request, env, ctx, url);
     if (url.pathname === "/api/logo") return uploadLogo(request, env, url);
     if (url.pathname === "/api/dns") return dnsApi(url);
