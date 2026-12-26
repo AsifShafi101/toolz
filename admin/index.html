@@ -33,7 +33,7 @@ body.adm { background: var(--bg); } .adm-wrap { max-width: 1040px; margin: 0 aut
 .adm-save { position: sticky; bottom: 0; background: color-mix(in srgb, var(--bg) 92%, transparent); padding: 12px 0; display: flex; gap: 14px; align-items: center; backdrop-filter: blur(6px); }
 </style></head>
 <body class="adm"><div class="adm-wrap">
-<div class="adm-top"><a class="logo" href="/"><span class="logo-mark cube3d" aria-hidden="true"><span class="cube3d-in"><i class="cf cf1"></i><i class="cf cf2"></i><i class="cf cf3"></i><i class="cf cf4"></i><i class="cf cf5"></i><i class="cf cf6"></i></span></span><span>e<b>tool</b>box</span><small>admin</small></a><button type="button" class="btn secondary" id="adm-logout">Sign out</button></div>
+<div class="adm-top"><a class="logo" href="/"><span class="logo-mark cube3d" aria-hidden="true"><span class="cube3d-in"><i class="cf cf1"></i><i class="cf cf2"></i><i class="cf cf3"></i><i class="cf cf4"></i><i class="cf cf5"></i><i class="cf cf6"></i></span></span><span>e<b>tool</b>box</span><small>admin</small></a><button type="button" class="btn secondary" id="adm-logout" style="display:none">Sign out</button></div>
 <section id="adm-login" class="adm-login panel">
   <h1 style="font-size:1.4rem;margin:0 0 6px">Sign in</h1><p class="muted" style="margin:0 0 16px">Enter the admin key you saved in Cloudflare as <code>ADMIN_TOKEN</code>. It stays in this tab only.</p>
   <form id="adm-login-form"><label for="adm-key" style="font-weight:700">Admin key</label>
@@ -62,5 +62,5 @@ body.adm { background: var(--bg); } .adm-wrap { max-width: 1040px; margin: 0 aut
 </div>
 </div>
 <script>try{var t=localStorage.getItem("etb-theme");if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
-<script src="/assets/admin.js?v=d406a4ca"></script>
+<script src="/assets/admin.js?v=952291e7"></script>
 </body></html>

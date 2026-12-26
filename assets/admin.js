@@ -29,7 +29,7 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function nf(n) { return Number(n || 0).toLocaleString("en-GB"); }
 
-  function showApp(on) { $("adm-login").hidden = on; $("adm-app").hidden = !on; }
+  function showApp(on) { $("adm-login").hidden = on; $("adm-app").hidden = !on; $("adm-logout").style.display = on ? "" : "none"; }
   function login(e) {
     e.preventDefault(); var k = $("adm-key").value.trim(), msg = $("adm-login-msg");
     if (k.length < 16) { msg.textContent = "The admin key is at least 16 characters."; return; }
@@ -38,7 +38,8 @@
     api("settings").then(function (s) { $("adm-key").value = ""; msg.textContent = ""; showApp(true); fillSettings(s); loadDash(); })
       .catch(function (er) { try { sessionStorage.removeItem(KEY); } catch (x) {} msg.textContent = er.message; });
   }
-  function logout() { try { sessionStorage.removeItem(KEY); } catch (e) {} showApp(false); $("adm-key").focus(); }
+  function logout() { try { sessionStorage.removeItem(KEY); } catch (e) {} showApp(false); scrollTo(0, 0); $("adm-key").focus(); }
+  function signOut() { $("adm-key").value = ""; logout(); $("adm-login-msg").textContent = "You're signed out."; }
 
   function buildForm() {
     $("adm-fields").innerHTML = FIELDS.map(function (g) {
@@ -119,7 +120,7 @@
     buildForm();
     $("adm-login-form").addEventListener("submit", login);
     $("adm-tab-set").addEventListener("submit", save);
-    $("adm-logout").addEventListener("click", logout);
+    $("adm-logout").addEventListener("click", signOut);
     $("adm-refresh").addEventListener("click", loadDash);
     $("adm-key-form").addEventListener("submit", createKey);
     $("adm-key-list").addEventListener("click", revoke);

@@ -276,7 +276,7 @@ admin_html = f"""<!DOCTYPE html>
 <title>Admin · etoolbox</title><meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="{ver('style.css')}"><style>{ADMIN_CSS}</style></head>
 <body class="adm"><div class="adm-wrap">
-<div class="adm-top"><a class="logo" href="/">{LOGO}<span>e<b>tool</b>box</span><small>admin</small></a><button type="button" class="btn secondary" id="adm-logout">Sign out</button></div>
+<div class="adm-top"><a class="logo" href="/">{LOGO}<span>e<b>tool</b>box</span><small>admin</small></a><button type="button" class="btn secondary" id="adm-logout" style="display:none">Sign out</button></div>
 <section id="adm-login" class="adm-login panel">
   <h1 style="font-size:1.4rem;margin:0 0 6px">Sign in</h1><p class="muted" style="margin:0 0 16px">Enter the admin key you saved in Cloudflare as <code>ADMIN_TOKEN</code>. It stays in this tab only.</p>
   <form id="adm-login-form"><label for="adm-key" style="font-weight:700">Admin key</label>
