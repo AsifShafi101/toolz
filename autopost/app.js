@@ -269,10 +269,12 @@ function setupBox(which, a) {
     el("li", {}, "In Sandbox settings, under Target users, add the TikTok account you want to post to."),
     el("li", {}, "Paste the sandbox's client key and secret below."),
   ] : which === "google" ? [
-    el("li", {}, "Open the ", link("https://console.cloud.google.com/auth/clients", "Google Cloud console"), " with the Google account that owns your YouTube channel. Set the app up in Personal mode."),
+    el("li", {}, "Open the ", link("https://console.cloud.google.com/auth/clients", "Google Cloud console"), " with the Google account that owns your YouTube channel. Create a project, choose Get started, and pick External as the audience."),
+    el("li", {}, "Open ", link("https://console.cloud.google.com/auth/audience", "Audience"), " and choose Publish app, so it says In production. If it stays in Testing, Google ends the connection after 7 days."),
     el("li", {}, "Turn on the ", link("https://console.cloud.google.com/apis/library/youtube.googleapis.com", "YouTube Data API v3"), " for that project."),
     el("li", {}, "Create a client of type Web application, and add this redirect address:", copyRow(a.callbacks.google)),
     el("li", {}, "Paste the client ID and secret below."),
+    el("li", {}, "When you connect, Google may warn that it hasn't verified the app. That's expected, because the app is your own. Choose Advanced, then continue."),
   ] : [
     el("li", {}, "Open ", link("https://developers.facebook.com/apps/", "Meta for Developers"), " with the Facebook account that manages your Page. Create an app and choose the use case for managing a Page."),
     el("li", {}, "Add the permissions pages_show_list, pages_read_engagement and pages_manage_posts."),
